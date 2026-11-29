@@ -1,13 +1,14 @@
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { BedDouble, ClipboardList, CreditCard, FileText, Users, Wifi, Wrench } from "lucide-react";
 import { getCommandCentre, getOccupancyRooms, type CommandCentre, type OccupancyRoomRow } from "../../api/dashboard";
 import { ActivityCentre } from "../../components/dashboard/ActivityCentre";
 import { ErrorState } from "../../components/common/ErrorState";
 import { LoadingState } from "../../components/common/LoadingState";
 import { ConnectorStatusCard } from "../../components/internet/ConnectorStatusCard";
-import { PageHeader } from "../../components/layout/PageHeader";
+import { Drawer } from "../../design-system/react/Drawer";
 import { DataTable } from "../../design-system/react/DataTable";
-import { SummaryCard } from "../../design-system/react/SummaryCard";
 import { formatCurrencyMinor, formatStatus } from "../../utils/format";
 
 function scopeQuery(sessionId: string, periodId: string) {
@@ -27,6 +28,7 @@ export function DashboardPage() {
   const [rooms, setRooms] = useState<OccupancyRoomRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mobileActivity, setMobileActivity] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -67,111 +69,123 @@ export function DashboardPage() {
 
   const scope = scopeQuery(sessionId, periodId);
   const actionable = data.actionable;
-  const cards: Array<{ key: string; label: string; value: number; href: string; helper: string; tone?: "neutral" | "success" | "warning" | "danger" | "info" }> = [];
-  if (actionable.applicationsAwaitingReview != null) cards.push({ key: "review", label: "Applications awaiting review", value: actionable.applicationsAwaitingReview, href: `/applications?queue=awaiting_review${scope}`, helper: "Submitted and under review. Drafts are excluded.", tone: "warning" });
-  if (actionable.draftApplications != null) cards.push({ key: "drafts", label: "Draft applications", value: actionable.draftApplications, href: `/applications?queue=drafts${scope}`, helper: "Started, not submitted. Shown separately from review.", tone: "info" });
-  if (actionable.applicationsRequiringAttention != null) cards.push({ key: "attention", label: "Applications requiring attention", value: actionable.applicationsRequiringAttention, href: `/applications?queue=attention${scope}`, helper: "Under review and still awaiting a decision.", tone: "warning" });
-  if (actionable.agreementsAwaitingPreparation != null) cards.push({ key: "agreements", label: "Agreements awaiting preparation", value: actionable.agreementsAwaitingPreparation, href: `/applications?queue=agreements${scope}`, helper: "Approved, with no booking yet.", tone: "info" });
-  if (actionable.paymentsAwaitingVerification != null) cards.push({ key: "payments", label: "Payments awaiting verification", value: actionable.paymentsAwaitingVerification, href: `/payments?queue=awaiting_verification${scope}`, helper: "Pending and submitted payments.", tone: "warning" });
-  if (actionable.refundsAwaitingApproval != null) cards.push({ key: "refunds", label: "Refunds awaiting approval", value: actionable.refundsAwaitingApproval, href: `/refunds?status=requested${scope}`, helper: "Requested refunds. Approval stays with a different staff member.", tone: "danger" });
-  if (actionable.bookingsAwaitingAllocation != null) cards.push({ key: "allocation", label: "Bookings awaiting allocation", value: actionable.bookingsAwaitingAllocation, href: `/bookings?queue=awaiting_allocation${scope}`, helper: "Confirmed bookings with no active bed.", tone: "warning" });
-  if (actionable.urgentMaintenance != null) cards.push({ key: "maintenance", label: "Urgent maintenance", value: actionable.urgentMaintenance, href: `/maintenance?priority=urgent&status=open`, helper: "Open, assigned, or in progress.", tone: actionable.urgentMaintenance > 0 ? "danger" : "neutral" });
-  if (actionable.internetProvisioningFailures != null) cards.push({ key: "internet", label: "Internet provisioning failures", value: actionable.internetProvisioningFailures, href: `/internet-access?sync_status=failed`, helper: "Accounts whose sync status is failed.", tone: "danger" });
-  if (actionable.operationalIssues != null) cards.push({ key: "issues", label: "Other operational issues", value: actionable.operationalIssues, href: `/bookings?queue=payment_attention${scope}`, helper: "Bookings flagged for payment attention.", tone: "warning" });
+  const summary = data.summary;
+  const info: Metric[] = [];
+  if (summary.totalResidents != null) info.push({ key: "residents", label: "Total residents", value: summary.totalResidents, hint: "Roster count. Not limited by the selected period.", icon: <Users />, tint: "green" });
+  if (summary.activeResidents != null) info.push({ key: "active", label: "Active residents", value: summary.activeResidents, hint: "Residents whose status is Resident. Occupancy is counted from active allocations.", icon: <Users />, tint: "gold" });
+  if (summary.applicants != null) info.push({ key: "applicants", label: "Applicants", value: summary.applicants, hint: "Residents whose status is Applicant.", icon: <ClipboardList />, tint: "green" });
+  if (summary.occupancyPercentage != null) info.push({ key: "occupancy", label: "Occupancy", value: `${summary.occupancyPercentage}%`, hint: "Occupied beds divided by usable beds in this scope.", icon: <BedDouble />, tint: "blue" });
+
+  const work: Metric[] = [];
+  if (actionable.applicationsAwaitingReview != null) work.push({ key: "review", label: "Awaiting review", value: actionable.applicationsAwaitingReview, href: `/applications?queue=awaiting_review${scope}`, hint: "Submitted and under review. Drafts are excluded.", icon: <ClipboardList />, tint: "green" });
+  if (actionable.applicationsRequiringAttention != null) work.push({ key: "attention", label: "Requiring attention", value: actionable.applicationsRequiringAttention, href: `/applications?queue=attention${scope}`, hint: "Under review and still awaiting a decision.", icon: <ClipboardList />, tint: "gold" });
+  if (actionable.agreementsAwaitingPreparation != null) work.push({ key: "agreements", label: "Agreements to prepare", value: actionable.agreementsAwaitingPreparation, href: `/applications?queue=agreements${scope}`, hint: "Approved applications with no booking yet.", icon: <FileText />, tint: "blue" });
+  if (actionable.bookingsAwaitingAllocation != null) work.push({ key: "allocation", label: "Awaiting allocation", value: actionable.bookingsAwaitingAllocation, href: `/bookings?queue=awaiting_allocation${scope}`, hint: "Confirmed bookings with no active bed.", icon: <BedDouble />, tint: "gold" });
+  if (actionable.paymentsAwaitingVerification != null) work.push({ key: "payments", label: "Payments to verify", value: actionable.paymentsAwaitingVerification, href: `/payments?queue=awaiting_verification${scope}`, hint: "Pending and submitted payments.", icon: <CreditCard />, tint: "gold" });
+  if (actionable.refundsAwaitingApproval != null) work.push({ key: "refunds", label: "Refunds to approve", value: actionable.refundsAwaitingApproval, href: `/refunds?status=requested${scope}`, hint: "Requested refunds. The requester cannot approve their own refund.", icon: <CreditCard />, tint: "red" });
+  if (actionable.internetProvisioningFailures != null) work.push({ key: "internet", label: "Internet failures", value: actionable.internetProvisioningFailures, href: "/internet-access?sync_status=failed", hint: "Accounts whose sync status is failed.", icon: <Wifi />, tint: "red" });
+  if (actionable.operationalIssues != null) work.push({ key: "issues", label: "Payment attention", value: actionable.operationalIssues, href: `/bookings?queue=payment_attention${scope}`, hint: "Bookings flagged for payment attention.", icon: <CreditCard />, tint: "gold" });
+  if (actionable.urgentMaintenance != null) work.push({ key: "maintenance", label: "Urgent maintenance", value: actionable.urgentMaintenance, href: "/maintenance?priority=urgent&status=open", hint: "Open, assigned, or in progress.", icon: <Wrench />, tint: "red", urgent: actionable.urgentMaintenance > 0 });
 
   return (
     <div className={activityOpen ? "km-command km-command--open" : "km-command"}>
-      <div className="km-command__head space-y-4">
-        <PageHeader title="Dashboard" eyebrow="Command centre" description={`Reporting scope: ${data.scope.label}`} />
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <label className="block text-sm font-medium text-text-primary">
-            Academic session or accommodation period
-            <select
-              aria-label="Reporting scope"
-              className="mt-1 block rounded-md border border-border bg-white px-3 py-2 text-sm"
-              value={sessionId ? `session:${sessionId}` : periodId ? `period:${periodId}` : "all"}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "all") setScope({});
-                else if (value.startsWith("session:")) setScope({ academicSessionId: value.slice("session:".length) });
-                else setScope({ leasePeriodId: value.slice("period:".length) });
-              }}
-            >
-              <option value="all">All periods</option>
-              <optgroup label="Academic sessions">
-                {(data.periods?.academicSessions ?? []).map((session) => <option key={session.id} value={`session:${session.id}`}>{session.name}</option>)}
-              </optgroup>
-              <optgroup label="Accommodation periods">
-                {(data.periods?.leasePeriods ?? []).map((period) => <option key={period.id} value={`period:${period.id}`}>{period.name}</option>)}
-              </optgroup>
-            </select>
-          </label>
-          <p className="text-sm text-text-secondary" data-testid="scope-label">{data.scope.label}</p>
-          {!activityOpen ? <button type="button" className="km-btn km-btn--secondary" onClick={() => setActivity(true)} aria-expanded="false">Show activity</button> : null}
+      <div className="km-command__head">
+        <div className="km-command__intro">
+          <div>
+            <p className="km-command__eyebrow">Overview</p>
+            <h1>Dashboard</h1>
+          </div>
+          <ConnectorStatusCard variant="inline" />
+          <div className="km-command__tools">
+            <label className="km-command__scope" data-testid="scope-label">
+              <span className="km-sr-only">Reporting scope</span>
+              <select
+                aria-label="Reporting scope"
+                value={sessionId ? `session:${sessionId}` : periodId ? `period:${periodId}` : "all"}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "all") setScope({});
+                  else if (value.startsWith("session:")) setScope({ academicSessionId: value.slice("session:".length) });
+                  else setScope({ leasePeriodId: value.slice("period:".length) });
+                }}
+              >
+                <option value="all">All periods</option>
+                <optgroup label="Academic sessions">
+                  {(data.periods?.academicSessions ?? []).map((session) => <option key={session.id} value={`session:${session.id}`}>{session.name}</option>)}
+                </optgroup>
+                <optgroup label="Accommodation periods">
+                  {(data.periods?.leasePeriods ?? []).map((period) => <option key={period.id} value={`period:${period.id}`}>{period.name}</option>)}
+                </optgroup>
+              </select>
+            </label>
+            {actionable.draftApplications != null ? (
+              <Link className="km-command__drafts" to={`/applications?queue=drafts${scope}`} title="Drafts are not included in awaiting review.">
+                Draft applications <strong>{actionable.draftApplications}</strong>
+              </Link>
+            ) : null}
+            <button type="button" className="km-command__activity-btn lg:hidden" onClick={() => setMobileActivity(true)}>Activity</button>
+            {!activityOpen ? <button type="button" className="km-command__activity-btn" onClick={() => setActivity(true)} aria-expanded="false">Show activity</button> : null}
+          </div>
         </div>
       </div>
-      <div className="km-command__main space-y-6">
-        <ConnectorStatusCard />
-
-        <section aria-label="Actionable work">
-          <h2 className="mb-3 text-base font-semibold text-text-primary">Actionable work</h2>
-          {cards.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {cards.map((card) => <SummaryCard key={card.key} label={card.label} value={card.value} helper={card.helper} href={card.href} tone={card.tone} />)}
-            </div>
-          ) : <p className="text-sm text-text-secondary">No actionable queues are visible for this role.</p>}
-        </section>
-
-        {data.summary.totalResidents != null || data.summary.occupiedBeds != null ? (
-          <section aria-label="Informational summary">
-            <h2 className="mb-3 text-base font-semibold text-text-primary">Summary</h2>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {data.summary.totalResidents != null ? <SummaryCard label="Total residents" value={data.summary.totalResidents} helper="Roster count. Not limited by the selected period." /> : null}
-              {data.summary.activeResidents != null ? <SummaryCard label="Active residents" value={data.summary.activeResidents} helper="Residents whose status is Resident. Occupancy is counted separately from active allocations." tone="success" /> : null}
-              {data.summary.applicants != null ? <SummaryCard label="Applicants" value={data.summary.applicants} helper="Residents whose status is Applicant." /> : null}
-              {data.summary.occupiedBeds != null ? <SummaryCard label="Occupied beds" value={data.summary.occupiedBeds} helper="Active allocations in the selected scope." /> : null}
-              {data.summary.availableBeds != null ? <SummaryCard label="Available beds" value={data.summary.availableBeds} helper="Usable beds minus occupied beds in this scope." tone="success" /> : null}
-              {data.summary.occupancyPercentage != null ? <SummaryCard label="Occupancy" value={`${data.summary.occupancyPercentage}%`} helper="Occupied beds divided by usable beds." /> : null}
-            </div>
-          </section>
-        ) : null}
+      <div className="km-command__main">
+        {info.length ? <div className="km-metrics" aria-label="Informational summary">{info.map((item) => <MetricCard key={item.key} item={item} />)}</div> : null}
+        {work.length ? <div className="km-metrics" aria-label="Actionable work">{work.map((item) => <MetricCard key={item.key} item={item} />)}</div> : <p className="text-sm text-text-secondary">No actionable queues are visible for this role.</p>}
 
         {data.finance ? (
-          <section aria-label="Financial performance">
-            <h2 className="mb-3 text-base font-semibold text-text-primary">Financial performance</h2>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <SummaryCard label="Expected booking revenue" value={formatCurrencyMinor(data.finance.expectedBookingRevenue)} helper="Pending, confirmed, and completed agreements in this scope." />
-              <SummaryCard label="Verified payments" value={formatCurrencyMinor(data.finance.verifiedPayments)} helper="Net of paid refunds." tone="success" />
-              <SummaryCard label="Outstanding balance" value={formatCurrencyMinor(data.finance.outstandingBookingBalances)} helper="Expected revenue minus net verified payments." tone="warning" />
-              <SummaryCard label="Awaiting verification" value={formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal)} helper={`${data.finance.paymentsAwaitingVerificationCount} payments.`} />
+          <section className="km-panel" aria-label="Financial performance">
+            <div className="km-panel__head">
+              <h2>Finance</h2>
+              <Link to="/reports">More on finance</Link>
+            </div>
+            <div className="km-metrics">
+              <MetricCard item={{ key: "expected", label: "Expected revenue", value: formatCurrencyMinor(data.finance.expectedBookingRevenue), hint: "Pending, confirmed, and completed agreements in this scope.", icon: <CreditCard />, tint: "green" }} />
+              <MetricCard item={{ key: "verified", label: "Verified payments", value: formatCurrencyMinor(data.finance.verifiedPayments), hint: "Net of paid refunds.", icon: <CreditCard />, tint: "green" }} />
+              <MetricCard item={{ key: "outstanding", label: "Outstanding", value: formatCurrencyMinor(data.finance.outstandingBookingBalances), hint: "Expected revenue minus net verified payments.", icon: <CreditCard />, tint: "gold" }} />
+              <MetricCard item={{ key: "awaiting", label: "Awaiting verification", value: formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal), hint: `${data.finance.paymentsAwaitingVerificationCount} payments still pending or submitted.`, icon: <CreditCard />, tint: "gold", href: `/payments?queue=awaiting_verification${scope}` }} />
             </div>
           </section>
         ) : null}
 
         {rooms ? (
-          <section aria-label="Room and bed occupancy">
-            <h2 className="mb-3 text-base font-semibold text-text-primary">Room and bed occupancy</h2>
-            <DataTable
-              caption="Rooms with beds and current occupants"
-              rows={rooms}
-              getRowId={(room) => String(room.id)}
-              emptyTitle="No rooms"
-              emptyMessage="Rooms will appear after they are added in setup."
-              columns={[
-                { key: "room", header: "Room", render: (room) => room.roomCode },
-                { key: "capacity", header: "Capacity", render: (room) => room.capacity },
-                { key: "occupied", header: "Occupied", render: (room) => `${room.occupiedBeds} / ${room.beds.length}` },
-                { key: "policy", header: "Gender policy", render: (room) => formatStatus(room.genderPolicy) },
-                { key: "status", header: "Status", render: (room) => formatStatus(room.status) }
-              ]}
-              renderExpanded={(room) => room.beds.length ? (
-                <ul className="space-y-1 text-sm">
-                  {room.beds.map((bed) => (
-                    <li key={bed.id}>{bed.label} ({bed.bedCode}) — {bed.occupant ? `${bed.occupant.name} · ${bed.occupant.residentCode}` : formatStatus(bed.status)}</li>
-                  ))}
-                </ul>
-              ) : <p className="text-sm text-text-secondary">No beds recorded for this room.</p>}
-            />
+          <section className="km-panel" aria-label="Room and bed occupancy">
+            <div className="km-panel__head">
+              <h2>Rooms</h2>
+              <Link to="/rooms">More on rooms</Link>
+            </div>
+            <div className="km-occupancy">
+              <DataTable
+                caption="Rooms with beds and current occupants"
+                rows={rooms}
+                getRowId={(room) => String(room.id)}
+                emptyTitle="No rooms"
+                emptyMessage="Rooms will appear after they are added in setup."
+                columns={[
+                  { key: "room", header: "Room", render: (room) => room.roomCode },
+                  { key: "capacity", header: "Capacity", render: (room) => room.capacity },
+                  { key: "beds", header: "Beds", render: (room) => room.beds.length },
+                  { key: "available", header: "Available", render: (room) => Math.max(room.beds.length - room.occupiedBeds, 0) },
+                  { key: "policy", header: "Gender policy", render: (room) => formatStatus(room.genderPolicy) }
+                ]}
+                renderExpanded={(room) => room.beds.length ? (
+                  <table className="km-occupancy__beds">
+                    <thead>
+                      <tr><th>Bed</th><th>Code</th><th>Occupant</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                      {room.beds.map((bed) => (
+                        <tr key={bed.id}>
+                          <td>{bed.label}</td>
+                          <td>{bed.bedCode}</td>
+                          <td>{bed.occupant ? `${bed.occupant.name} · ${bed.occupant.residentCode}` : "—"}</td>
+                          <td>{bed.occupant ? "Occupied" : formatStatus(bed.status)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : <p className="text-sm text-text-secondary">No beds recorded for this room.</p>}
+              />
+            </div>
           </section>
         ) : null}
       </div>
@@ -180,6 +194,35 @@ export function DashboardPage() {
           <ActivityCentre onCollapse={() => setActivity(false)} />
         </aside>
       ) : null}
+      <Drawer open={mobileActivity} side="right" title="Activity" onClose={() => setMobileActivity(false)}>
+        <ActivityCentre />
+      </Drawer>
     </div>
   );
+}
+
+type Metric = {
+  key: string;
+  label: string;
+  value: ReactNode;
+  hint: string;
+  icon: ReactNode;
+  tint: "green" | "gold" | "blue" | "red";
+  href?: string;
+  urgent?: boolean;
+};
+
+function MetricCard({ item }: { item: Metric }) {
+  const className = `km-metric${item.urgent ? " km-metric--urgent" : ""}`;
+  const body = (
+    <>
+      <span className={`km-metric__icon km-metric__icon--${item.tint}`} aria-hidden="true">{item.icon}</span>
+      <span className="km-metric__copy">
+        <span className="km-metric__label">{item.label}</span>
+        <span className="km-metric__value">{item.value}</span>
+      </span>
+    </>
+  );
+  if (item.href) return <a className={className} href={item.href} title={item.hint}>{body}</a>;
+  return <section className={className} title={item.hint}>{body}</section>;
 }

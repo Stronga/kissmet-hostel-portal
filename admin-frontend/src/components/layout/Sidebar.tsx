@@ -39,12 +39,9 @@ export function Sidebar({
       onNavigate={onNavigate}
       brand={
         <div className={collapsed ? "flex justify-center" : "flex items-center gap-3"}>
-          <BrandMark height={collapsed ? 36 : 56} alt={collapsed ? "Kissmet" : ""} />
+          <BrandMark height={collapsed ? 32 : 40} alt={collapsed ? "Kissmet" : ""} />
           {collapsed ? null : (
-            <div>
-              <p className="text-base font-semibold leading-tight text-text-primary">Kissmet</p>
-              <p className="text-xs text-text-secondary">Hostel Admin</p>
-            </div>
+            <p className="truncate text-sm font-semibold leading-tight text-text-primary">Kissmet</p>
           )}
         </div>
       }

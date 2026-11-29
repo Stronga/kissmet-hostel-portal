@@ -16,15 +16,15 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
     return () => { alive = false; };
   }, [user]);
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:px-6">
+    <header className="flex h-12 items-center justify-between border-b border-border bg-surface px-3 lg:px-4">
       <div className="flex items-center gap-3">
         <button type="button" className="rounded-md p-2 text-text-secondary hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden" onClick={onMenuClick} aria-label="Open navigation">
           <Menu className="h-5 w-5" />
         </button>
-        <BrandMark className="lg:hidden" height={36} alt="" />
-        <div>
+        <BrandMark className="lg:hidden" height={32} alt="" />
+        <div className="leading-tight">
           <p className="text-sm font-semibold text-text-primary">Admin Portal</p>
-          <p className="text-xs text-text-secondary">admin.kissmetgroup.org</p>
+          <p className="text-[11px] text-text-secondary">admin.kissmetgroup.org</p>
         </div>
       </div>
       <div className="flex items-center gap-3">

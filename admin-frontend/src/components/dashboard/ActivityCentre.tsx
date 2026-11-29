@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { listActivity, markActivityRead, type ActivityView, type StaffTaskItem } from "../../api/activity";
 import { ActivityItem } from "../../design-system/react/ActivityItem";
 import { EmptyState, ErrorState, LoadingState } from "../../design-system/react/States";
-import { formatStatus } from "../../utils/format";
+import { formatDateTime, formatStatus } from "../../utils/format";
 
 const pageSize = 20;
 const views: Array<{ id: ActivityView; label: string }> = [
@@ -58,43 +58,58 @@ export function ActivityCentre({ onCollapse }: { onCollapse?: () => void }) {
     navigate(item.href);
   }
 
+  const maintenance = items.filter((item) => item.category === "maintenance");
+  const general = items.filter((item) => item.category !== "maintenance");
+
   return (
-    <section aria-label="Activity and action centre" data-testid="activity-centre">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-base font-semibold text-text-primary">Activity & Action Centre</h2>
-          <p className="text-xs text-text-secondary">Unread is separate from unresolved work.</p>
-        </div>
-        {onCollapse ? <button type="button" className="km-btn km-btn--ghost" onClick={onCollapse} aria-expanded="true">Collapse</button> : null}
+    <section className="km-feed" aria-label="Activity and action centre" data-testid="activity-centre">
+      <div className="km-feed__head">
+        <h2>Recent activities</h2>
+        {onCollapse ? <button type="button" className="km-feed__collapse" onClick={onCollapse} aria-expanded="true">Collapse</button> : null}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Activity views">
+      <div className="km-segment" role="tablist" aria-label="Activity views">
         {views.map((entry) => (
-          <button key={entry.id} type="button" role="tab" aria-selected={view === entry.id} className={view === entry.id ? "km-btn km-btn--primary" : "km-btn km-btn--secondary"} onClick={() => setView(entry.id)}>
+          <button key={entry.id} type="button" role="tab" aria-selected={view === entry.id} className={view === entry.id ? "is-selected" : undefined} onClick={() => setView(entry.id)}>
             {entry.label}
           </button>
         ))}
       </div>
-      <div className="mt-3 space-y-2">
-        {loading ? <LoadingState label="Loading activity" /> : null}
-        {error ? <ErrorState title="Activity is unavailable" message={error} /> : null}
-        {!loading && !error && !items.length ? <EmptyState title="Nothing in this view" message="Open work from applications, bookings, payments, maintenance, and internet provisioning will appear here." /> : null}
-        {!loading && !error ? items.map((item) => (
-          <ActivityItem
-            key={item.id}
-            title={item.title}
-            detail={item.unavailableReason ?? item.detail}
-            unread={item.unread}
-            unresolved={item.unresolved}
-            meta={`${formatStatus(item.priority)} priority`}
-            onClick={() => openItem(item)}
-          />
-        )) : null}
-      </div>
+      {loading ? <LoadingState label="Loading activity" /> : null}
+      {error ? <ErrorState title="Activity is unavailable" message={error} /> : null}
+      {!loading && !error && !items.length ? <EmptyState title="Nothing in this view" message="Open work will appear here." /> : null}
+      {!loading && !error ? <FeedList items={general} onOpen={openItem} /> : null}
+      {!loading && !error && maintenance.length ? (
+        <div className="km-feed__group">
+          <h3>Maintenance requests</h3>
+          <FeedList items={maintenance} onOpen={openItem} />
+        </div>
+      ) : null}
       {!loading && items.length < total ? (
-        <button type="button" className="km-btn km-btn--secondary mt-3" onClick={() => void loadMore()} disabled={loadingMore}>
+        <button type="button" className="km-feed__more" onClick={() => void loadMore()} disabled={loadingMore}>
           {loadingMore ? "Loading…" : "Load more"}
         </button>
       ) : null}
     </section>
+  );
+}
+
+function FeedList({ items, onOpen }: { items: StaffTaskItem[]; onOpen: (item: StaffTaskItem) => void }) {
+  if (!items.length) return null;
+  return (
+    <div className="km-feed__list">
+      {items.map((item) => (
+        <ActivityItem
+          key={item.id}
+          compact
+          urgent={item.priority === "urgent"}
+          title={item.title}
+          detail={item.unavailableReason ?? formatStatus(item.category)}
+          meta={item.updatedAt ? formatDateTime(item.updatedAt) : undefined}
+          unread={item.unread}
+          unresolved={item.unresolved}
+          onClick={() => onOpen(item)}
+        />
+      ))}
+    </div>
   );
 }

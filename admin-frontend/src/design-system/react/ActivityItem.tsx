@@ -7,7 +7,9 @@ export function ActivityItem({
   unread = false,
   unresolved = false,
   href,
-  onClick
+  onClick,
+  compact = false,
+  urgent = false
 }: {
   title: string;
   detail?: ReactNode;
@@ -16,9 +18,30 @@ export function ActivityItem({
   unresolved?: boolean;
   href?: string;
   onClick?: () => void;
+  compact?: boolean;
+  urgent?: boolean;
 }) {
-  const className = unread ? "km-activity km-activity--unread" : "km-activity";
-  const body = (
+  const className = [
+    "km-activity",
+    unread ? "km-activity--unread" : "",
+    compact ? "km-activity--compact" : "",
+    urgent ? "km-activity--urgent" : ""
+  ].filter(Boolean).join(" ");
+  const body = compact ? (
+    <>
+      <span className="km-activity__main">
+        <p className="km-activity__title">{title}</p>
+        <p className="km-activity__meta">
+          {unread ? <span className="km-activity__dot" aria-label="Unread" /> : null}
+          {detail ? <span>{detail}</span> : null}
+          {meta ? <span>{meta}</span> : null}
+          {urgent ? <span className="km-activity__urgent">Urgent</span> : null}
+          {unresolved ? <span className="km-sr-only">Unresolved</span> : null}
+        </p>
+      </span>
+      <span className="km-activity__go" aria-hidden="true">›</span>
+    </>
+  ) : (
     <>
       <p className="km-activity__title">{title}</p>
       {detail ? <p className="km-activity__detail">{detail}</p> : null}

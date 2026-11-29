@@ -62,8 +62,8 @@ describe("DashboardPage", () => {
     renderDashboard(true);
     expect(await screen.findByTestId("scope-label")).toHaveTextContent("All periods");
     expect(document.querySelector(".km-command--open")).toBeTruthy();
-    expect(screen.getByText("Applications awaiting review")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Applications awaiting review/i })).toHaveAttribute("href", "/applications?queue=awaiting_review");
+    expect(screen.getByText("Awaiting review")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Awaiting review/i })).toHaveAttribute("href", "/applications?queue=awaiting_review");
     expect(screen.getByText("26")).toBeInTheDocument();
     expect(screen.getByText("Draft applications")).toBeInTheDocument();
     expect(screen.getByText("GHS 3,500.00")).toBeInTheDocument();

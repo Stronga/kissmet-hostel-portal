@@ -21,7 +21,7 @@ const presenceDot: Record<string, string> = {
   offline: "bg-red-600"
 };
 
-export function ConnectorStatusCard({ showLiveProbe = false }: { showLiveProbe?: boolean }) {
+export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }: { showLiveProbe?: boolean; variant?: "card" | "inline" }) {
   const { user, isLoading: authLoading } = useAuth();
   const canRead = hasPermission(user?.role, "internet:read");
   const [status, setStatus] = useState<ConnectorStatus | null>(null);
@@ -73,6 +73,45 @@ export function ConnectorStatusCard({ showLiveProbe = false }: { showLiveProbe?:
   const presence = connector
     ? connectorPresence(connector.ageSeconds, status?.staleAfterSeconds ?? 180)
     : "offline";
+
+  const statusLine = loading && !status && !error
+    ? "Loading heartbeat…"
+    : error
+      ? error
+      : !status?.configured
+        ? "Heartbeat is not configured in this environment."
+        : !connector
+          ? "Offline · Waiting for the first heartbeat"
+          : `${presenceLabel(presence)} · Last seen ${formatAge(connector.ageSeconds)}`;
+
+  if (variant === "inline") {
+    return (
+      <div className="km-connector" aria-labelledby="connector-status-heading">
+        <span className={`km-connector__dot ${presenceDot[presence] ?? presenceDot.offline}`} aria-hidden />
+        <h2 id="connector-status-heading" className="km-connector__title">Connector status</h2>
+        <p className={`km-connector__line ${error ? "text-danger" : presenceTone[presence] ?? ""}`}>{statusLine}</p>
+        <button type="button" onClick={() => void load()} className="km-connector__refresh" aria-label="Refresh connector status">
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+        </button>
+        <details className="km-connector__details">
+          <summary>Details</summary>
+          {status && !error ? (
+            <dl>
+              <div><dt>Configured</dt><dd>{status.configured ? "Yes" : "No"}</dd></div>
+              <div><dt>Version</dt><dd>{connector?.version ?? "—"}</dd></div>
+              <div><dt>RouterOS</dt><dd>{connector?.routerosStatus ?? "—"}</dd></div>
+              <div><dt>Last seen</dt><dd>{connector ? formatDateTime(connector.lastSeenAt) : "Never"}</dd></div>
+            </dl>
+          ) : <p>{statusLine}</p>}
+          {showLiveProbe ? (
+            <button type="button" onClick={() => void probe()} disabled={probing || Date.now() < cooldownUntil}>
+              {probing ? "Probing…" : "Run live probe"}
+            </button>
+          ) : null}
+        </details>
+      </div>
+    );
+  }
 
   return (
     <section className="rounded-token border border-border bg-surface p-4" aria-labelledby="connector-status-heading">

@@ -752,6 +752,11 @@ Local Vite preview (`admin-frontend/phase2-preview.html`) with fixture data. Not
 | 2026-11-27 | Admin dashboard and activity centre | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-activity-mobile-390x844.png` |
 | 2026-11-27 | Exact application with workflow stages | 1440×900 | `/opt/cursor/artifacts/phase2-exact-record-workflow-1440x900.png` |
 | 2026-11-27 | Expanded room and bed occupancy | 1440×900 | `/opt/cursor/artifacts/phase2-dashboard-occupancy-expanded-1440x900.png` |
+| 2026-11-27 | Visual revision, above the fold | 1440×900 | `/opt/cursor/artifacts/phase2-dashboard-fold-1440x900.png` |
+| 2026-11-27 | Visual revision, full page with expanded beds | 1440 wide | `/opt/cursor/artifacts/phase2-dashboard-full-1440.png` |
+| 2026-11-27 | Visual revision, mobile | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-mobile-390x844.png` |
+
+The visual revision keeps the Phase 2 APIs and task behaviour. It narrows the sidebar to 200px, uses compact horizontal metric cards, an inline connector status, finance directly under the summaries, a nested rooms table, and a quieter right-hand activity feed with a maintenance subsection. Draft applications are a small link, not an action card.
 
 ## Phase 2 non-actions
 
