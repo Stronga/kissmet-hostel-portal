@@ -25,7 +25,9 @@ export function applicationStatusDescription(application?: ResidentApplication |
   if (application.status === "approved") return "Your application has been approved. You are eligible for booking — this does not assign a room or complete payment.";
   if (application.status === "rejected") return "Your application was not approved.";
   if (application.status === "archived") return "This application is archived.";
-  if (application.status === "cancelled") return "This application was cancelled.";
+  if (application.status === "cancelled") return application.status_reason ? `This application was cancelled: ${application.status_reason}` : "This application was cancelled.";
+  if (application.status === "withdrawn") return "You withdrew this application. You can start a new one for a period that is still open.";
+  if (application.status === "corrections_required") return application.correction_request ? `Management asked for corrections: ${application.correction_request}` : "Management asked for corrections on this same application.";
   return "Your application status is available.";
 }
 
@@ -37,6 +39,12 @@ export function buildReadiness(profile: ResidentProfile, documents: ResidentDocu
   const docs = latestIdentityDocuments(documents);
   const student = isStudentResident(profile);
   const items: ReadinessItem[] = [
+    {
+      key: "gender",
+      label: "Accommodation gender recorded",
+      ready: Boolean(profile.gender),
+      detail: profile.gender ? "Gender is recorded on your profile." : "Add your accommodation gender on your profile before you submit. This is not collected at registration."
+    },
     {
       key: "phone",
       label: "Phone verified",

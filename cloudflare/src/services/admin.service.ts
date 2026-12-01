@@ -31,7 +31,7 @@ import {
   isPartialPaymentAuthorized,
 } from "./agreement-financial";
 
-type ApplicationStatus = "draft" | "submitted" | "under_review" | "approved" | "rejected" | "cancelled" | "archived";
+type ApplicationStatus = "draft" | "submitted" | "under_review" | "corrections_required" | "approved" | "rejected" | "cancelled" | "withdrawn" | "archived";
 type BookingStatus = "pending" | "confirmed" | "cancelled" | "expired" | "completed" | "archived";
 type AllocationStatus = "active" | "ended" | "cancelled" | "transferred" | "archived";
 type PaymentStatus = "pending" | "submitted" | "verified" | "rejected" | "refunded" | "cancelled" | "archived";
@@ -413,6 +413,34 @@ export class AdminService {
   }
 
   // ---- Stage 2L-C: lease periods, rate cards, flexible booking agreement ----
+
+  listRoomTypes() {
+    return this.repo.all("SELECT id, code, name, description, status, created_at, updated_at FROM room_types ORDER BY name, id");
+  }
+
+  async createRoomType(actor: AuthUser, data: { code: string; name: string; description?: string | null }) {
+    const code = data.code.trim().toUpperCase();
+    const name = data.name.trim();
+    if (!/^[A-Z0-9-]{2,32}$/.test(code)) throw new Error("Invalid room type code");
+    if (name.length < 2 || name.length > 80) throw new Error("Invalid room type name");
+    const res = await this.repo.run(
+      "INSERT INTO room_types (code, name, description, status) VALUES (?, ?, ?, 'active')",
+      code,
+      name,
+      data.description?.trim() || null
+    );
+    await this.repo.audit(actor.id, actor.staffId, "admin.room_type.created", "room_type", res.meta.last_row_id, { code });
+    return this.repo.get("room_types", Number(res.meta.last_row_id));
+  }
+
+  async updateRoomTypeStatus(actor: AuthUser, id: number, status: string) {
+    if (!["active", "inactive", "archived"].includes(status)) throw new Error("Invalid room type status");
+    const row = await this.repo.get("room_types", id);
+    if (!row) throw new Error("Room type not found");
+    await this.repo.run("UPDATE room_types SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", status, id);
+    await this.repo.audit(actor.id, actor.staffId, "admin.room_type.status", "room_type", id, { status });
+    return this.repo.get("room_types", id);
+  }
 
   async createLeasePeriod(actor: AuthUser, data: {
     kind: string;
@@ -2062,22 +2090,51 @@ export class AdminService {
     const current = app.status as ApplicationStatus;
     const allowed: Record<ApplicationStatus, ApplicationStatus[]> = {
       draft: ["submitted", "cancelled", "archived"],
-      submitted: ["under_review", "cancelled"],
-      under_review: ["approved", "rejected"],
+      submitted: ["under_review", "cancelled", "corrections_required"],
+      under_review: ["approved", "rejected", "cancelled", "corrections_required"],
+      corrections_required: ["archived"],
       approved: ["archived"],
       rejected: ["archived"],
       cancelled: ["archived"],
+      withdrawn: ["archived"],
       archived: []
     };
     if (!allowed[current]?.includes(status)) throw new Error("Invalid workflow transition");
-    const reviewed = status === "under_review" || status === "approved" || status === "rejected";
+    if ((status === "rejected" || status === "cancelled" || status === "corrections_required") && !notes?.trim()) {
+      throw new Error("Invalid workflow transition: a reason is required");
+    }
+    const reviewed = status === "under_review" || status === "approved" || status === "rejected" || status === "corrections_required" || status === "cancelled";
     await this.repo.run(
-      `UPDATE applications SET status = ?, submitted_at = CASE WHEN ? = 'submitted' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE submitted_at END, reviewed_by_staff_id = CASE WHEN ? THEN ? ELSE reviewed_by_staff_id END, reviewed_at = CASE WHEN ? THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE reviewed_at END, decision_notes = COALESCE(?, decision_notes), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
+      `UPDATE applications SET
+         status = ?,
+         submitted_at = CASE WHEN ? = 'submitted' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE submitted_at END,
+         reviewed_by_staff_id = CASE WHEN ? THEN ? ELSE reviewed_by_staff_id END,
+         reviewed_at = CASE WHEN ? THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE reviewed_at END,
+         decision_notes = COALESCE(?, decision_notes),
+         correction_request = CASE WHEN ? = 'corrections_required' THEN ? ELSE correction_request END,
+         correction_requested_at = CASE WHEN ? = 'corrections_required' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE correction_requested_at END,
+         correction_requested_by_staff_id = CASE WHEN ? = 'corrections_required' THEN ? ELSE correction_requested_by_staff_id END,
+         cancelled_at = CASE WHEN ? = 'cancelled' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE cancelled_at END,
+         cancelled_by_staff_id = CASE WHEN ? = 'cancelled' THEN ? ELSE cancelled_by_staff_id END,
+         status_actor = CASE WHEN ? IN ('cancelled', 'rejected', 'corrections_required') THEN 'staff' ELSE status_actor END,
+         status_reason = COALESCE(?, status_reason),
+         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+       WHERE id = ?`,
       status,
       status,
       reviewed ? 1 : 0,
       actor.staffId,
       reviewed ? 1 : 0,
+      notes ?? null,
+      status,
+      notes ?? null,
+      status,
+      status,
+      actor.staffId,
+      status,
+      status,
+      actor.staffId,
+      status,
       notes ?? null,
       id
     );

@@ -7,8 +7,11 @@ import {
   createInstitution,
   createLeasePeriod,
   createRateCard,
+  createRoomType,
   listLeasePeriods,
   listRateCards,
+  listRoomTypes,
+  updateRoomTypeStatus,
   updateAcademicSessionStatus,
   updateInstitutionStatus,
   updateLeasePeriod,
@@ -24,7 +27,7 @@ import { ErrorState } from "../../components/common/ErrorState";
 import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
-import type { AcademicSession, Institution, LeasePeriod, RateCard } from "../../types/api";
+import type { AcademicSession, Institution, LeasePeriod, RateCard, RoomType } from "../../types/api";
 import { formatCurrencyMinor, formatStatus } from "../../utils/format";
 import { AcademicSessionFormDialog } from "./AcademicSessionFormDialog";
 import { InstitutionFormDialog } from "./InstitutionFormDialog";
@@ -32,7 +35,7 @@ import { LeasePeriodFormDialog } from "./LeasePeriodFormDialog";
 import { RateCardFormDialog } from "./RateCardFormDialog";
 import { leaseKindLabel, leasePeriodStatusActions, occupancyLabel, rateCardStatusActions } from "./setupLabels";
 
-type TabId = "institutions" | "sessions" | "lease-periods" | "rate-cards";
+type TabId = "institutions" | "sessions" | "lease-periods" | "rate-cards" | "room-types";
 
 function institutionActions(status: string): { label: string; status: string }[] {
   if (status === "active") return [{ label: "Set Inactive", status: "inactive" }, { label: "Archive", status: "archived" }];
@@ -63,6 +66,10 @@ export function SetupPage() {
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [leasePeriods, setLeasePeriods] = useState<LeasePeriod[]>([]);
   const [rateCards, setRateCards] = useState<RateCard[]>([]);
+  const [roomTypes, setRoomTypes] = useState<RoomType[]>([]);
+  const [roomCode, setRoomCode] = useState("");
+  const [roomName, setRoomName] = useState("");
+  const [roomDescription, setRoomDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -83,16 +90,18 @@ export function SetupPage() {
     setLoading(true);
     setError(null);
     try {
-      const [institutionRows, sessionRows, leaseRows, rateRows] = await Promise.all([
+      const [institutionRows, sessionRows, leaseRows, rateRows, roomRows] = await Promise.all([
         listInstitutions(),
         listAcademicSessions(),
         listLeasePeriods(),
-        listRateCards()
+        listRateCards(),
+        listRoomTypes().catch(() => [] as RoomType[])
       ]);
       setInstitutions(institutionRows);
       setSessions(sessionRows);
       setLeasePeriods(leaseRows);
       setRateCards(rateRows);
+      setRoomTypes(roomRows);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load setup data.");
     } finally {
@@ -131,7 +140,8 @@ export function SetupPage() {
     { id: "institutions", label: "Institutions" },
     { id: "sessions", label: "Academic Sessions" },
     { id: "lease-periods", label: "Lease Periods" },
-    { id: "rate-cards", label: "Rate Cards" }
+    { id: "rate-cards", label: "Rate Cards" },
+    { id: "room-types", label: "Room Types" }
   ];
 
   return (
@@ -455,6 +465,50 @@ export function SetupPage() {
           await load();
         })}
       />
+      {!loading && !error && tab === "room-types" ? (
+        <section role="tabpanel" aria-label="Room Types" className="space-y-4">
+          <p className="text-sm text-text-secondary">Preferred room types applicants may choose. This catalog is not a room, a bed, a gender policy, or a price. Do not enter live Kissmet inventory here.</p>
+          {canWrite ? (
+            <form className="grid gap-3 rounded-2xl border border-border bg-white p-4 md:grid-cols-[140px_1fr_1fr_auto]" onSubmit={(event) => {
+              event.preventDefault();
+              void withSave(async () => {
+                await createRoomType({ code: roomCode, name: roomName, description: roomDescription || null });
+                setRoomCode("");
+                setRoomName("");
+                setRoomDescription("");
+                await load();
+              });
+            }}>
+              <label className="text-sm font-semibold text-text-primary">Code
+                <input aria-label="Room type code" className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" value={roomCode} onChange={(event) => setRoomCode(event.target.value)} />
+              </label>
+              <label className="text-sm font-semibold text-text-primary">Name
+                <input aria-label="Room type name" className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" value={roomName} onChange={(event) => setRoomName(event.target.value)} />
+              </label>
+              <label className="text-sm font-semibold text-text-primary">Description
+                <input aria-label="Room type description" className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" value={roomDescription} onChange={(event) => setRoomDescription(event.target.value)} />
+              </label>
+              <button type="submit" className="self-end rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white">Add room type</button>
+            </form>
+          ) : null}
+          {formError && tab === "room-types" ? <p role="alert" className="text-sm font-medium text-danger">{formError}</p> : null}
+          <DataTable<RoomType>
+            rows={roomTypes}
+            emptyMessage="No room types yet. Add a synthetic type when applicants should choose a preference."
+            columns={[
+              { key: "code", header: "Code", render: (row) => row.code },
+              { key: "name", header: "Name", render: (row) => row.name },
+              { key: "description", header: "Description", render: (row) => row.description || "—" },
+              { key: "status", header: "Status", render: (row) => <StatusBadge status={row.status} /> },
+              { key: "actions", header: "Actions", render: (row) => canWrite ? (
+                <button type="button" className="rounded-md border border-border px-2 py-1 text-xs font-semibold" onClick={() => requestStatusChange(`Change ${row.code}?`, row.name, async () => {
+                  await updateRoomTypeStatus(row.id, row.status === "active" ? "inactive" : "active");
+                })}>{row.status === "active" ? "Set inactive" : "Set active"}</button>
+              ) : "—" }
+            ]}
+          />
+        </section>
+      ) : null}
       <ConfirmDialog open={Boolean(confirm)} title={confirm?.title ?? "Confirm change"} description={confirm?.description} onClose={() => setConfirm(null)}>
         {formError ? <p role="alert" className="mb-3 text-sm font-medium text-danger">{formError}</p> : null}
         <div className="flex justify-end gap-2">

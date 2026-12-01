@@ -1,11 +1,15 @@
 import { apiDownload, apiRequest } from "./client";
 import type { AcademicSession, MaintenanceCategory, MaintenancePriority, ResidentAllocation, ResidentAnnouncement, ResidentApplication, ResidentBooking, ResidentDocument, ResidentLeasePeriod, ResidentMaintenanceRequest, ResidentMessage, ResidentPayment, ResidentPaymentSummary, ResidentProfile, ResidentReceipt, ResidentRefund, ResidentCreditNote } from "../types/resident";
 
+export function fetchPortalAccess() {
+  return apiRequest<{ ok: true; data: { stage: string; modules: Record<string, boolean> } }>("/resident/me/portal-access");
+}
+
 export function fetchResidentProfile() {
   return apiRequest<{ ok: true; data: ResidentProfile }>("/resident/me");
 }
 
-export function updateResidentProfile(input: { firstName?: string; middleName?: string | null; lastName?: string; email?: string | null }) {
+export function updateResidentProfile(input: { firstName?: string; middleName?: string | null; lastName?: string; email?: string | null; gender?: string | null }) {
   return apiRequest<{ ok: true; data: ResidentProfile }>("/resident/me", {
     method: "PATCH",
     body: JSON.stringify(input)
@@ -55,6 +59,24 @@ export function updateResidentApplication(id: number, notes?: string | null) {
   return apiRequest<{ ok: true; data: ResidentApplication }>(`/resident/me/applications/${id}`, {
     method: "PATCH",
     body: JSON.stringify({ notes })
+  });
+}
+
+export function fetchResidentRoomTypes() {
+  return apiRequest<{ ok: true; data: Array<{ id: number; code: string; name: string; description?: string | null }> }>("/resident/me/room-types");
+}
+
+export function setResidentPreferredRoomType(id: number, roomTypeId: number) {
+  return apiRequest<{ ok: true; data: ResidentApplication }>(`/resident/me/applications/${id}/room-type`, {
+    method: "POST",
+    body: JSON.stringify({ roomTypeId })
+  });
+}
+
+export function withdrawResidentApplication(id: number, reason: string) {
+  return apiRequest<{ ok: true; data: ResidentApplication }>(`/resident/me/applications/${id}/withdraw`, {
+    method: "POST",
+    body: JSON.stringify({ reason })
   });
 }
 

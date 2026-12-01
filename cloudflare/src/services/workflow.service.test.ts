@@ -107,8 +107,8 @@ class WorkflowRepo {
       const applicationNumber = binds[4];
       const notes = binds[5] ?? null;
       if (leasePeriodId != null) {
-        if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.lease_period_id === leasePeriodId && ["draft", "submitted", "under_review", "approved"].includes(String(a.status)))) throw new Error("UNIQUE constraint failed");
-      } else if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.academic_session_id === academicSessionId && a.lease_period_id == null && ["draft", "submitted", "under_review", "approved"].includes(String(a.status)))) {
+        if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.lease_period_id === leasePeriodId && ["draft", "submitted", "under_review", "corrections_required", "approved"].includes(String(a.status)))) throw new Error("UNIQUE constraint failed");
+      } else if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.academic_session_id === academicSessionId && a.lease_period_id == null && ["draft", "submitted", "under_review", "corrections_required", "approved"].includes(String(a.status)))) {
         throw new Error("UNIQUE constraint failed");
       }
       const id = this.rows.applications.length + 1;
@@ -116,8 +116,8 @@ class WorkflowRepo {
       return { meta: { last_row_id: id, changes: 1 } };
     }
     if (sql.startsWith("UPDATE applications")) {
-      const row = this.rows.applications.find((a) => a.id === binds[6]);
-      if (row) Object.assign(row, { status: binds[0], reviewed_by_staff_id: binds[3], decision_notes: binds[5] });
+      const row = this.rows.applications.find((a) => a.id === binds[binds.length - 1]);
+      if (row) Object.assign(row, { status: binds[0], reviewed_by_staff_id: binds[3], decision_notes: binds[5] ?? row.decision_notes });
     }
     if (sql.startsWith("INSERT INTO bookings")) {
       if (this.rows.bookings.some((b) => b.booking_number === binds[3])) throw new Error("UNIQUE constraint failed: bookings.booking_number");

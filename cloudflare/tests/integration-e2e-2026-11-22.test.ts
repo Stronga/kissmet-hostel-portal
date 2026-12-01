@@ -89,10 +89,12 @@ describe("integration E2E — auth, booking, payment, refund, allocation, gender
 
   it("migration chain is exactly 0001–0023 and includes the shared rate-limit table", () => {
     const files = listMigrationFiles();
-    expect(files).toHaveLength(24);
+    expect(files).toHaveLength(26);
     expect(files[20]).toBe("0021_staff_password_rotation.sql");
     expect(files[22]).toBe("0023_staff_tasks.sql");
-    expect(files[23]).toBe("0027_accommodation_enquiries.sql");
+    expect(files[23]).toBe("0024_application_lifecycle.sql");
+    expect(files[24]).toBe("0025_room_type_catalog.sql");
+    expect(files[25]).toBe("0027_accommodation_enquiries.sql");
     expect(one("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'auth_rate_limits'").n).toBe(1);
   });
 

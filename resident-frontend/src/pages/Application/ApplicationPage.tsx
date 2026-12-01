@@ -10,7 +10,7 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import type { ResidentShellOutletContext } from "../../components/layout/ResidentShell";
-import { createResidentApplication, fetchActiveAcademicSession, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentDocuments, fetchResidentProfile, submitResidentApplication } from "../../api/resident";
+import { createResidentApplication, fetchActiveAcademicSession, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentDocuments, fetchResidentProfile, fetchResidentRoomTypes, setResidentPreferredRoomType, submitResidentApplication, withdrawResidentApplication } from "../../api/resident";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import type { AcademicSession, LeaseKind, ResidentApplication, ResidentDocument, ResidentLeasePeriod, ResidentProfile } from "../../types/resident";
 import { applicationStatusDescription, applicationStatusLabel, buildReadiness, isReadyToSubmit, latestApplication } from "../../utils/application";
@@ -41,7 +41,9 @@ function statusHelp(application?: ResidentApplication | null) {
   if (application.status === "under_review") return "Kissmet staff are reviewing your application.";
   if (application.status === "rejected") return "Your application was not approved.";
   if (application.status === "archived") return "This application is archived.";
-  if (application.status === "cancelled") return "This application was cancelled.";
+  if (application.status === "cancelled") return "This application was cancelled. You can start a new application for an open period.";
+  if (application.status === "withdrawn") return "You withdrew this application. Starting again creates a new reference.";
+  if (application.status === "corrections_required") return "Management asked for corrections. Update the named items, then resubmit this same application.";
   return applicationStatusDescription(application);
 }
 
@@ -89,6 +91,7 @@ export function ApplicationPage() {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [roomTypes, setRoomTypes] = useState<Array<{ id: number; code: string; name: string }>>([]);
   const [accommodationType, setAccommodationType] = useState<LeaseKind>("academic_calendar");
   const [selectedLeasePeriodId, setSelectedLeasePeriodId] = useState<number | "">("");
   const createInFlight = useRef(false);
@@ -100,13 +103,15 @@ export function ApplicationPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [profile, documents, applications, activeSession, leasePeriods] = await Promise.all([
+      const [profile, documents, applications, activeSession, leasePeriods, catalog] = await Promise.all([
         fetchResidentProfile(),
         fetchResidentDocuments(),
         fetchResidentApplications(),
         fetchActiveAcademicSession(),
-        fetchActiveLeasePeriods()
+        fetchActiveLeasePeriods(),
+        fetchResidentRoomTypes().catch(() => ({ data: [] as Array<{ id: number; code: string; name: string }> }))
       ]);
+      setRoomTypes(catalog.data);
       setData({
         profile: profile.data,
         documents: documents.data,
@@ -132,12 +137,15 @@ export function ApplicationPage() {
   const currentApplication = useMemo(() => latestApplication(data?.applications ?? []), [data?.applications]);
   const readiness = useMemo(() => data ? buildReadiness(data.profile, data.documents) : [], [data]);
   const readyToSubmit = data ? isReadyToSubmit(data.profile, data.documents) : false;
-  const canSubmit = currentApplication?.status === "draft" && readyToSubmit;
+  const activeStatuses = ["draft", "submitted", "under_review", "corrections_required", "approved"];
+  const hasActiveApplication = (data?.applications ?? []).some((item) => activeStatuses.includes(item.status));
+  const roomTypeReady = roomTypes.length === 0 || Boolean(currentApplication?.preferred_room_type_id);
+  const canSubmit = (currentApplication?.status === "draft" || currentApplication?.status === "corrections_required") && readyToSubmit && roomTypeReady;
   const periodsForType = useMemo(
     () => (data?.leasePeriods ?? []).filter((period) => period.kind === accommodationType),
     [data?.leasePeriods, accommodationType]
   );
-  const canCreate = Boolean(!currentApplication && (selectedLeasePeriodId || (accommodationType === "academic_calendar" && data?.activeSession)));
+  const canCreate = Boolean(!hasActiveApplication && (selectedLeasePeriodId || (accommodationType === "academic_calendar" && data?.activeSession)));
 
   async function createDraft() {
     if (createInFlight.current) return;
@@ -288,6 +296,20 @@ export function ApplicationPage() {
             </div>
           )}
 
+          {currentApplication?.correction_request ? <p className="mt-4 text-sm text-text-primary">Required corrections: {currentApplication.correction_request}</p> : null}
+          {roomTypes.length > 0 && currentApplication && (currentApplication.status === "draft" || currentApplication.status === "corrections_required") ? (
+            <label className="mt-4 block text-sm font-semibold text-text-primary" htmlFor="preferred-room-type">Preferred room type
+              <select id="preferred-room-type" className="mt-2 min-h-11 w-full rounded-token border border-border bg-white px-3 py-2 text-sm" value={currentApplication.preferred_room_type_id ?? ""} onChange={(event) => {
+                const roomTypeId = Number(event.target.value);
+                if (!roomTypeId) return;
+                void setResidentPreferredRoomType(currentApplication.id, roomTypeId).then(() => load()).catch((err: unknown) => setActionError(err instanceof Error ? err.message : "Unable to save room type."));
+              }}>
+                <option value="">Choose a type</option>
+                {roomTypes.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+              </select>
+            </label>
+          ) : null}
+          {roomTypes.length > 0 ? <p className="mt-2 text-xs text-text-secondary">A room type is a preference only. Management still allocates the room and bed.</p> : null}
           {currentApplication ? (
             <div className="mt-5 rounded-2xl border border-border bg-muted p-4">
               <p className="text-sm font-semibold text-text-primary">{shortStatus}</p>
@@ -300,14 +322,25 @@ export function ApplicationPage() {
           ) : null}
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-            {!currentApplication ? (
+            {!hasActiveApplication ? (
               <Button disabled={!canCreate || isCreating} onClick={() => void createDraft()}>
                 {isCreating ? "Starting..." : "Start application"}
               </Button>
-            ) : currentApplication.status === "draft" ? (
+            ) : currentApplication?.status === "draft" ? (
               <Button disabled={!canSubmit || isSubmitting} onClick={() => void submitDraft()}>
                 {isSubmitting ? "Submitting..." : "Submit application"}
               </Button>
+            ) : currentApplication?.status === "corrections_required" ? (
+              <Button disabled={!canSubmit || isSubmitting} onClick={() => void submitDraft()}>
+                {isSubmitting ? "Submitting..." : "Resubmit application"}
+              </Button>
+            ) : null}
+            {currentApplication && ["draft", "submitted", "under_review", "corrections_required"].includes(currentApplication.status) ? (
+              <Button variant="secondary" onClick={() => {
+                const reason = window.prompt("Why are you withdrawing this application?");
+                if (!reason || reason.trim().length < 3) return;
+                void withdrawResidentApplication(currentApplication.id, reason.trim()).then(() => load()).catch((err: unknown) => setActionError(err instanceof Error ? err.message : "Unable to withdraw."));
+              }}>Withdraw application</Button>
             ) : null}
             {!readyToSubmit && currentApplication?.status === "draft" ? (
               <Link to="/documents" className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-primary">

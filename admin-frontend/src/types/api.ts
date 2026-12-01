@@ -78,7 +78,7 @@ export interface ApplicationBookingReport {
   completed_bookings?: number;
 }
 
-export type ApplicationStatus = "draft" | "submitted" | "under_review" | "approved" | "rejected" | "cancelled" | "archived";
+export type ApplicationStatus = "draft" | "submitted" | "under_review" | "corrections_required" | "approved" | "rejected" | "cancelled" | "withdrawn" | "archived";
 
 export interface AcademicSession {
   id: number;
@@ -711,6 +711,16 @@ export interface LeasePeriod {
 }
 
 /** Default/list accommodation price for a lease period + occupancy band. */
+export interface RoomType {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  status: "active" | "inactive" | "archived" | string;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface RateCard {
   id: number;
   lease_period_id: number;

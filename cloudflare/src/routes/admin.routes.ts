@@ -549,6 +549,26 @@ routes.post("/staff/:id/reset-password", requireRole("super_admin"), async (c) =
   catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 
+routes.get("/room-types", requirePermission("admin:read"), async (c) => {
+  const rows = await service(c).listRoomTypes();
+  return c.json(ok(rows.results ?? []));
+});
+routes.post("/room-types", requirePermission("admin:write"), async (c) => {
+  try {
+    const input = await body(c);
+    return c.json(ok(await service(c).createRoomType(c.get("authUser"), {
+      code: stringField(input, "code")!,
+      name: stringField(input, "name")!,
+      description: stringField(input, "description", false, 500)
+    })), 201);
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+routes.patch("/room-types/:id/status", requirePermission("admin:write"), async (c) => {
+  try {
+    const input = await body(c);
+    return c.json(ok(await service(c).updateRoomTypeStatus(c.get("authUser"), Number(c.req.param("id")), stringField(input, "status")!)));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
 routes.post("/applications", requirePermission("application:write"), async (c) => {
   try {
     const input = await body(c);

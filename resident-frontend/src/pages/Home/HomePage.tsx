@@ -12,7 +12,7 @@ import {
   UserRound
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import hostelDashboardAvif from "../../assets/hostel-dashboard.avif";
 import hostelDashboardWebp from "../../assets/hostel-dashboard.webp";
@@ -25,6 +25,7 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import type { ResidentShellOutletContext } from "../../components/layout/ResidentShell";
+import { fetchPortalAccess } from "../../api/resident";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useResidentDashboard } from "../../hooks/useResidentDashboard";
 import type { DashboardData } from "../../types/resident";
@@ -535,7 +536,15 @@ function NeedHelpCard() {
 
 export function HomePage() {
   const { data, isLoading, error, retry } = useResidentDashboard();
+  const [modules, setModules] = useState<Record<string, boolean> | null>(null);
   usePageTitle("Home");
+  useEffect(() => {
+    let alive = true;
+    fetchPortalAccess()
+      .then((result) => { if (alive && result.data?.modules) setModules(result.data.modules); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
   const outletContext = useOutletContext<ResidentShellOutletContext | null>();
 
   useEffect(() => {
@@ -605,12 +614,12 @@ export function HomePage() {
         <div className="space-y-5 sm:space-y-6">
           <AccommodationJourney stages={journey} />
           <RecentActivity data={data} />
-          <InternetAccessCard />
+          {modules?.internet !== false ? <InternetAccessCard /> : null}
         </div>
         <div className="space-y-5 sm:space-y-6">
           <NextActionCard action={action} />
           <ResidentUpdates data={data} />
-          <NeedHelpCard />
+          {modules?.maintenance !== false ? <NeedHelpCard /> : null}
         </div>
       </div>
 

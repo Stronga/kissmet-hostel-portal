@@ -7,7 +7,7 @@ import { categoryVisible, type TaskCategory } from "./staff-tasks.service";
 
 export type PeriodScope = { academicSessionId: number | null; leasePeriodId: number | null };
 
-const APPLICATION_STATUSES = ["draft", "submitted", "under_review", "approved", "rejected", "cancelled", "archived"];
+const APPLICATION_STATUSES = ["draft", "submitted", "under_review", "corrections_required", "approved", "rejected", "cancelled", "withdrawn", "archived"];
 const BOOKING_STATUSES = ["pending", "confirmed", "cancelled", "expired", "completed", "archived"];
 const PAYMENT_STATUSES = ["pending", "submitted", "verified", "rejected", "refunded", "cancelled", "archived"];
 const PAYMENT_METHODS = ["cash", "bank_transfer", "mobile_money", "card", "other"];
@@ -355,7 +355,7 @@ export class CommandCentreService {
       step("draft", "Draft", status === "draft" ? "current" : "complete"),
       step("submitted", "Submitted", status === "draft" ? "upcoming" : status === "submitted" ? "current" : "complete"),
       step("under_review", "Under review", status === "submitted" || status === "draft" ? "upcoming" : status === "under_review" ? "current" : "complete"),
-      step("decision", "Decision", status === "approved" || status === "rejected" ? "complete" : status === "cancelled" || status === "archived" ? "blocked" : "upcoming", decisionDetail(status))
+      step("decision", "Decision", status === "approved" || status === "rejected" ? "complete" : status === "cancelled" || status === "archived" || status === "withdrawn" ? "blocked" : status === "corrections_required" ? "current" : "upcoming", decisionDetail(status))
     ];
     if (status === "approved") {
       steps.push(step("agreement", "Agreement", booking ? "complete" : "current", booking ? "Booking exists" : "No booking yet"));
@@ -370,7 +370,7 @@ export class CommandCentreService {
       nextAction: next,
       responsibleRole: next?.responsibleRole ?? null,
       blockers: next?.blockedReason ? [next.blockedReason] : [],
-      dependencies: ["corrections_required and withdrawn are Phase 4 statuses and are not shown here."]
+      dependencies: []
     };
   }
 
@@ -741,6 +741,8 @@ function decisionDetail(status: string) {
   if (status === "approved") return "Approved";
   if (status === "rejected") return "Rejected";
   if (status === "cancelled") return "Cancelled";
+  if (status === "withdrawn") return "Withdrawn by the applicant";
+  if (status === "corrections_required") return "Corrections requested";
   if (status === "archived") return "Archived";
   return undefined;
 }
@@ -756,7 +758,9 @@ function labelize(value: string) {
 function nextApplicationAction(status: string, hasBooking: boolean) {
   if (status === "draft") return { label: "Submit application", permission: "application:write", responsibleRole: "Reception or the applicant", blockedReason: null };
   if (status === "submitted") return { label: "Start review", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null };
-  if (status === "under_review") return { label: "Approve or reject", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null };
+  if (status === "under_review") return { label: "Approve, reject, or request corrections", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null };
+  if (status === "corrections_required") return { label: "Wait for the applicant to resubmit", permission: "application:read", responsibleRole: "Applicant", blockedReason: null };
+  if (status === "withdrawn") return { label: "Archive the withdrawn application", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null };
   if (status === "approved" && !hasBooking) return { label: "Prepare agreement", permission: "booking:write", responsibleRole: "Reception or Manager", blockedReason: null };
   return null;
 }

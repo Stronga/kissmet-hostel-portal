@@ -76,7 +76,8 @@ residentRoutes.patch("/me", requireAuth, requireResident(), async (c) => {
       firstName: stringField(input, "firstName", false),
       middleName: stringField(input, "middleName", false),
       lastName: stringField(input, "lastName", false),
-      email: stringField(input, "email", false)
+      email: stringField(input, "email", false),
+      gender: stringField(input, "gender", false)
     })));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
@@ -123,7 +124,8 @@ residentRoutes.post("/me/applications", async (c) => {
     const input = await body(c);
     return c.json(ok(await service(c).createApplication(c.get("authUser"), {
       academicSessionId: intField(input, "academicSessionId", false),
-      leasePeriodId: intField(input, "leasePeriodId", false)
+      leasePeriodId: intField(input, "leasePeriodId", false),
+      roomTypeId: intField(input, "roomTypeId", false)
     })), 201);
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
@@ -135,6 +137,29 @@ residentRoutes.patch("/me/applications/:id", async (c) => {
   try {
     const input = await body(c);
     return c.json(ok(await service(c).updateApplication(c.get("authUser"), Number(c.req.param("id")), { notes: stringField(input, "notes", false, 2000) })));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+residentRoutes.get("/me/room-types", async (c) => c.json(ok((await service(c).roomTypes()).results ?? [])));
+residentRoutes.get("/me/portal-access", async (c) => c.json(ok(await service(c).portalAccess(c.get("authUser")))));
+residentRoutes.get("/me/applications/:id/requirements", async (c) => {
+  try { return c.json(ok(await service(c).applicationRequirements(c.get("authUser"), Number(c.req.param("id"))))); }
+  catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+residentRoutes.post("/me/applications/:id/withdraw", async (c) => {
+  try {
+    const input = await body(c);
+    const id = Number(c.req.param("id"));
+    const updated = await service(c).withdrawApplication(c.get("authUser"), id, stringField(input, "reason", true, 2000)!);
+    const { AdminRepository } = await import("../repositories/admin.repository");
+    const { StaffTaskService } = await import("../services/staff-tasks.service");
+    await new StaffTaskService(new AdminRepository(c.env.DB)).syncSubject("application", id);
+    return c.json(ok(updated));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+residentRoutes.post("/me/applications/:id/room-type", async (c) => {
+  try {
+    const input = await body(c);
+    return c.json(ok(await service(c).setPreferredRoomType(c.get("authUser"), Number(c.req.param("id")), intField(input, "roomTypeId")!)));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 residentRoutes.post("/me/applications/:id/submit", async (c) => {

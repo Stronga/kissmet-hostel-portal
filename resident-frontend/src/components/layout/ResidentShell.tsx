@@ -1,7 +1,8 @@
 import { ArrowRight, Headset, LogOut, UserRound } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrandMark } from "../../../../admin-frontend/src/design-system/react/BrandMark";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { fetchPortalAccess } from "../../api/resident";
 import { useAuth } from "../../auth/AuthContext";
 import { statusLabel } from "../../utils/format";
 import { MobileNav } from "./MobileNav";
@@ -17,6 +18,31 @@ export function ResidentShell() {
   const navigate = useNavigate();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [chromeStatus, setChromeStatusState] = useState<string | null>(null);
+  const [allowedHrefs, setAllowedHrefs] = useState<Set<string> | null>(null);
+  const moduleForHref: Record<string, string> = {
+    "/home": "home",
+    "/application": "application",
+    "/payments": "payments",
+    "/room": "room",
+    "/booking": "booking",
+    "/maintenance": "maintenance",
+    "/messages": "messages",
+    "/announcements": "announcements",
+    "/profile": "profile",
+    "/documents": "documents"
+  };
+
+  useEffect(() => {
+    let alive = true;
+    fetchPortalAccess().then((result) => {
+      if (!alive) return;
+      const next = new Set(Object.entries(moduleForHref).filter(([, key]) => result.data.modules[key] !== false).map(([href]) => href));
+      setAllowedHrefs(next);
+    }).catch(() => { if (alive) setAllowedHrefs(null); });
+    return () => { alive = false; };
+  }, []);
+
+  const visibleNav = allowedHrefs ? allNavItems.filter((item) => allowedHrefs.has(item.href)) : allNavItems;
 
   const setChromeStatus = useCallback((status: string | null | undefined) => {
     setChromeStatusState(status ?? null);
@@ -60,7 +86,7 @@ export function ResidentShell() {
           </div>
           <p className="px-3 pb-3 text-sm font-semibold text-text-primary xl:hidden">{portalTitle}</p>
           <nav className="flex-1 space-y-1 xl:space-y-2" aria-label="Resident navigation">
-            {allNavItems.map((item) => (
+            {visibleNav.map((item) => (
               <NavLink
                 key={item.href}
                 to={item.href}
@@ -77,7 +103,7 @@ export function ResidentShell() {
               </NavLink>
             ))}
           </nav>
-          <Link
+          {allowedHrefs && !allowedHrefs.has("/maintenance") ? null : <Link
             to="/maintenance"
             className="mt-8 hidden items-center gap-3 rounded-3xl bg-muted p-4 xl:flex"
           >
@@ -91,7 +117,7 @@ export function ResidentShell() {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white" aria-hidden="true">
               <ArrowRight size={16} />
             </span>
-          </Link>
+          </Link>}
         </aside>
 
         <main className="min-w-0 overflow-x-clip xl:overflow-y-visible xl:px-10 xl:pb-10 xl:pt-6">
@@ -134,6 +160,7 @@ export function ResidentShell() {
         onToggleMore={() => setIsMoreOpen((value) => !value)}
         onCloseMore={() => setIsMoreOpen(false)}
         onLogout={handleLogout}
+        allowedHrefs={allowedHrefs}
       />
     </div>
   );

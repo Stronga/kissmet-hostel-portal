@@ -5,8 +5,27 @@ import type {
   Institution,
   LeasePeriod,
   ListEnvelope,
-  RateCard
+  RateCard,
+  RoomType
 } from "../types/api";
+
+export async function listRoomTypes() {
+  return (await apiRequest<ListEnvelope<RoomType> | DataEnvelope<RoomType[]>>("/admin/room-types")).data;
+}
+
+export async function createRoomType(input: { code: string; name: string; description?: string | null }) {
+  return (await apiRequest<DataEnvelope<RoomType>>("/admin/room-types", {
+    method: "POST",
+    body: JSON.stringify(input)
+  })).data;
+}
+
+export async function updateRoomTypeStatus(id: number, status: string) {
+  return (await apiRequest<DataEnvelope<RoomType>>(`/admin/room-types/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status })
+  })).data;
+}
 
 export async function createInstitution(input: { code: string; name: string; status?: string }) {
   return (await apiRequest<DataEnvelope<Institution>>("/admin/institutions", {

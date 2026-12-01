@@ -164,7 +164,7 @@ describe("ApplicationsPage", () => {
     renderWithFetch({ applications: [reviewApplication] });
     await openOnlyViewButton();
     await userEvent.click(screen.getByRole("button", { name: "Reject" }));
-    await userEvent.type(screen.getByLabelText("Decision notes"), "Missing guardian details");
+    await userEvent.type(screen.getByLabelText("Reason"), "Missing guardian details");
     await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
     await waitFor(() => {
       const patchCall = vi.mocked(globalThis.fetch).mock.calls.find(([url, init]) => String(url).endsWith("/admin/applications/12/status") && init?.method === "PATCH");

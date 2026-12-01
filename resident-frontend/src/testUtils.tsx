@@ -38,7 +38,8 @@ export const residentProfile = {
   email: "ama@example.com",
   institution_code: "UG",
   institution_name: "University of Ghana",
-  student_id: "UG-123"
+  student_id: "UG-123",
+  gender: "female"
 };
 
 export function residentEndpointResponse(url: string) {
