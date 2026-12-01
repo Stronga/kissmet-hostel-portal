@@ -10,7 +10,7 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import type { ResidentShellOutletContext } from "../../components/layout/ResidentShell";
-import { createResidentApplication, fetchActiveAcademicSession, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentDocuments, fetchResidentProfile, fetchResidentRoomTypes, setResidentPreferredRoomType, submitResidentApplication, withdrawResidentApplication } from "../../api/resident";
+import { createResidentApplication, fetchActiveAcademicSession, fetchApplicationAvailability, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentDocuments, fetchResidentProfile, fetchResidentRoomTypes, setResidentPreferredRoomType, submitResidentApplication, withdrawResidentApplication } from "../../api/resident";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import type { AcademicSession, LeaseKind, ResidentApplication, ResidentDocument, ResidentLeasePeriod, ResidentProfile } from "../../types/resident";
 import { applicationStatusDescription, applicationStatusLabel, buildReadiness, isReadyToSubmit, latestApplication } from "../../utils/application";
@@ -92,6 +92,7 @@ export function ApplicationPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [roomTypes, setRoomTypes] = useState<Array<{ id: number; code: string; name: string }>>([]);
+  const [availability, setAvailability] = useState<{ status: string; note: string | null; opensOn: string | null; canStart: boolean } | null>(null);
   const [accommodationType, setAccommodationType] = useState<LeaseKind>("academic_calendar");
   const [selectedLeasePeriodId, setSelectedLeasePeriodId] = useState<number | "">("");
   const createInFlight = useRef(false);
@@ -112,6 +113,8 @@ export function ApplicationPage() {
         fetchResidentRoomTypes().catch(() => ({ data: [] as Array<{ id: number; code: string; name: string }> }))
       ]);
       setRoomTypes(catalog.data);
+      const availabilityResult = await fetchApplicationAvailability().catch(() => null);
+      setAvailability(availabilityResult?.data ?? null);
       setData({
         profile: profile.data,
         documents: documents.data,
@@ -145,7 +148,7 @@ export function ApplicationPage() {
     () => (data?.leasePeriods ?? []).filter((period) => period.kind === accommodationType),
     [data?.leasePeriods, accommodationType]
   );
-  const canCreate = Boolean(!hasActiveApplication && (selectedLeasePeriodId || (accommodationType === "academic_calendar" && data?.activeSession)));
+  const canCreate = Boolean(availability?.canStart !== false && !hasActiveApplication && (selectedLeasePeriodId || (accommodationType === "academic_calendar" && data?.activeSession)));
 
   async function createDraft() {
     if (createInFlight.current) return;
@@ -322,6 +325,7 @@ export function ApplicationPage() {
           ) : null}
 
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            {availability && availability.canStart === false ? <p className="text-sm text-text-primary" role="status">{availability.note || (availability.status === "upcoming" ? `Applications open on ${availability.opensOn ?? "a later date"}.` : "Applications are closed.")} You can still update an application you already started. Enquiries remain open.</p> : null}
             {!hasActiveApplication ? (
               <Button disabled={!canCreate || isCreating} onClick={() => void createDraft()}>
                 {isCreating ? "Starting..." : "Start application"}

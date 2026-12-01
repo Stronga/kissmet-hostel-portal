@@ -26,6 +26,10 @@ export async function updateGeneralSettings(input: UpdateGeneralSettingsInput) {
   return (await apiRequest<DataEnvelope<SystemSettingsGeneral>>("/admin/settings/general", { method: "PATCH", body: JSON.stringify(input) })).data;
 }
 
+export async function updateApplicationAvailability(input: { status: "open" | "closed" | "upcoming"; note?: string | null; opensOn?: string | null }) {
+  return (await apiRequest<DataEnvelope<{ status: string; note: string | null; opensOn: string | null; canStart: boolean }>>("/admin/settings/application-availability", { method: "PATCH", body: JSON.stringify(input) })).data;
+}
+
 export async function updatePaymentConfirmation(input: UpdatePaymentConfirmationInput) {
   return (await apiRequest<DataEnvelope<PaymentConfirmationSetting>>("/admin/settings/payment-confirmation", { method: "PATCH", body: JSON.stringify(input) })).data;
 }

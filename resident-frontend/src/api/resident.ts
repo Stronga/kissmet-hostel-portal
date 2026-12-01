@@ -1,6 +1,10 @@
 import { apiDownload, apiRequest } from "./client";
 import type { AcademicSession, MaintenanceCategory, MaintenancePriority, ResidentAllocation, ResidentAnnouncement, ResidentApplication, ResidentBooking, ResidentDocument, ResidentLeasePeriod, ResidentMaintenanceRequest, ResidentMessage, ResidentPayment, ResidentPaymentSummary, ResidentProfile, ResidentReceipt, ResidentRefund, ResidentCreditNote } from "../types/resident";
 
+export function fetchApplicationAvailability() {
+  return apiRequest<{ ok: true; data: { status: string; note: string | null; opensOn: string | null; canStart: boolean } }>("/public/application-availability");
+}
+
 export function fetchPortalAccess() {
   return apiRequest<{ ok: true; data: { stage: string; modules: Record<string, boolean> } }>("/resident/me/portal-access");
 }

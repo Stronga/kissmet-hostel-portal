@@ -9,12 +9,18 @@ import { AuthRepository } from "../repositories/auth.repository";
 import { AdminService } from "../services/admin.service";
 import { EnquiryService } from "../services/enquiry.service";
 import { StaffTaskService } from "../services/staff-tasks.service";
+import { readApplicationAvailability } from "../services/application-availability";
 
 export const publicRoutes = new Hono<{ Bindings: Env }>();
 
 publicRoutes.get("/institutions", async (c) => {
   const rows = await new AdminRepository(c.env.DB).all("SELECT code, name FROM institutions WHERE status = 'active' ORDER BY name");
   return c.json(ok(rows.results ?? []));
+});
+
+publicRoutes.get("/application-availability", async (c) => {
+  const availability = await readApplicationAvailability(new AdminRepository(c.env.DB));
+  return c.json(ok(availability));
 });
 
 publicRoutes.get("/announcements", async (c) => {

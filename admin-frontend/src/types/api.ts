@@ -678,6 +678,7 @@ export interface SettingsOverview {
   general: SystemSettingsGeneral;
   academic: { activeSession?: AcademicSession | null };
   paymentConfirmation: PaymentConfirmationSetting | null;
+  applicationAvailability?: { status: "open" | "closed" | "upcoming" | string; note?: string | null; opensOn?: string | null; canStart?: boolean };
   communications: { smsProvider: string; emailProvider: string; secretsManagedIn: string };
   system: { runtime: string; framework: string; database: string; documentStorage: string; authentication: string; auditLogging: string };
 }
