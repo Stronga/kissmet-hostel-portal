@@ -1,63 +1,80 @@
 import { NavLink } from "react-router-dom";
 import { BrandMark } from "../../design-system/react/BrandMark";
-import { NavShell, type NavShellGroup } from "../../design-system/react/NavShell";
 import type { RoleCode } from "../../types/api";
 import { navGroups } from "./navigation";
+
+export type NavBadges = Partial<Record<string, string>>;
 
 export function Sidebar({
   role,
   collapsed = false,
-  onToggleCollapsed,
+  badges = {},
   onNavigate
 }: {
   role: RoleCode;
   collapsed?: boolean;
-  onToggleCollapsed?: () => void;
+  badges?: NavBadges;
   onNavigate?: () => void;
+  onToggleCollapsed?: () => void;
 }) {
-  const groups: NavShellGroup[] = navGroups
+  const groups = navGroups
     .map((group) => ({
-      id: group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      label: group.label,
-      items: group.items
-        .filter((item) => !item.roles || item.roles.includes(role))
-        .map((item) => ({
-          id: item.to,
-          label: item.label,
-          href: item.to,
-          icon: <item.icon className="h-4 w-4 shrink-0" aria-hidden />
-        }))
+      ...group,
+      items: group.items.filter((item) => !item.roles || item.roles.includes(role))
     }))
     .filter((group) => group.items.length > 0);
 
   return (
-    <NavShell
-      label="Admin navigation"
-      groups={groups}
-      collapsed={collapsed}
-      onToggleCollapsed={onToggleCollapsed}
-      onNavigate={onNavigate}
-      brand={
-        <div className={collapsed ? "flex justify-center" : "flex items-center gap-3"}>
-          <BrandMark height={collapsed ? 36 : 56} alt={collapsed ? "Kissmet" : ""} />
-          {collapsed ? null : (
-            <div>
-              <p className="text-base font-semibold leading-tight text-text-primary">Kissmet</p>
-              <p className="text-xs text-text-secondary">Hostel Admin</p>
-            </div>
-          )}
+    <div className={`flex h-full flex-col justify-between bg-white ${collapsed ? "sidebar-collapsed" : ""}`}>
+      <div className="space-y-6 overflow-y-auto p-3.5">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <div className={`mb-2.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-400 ${collapsed ? "sr-only" : ""}`}>{group.label}</div>
+            <nav className="space-y-1" aria-label={group.label}>
+              {group.items.map((item) => {
+                const badge = badges[item.to];
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    title={item.label}
+                    onClick={onNavigate}
+                    className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition ${collapsed ? "justify-center px-2" : "justify-between"} ${isActive ? "bg-emerald-800 py-2.5 font-semibold text-white shadow-sm shadow-emerald-900/10" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span className="flex min-w-0 items-center gap-3">
+                          <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} aria-hidden />
+                          <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
+                        </span>
+                        {!collapsed && badge ? <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${badgeTone(item.to, badge)}`}>{badge}</span> : null}
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        ))}
+      </div>
+      <div className={`m-2 rounded-lg border border-slate-200/80 bg-slate-50/70 p-3 ${collapsed ? "sr-only" : ""}`}>
+        <div className="mb-1 flex items-center justify-between text-xs text-slate-600">
+          <span className="font-medium">System Role</span>
+          <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">{roleLabel(role)}</span>
         </div>
-      }
-      renderItem={(item) => (
-        <NavLink
-          to={item.href}
-          title={item.label}
-          className={({ isActive }) => `km-nav__link${isActive ? " km-nav__link--active" : ""}`}
-        >
-          {item.icon}
-          <span className={collapsed ? "km-sr-only" : undefined}>{item.label}</span>
-        </NavLink>
-      )}
-    />
+        <div className="truncate text-xs text-slate-500">Kissmet Hostels</div>
+      </div>
+    </div>
   );
+}
+
+function roleLabel(role: RoleCode) {
+  return role.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+}
+
+function badgeTone(path: string, badge: string) {
+  if (path === "/payments") return "border border-amber-200/60 bg-amber-50 text-amber-800";
+  if (path === "/maintenance") return "border border-rose-200/60 bg-rose-50 text-rose-700";
+  if (path === "/internet-access" && /offline|degraded|unavailable/i.test(badge)) return "bg-amber-50 text-amber-800";
+  return "bg-slate-100 text-slate-700";
 }

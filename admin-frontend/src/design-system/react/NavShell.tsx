@@ -47,7 +47,7 @@ export function NavShell({
           onClick={onToggleCollapsed}
         >
           <span aria-hidden="true">{collapsed ? "»" : "«"}</span>
-          <span className={collapsed ? "km-sr-only" : undefined}>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
+          <span className="km-sr-only">{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
         </button>
       ) : null}
       <nav className="km-nav__scroll" aria-label={label}>
