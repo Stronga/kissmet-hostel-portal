@@ -620,7 +620,7 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P5 | `cursor/phase-5-resident-services-9f92` | opened | AUX-29 eligibility, AUX-30, AUX-31. Stage announcements. Not public Apply Now | **0028** | https://github.com/Stronga/kissmet-hostel-portal/pull/39 Stacked on #38. Not merged |
 | P5.5 | | delivered in P5 | AUX-30 | none | |
 | P6.1 | | delivered in P5 | AUX-31 | none; the fee is read from the booking | |
-| P6 | `cursor/phase-6-integration-validation-2069` | opened | Integration and validation. No new requirement ID. Public Apply Now still out | none | Stacked on #39. Not merged |
+| P6 | `cursor/phase-6-integration-validation-2069` | opened | Integration and validation. No new requirement ID. Public Apply Now still out | none | https://github.com/Stronga/kissmet-hostel-portal/pull/40 Stacked on #39. Not merged |
 | P6.2 | | screenshots captured locally; the capture script is not an npm dependency | §16 capture | none | |
 
 ## Tests and acceptance evidence
