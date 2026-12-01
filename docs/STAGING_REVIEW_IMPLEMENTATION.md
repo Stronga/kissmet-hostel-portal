@@ -620,7 +620,8 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P5 | `cursor/phase-5-resident-services-9f92` | opened | AUX-29 eligibility, AUX-30, AUX-31. Stage announcements. Not public Apply Now | **0028** | https://github.com/Stronga/kissmet-hostel-portal/pull/39 Stacked on #38. Not merged |
 | P5.5 | | delivered in P5 | AUX-30 | none | |
 | P6.1 | | delivered in P5 | AUX-31 | none; the fee is read from the booking | |
-| P6.2 | | not started | §16 capture | none | |
+| P6 | `cursor/phase-6-integration-validation-2069` | opened | Integration and validation. No new requirement ID. Public Apply Now still out | none | Stacked on #39. Not merged |
+| P6.2 | | screenshots captured locally; the capture script is not an npm dependency | §16 capture | none | |
 
 ## Tests and acceptance evidence
 
@@ -1112,3 +1113,36 @@ Synthetic data. Desktop 1440 and mobile 390.
 ## Phase 5 non-actions
 
 This pull request did not merge #35, #36, #38, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik. Payment confirmation thresholds, gender-restricted allocation, and maker/checker are unchanged.
+
+## Phase 6 — integration and validation
+
+Branched from `cursor/phase-5-resident-services-9f92`. One pull request, stacked on #39. Not merged. #35, #36, #38, and #39 stay open. No new migration. 0026 was not created.
+
+### What was checked
+
+Local only. Migrations `0001` through `0028` were applied to an in-memory database. The synthetic seed in `cloudflare/seeds/lifecycle-synthetic.sql` was checked the same way. Nothing was applied to a remote D1.
+
+| Check | Result |
+|---|---|
+| Lifecycle seed | 14 synthetic residents and one staff account for each role. States: new registrant, draft, submitted, under review, corrections required, rejected, cancelled, withdrawn, reapplicant, approved applicant, future allocation, current resident, date-expired allocation, past resident. |
+| Worker integration | `cloudflare/tests/phase6-lifecycle-integration.test.ts`, 7 tests. Registration through allocation, corrections and resubmit, maintenance-fee protection, maker/checker, concurrent refund, public enquiry, activity visibility, and role gates. |
+| Worker `vitest run` | 595 passed (46 files). Phase 5 baseline was 588. |
+| Admin `vitest run` | 275 passed (34 files) |
+| Resident `vitest run` | 194 passed (25 files) |
+| `tsc --noEmit` | Worker, admin, and resident passed |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | Admin and resident passed. Not a deploy. |
+| `npm audit` | Worker production audit: 0. Full audit: 3 high (`ws` via `miniflare` / `wrangler`). Admin and resident: 2 high and 1 moderate. Lockfiles were not changed. |
+
+### Small fix
+
+`GET /resident/me/applications/:id/requirements` now lists a Ghana Card for students as well as a Student Card. Submit already required both. The resident page checklist already did. This does not change who may submit.
+
+### Not changed
+
+Public Apply Now. The audited exception for refunding the protected maintenance fee. Automatic ending of an allocation whose date has passed. Reception’s existing `payment:read` permission. Gender-restricted allocation. Maker/checker.
+
+The readiness note is `docs/SECOND_ROUND_READINESS_REPORT.md`.
+
+## Phase 6 non-actions
+
+This pull request did not merge #35, #36, #38, #39, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
