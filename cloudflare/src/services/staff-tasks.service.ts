@@ -15,7 +15,7 @@ export const TASK_CATEGORIES = [
 ] as const;
 
 export type TaskCategory = (typeof TASK_CATEGORIES)[number];
-export type TaskSubjectType = "application" | "booking" | "allocation" | "payment" | "refund" | "maintenance" | "internet";
+export type TaskSubjectType = "application" | "booking" | "allocation" | "payment" | "refund" | "maintenance" | "internet" | "enquiry";
 export type TaskStatus = "open" | "completed" | "unavailable";
 export type TaskPriority = "low" | "normal" | "high" | "urgent";
 export type ActivityView = "action_required" | "all" | "completed";
@@ -183,6 +183,7 @@ export class StaffTaskService {
     await this.upsertSet(refundApprovalSql());
     await this.upsertSet(maintenanceSql());
     await this.upsertSet(internetSql());
+    await this.upsertSet(enquirySql());
     await this.markMissingUnavailable();
     await this.completeStale();
   }
@@ -213,7 +214,8 @@ export class StaffTaskService {
       ["payment", "payments"],
       ["refund", "refunds"],
       ["maintenance", "maintenance_requests"],
-      ["internet", "resident_internet_accounts"]
+      ["internet", "resident_internet_accounts"],
+      ["enquiry", "accommodation_enquiries"]
     ];
     for (const [type, table] of pairs) {
       await this.repo.run(
@@ -248,7 +250,8 @@ export class StaffTaskService {
       ["payment_verification", `NOT EXISTS (SELECT 1 FROM payments p WHERE p.id = staff_tasks.subject_id AND p.status IN ('pending', 'submitted'))`],
       ["refund_approval", `NOT EXISTS (SELECT 1 FROM refunds r WHERE r.id = staff_tasks.subject_id AND r.status = 'requested')`],
       ["maintenance_work", `NOT EXISTS (SELECT 1 FROM maintenance_requests m WHERE m.id = staff_tasks.subject_id AND m.status IN ('open', 'assigned', 'in_progress'))`],
-      ["internet_sync", `NOT EXISTS (SELECT 1 FROM resident_internet_accounts ia WHERE ia.id = staff_tasks.subject_id AND ia.sync_status = 'failed')`]
+      ["internet_sync", `NOT EXISTS (SELECT 1 FROM resident_internet_accounts ia WHERE ia.id = staff_tasks.subject_id AND ia.sync_status = 'failed')`],
+      ["enquiry_followup", `NOT EXISTS (SELECT 1 FROM accommodation_enquiries e WHERE e.id = staff_tasks.subject_id AND e.status IN ('new', 'in_review', 'responded'))`]
     ];
     for (const [kind, predicate] of closers) {
       await this.repo.run(
@@ -340,7 +343,34 @@ export class StaffTaskService {
     if (type === "payment") return this.paymentTasks(id);
     if (type === "refund") return this.refundTasks(id);
     if (type === "maintenance") return this.maintenanceTasks(id);
+    if (type === "enquiry") return this.enquiryTasks(id);
     return this.internetTasks(id);
+  }
+
+  private async enquiryTasks(id: number): Promise<TaskDraft[] | null> {
+    const row = await this.repo.first<{ id: number; enquiry_number: string; status: string; preferred_term: string | null }>(
+      "SELECT id, enquiry_number, status, preferred_term FROM accommodation_enquiries WHERE id = ?",
+      id
+    );
+    if (!row) return null;
+    if (row.status !== "new" && row.status !== "in_review" && row.status !== "responded") return [];
+    const detail = row.status === "responded"
+      ? "Response recorded. Resolution is still open"
+      : row.status === "in_review"
+        ? "In review"
+        : "New public enquiry";
+    return [{
+      dedupeKey: `enquiry:${row.id}:followup`,
+      category: "enquiry",
+      kind: "enquiry_followup",
+      subjectType: "enquiry",
+      subjectId: row.id,
+      title: `Enquiry ${row.enquiry_number} needs follow-up`,
+      detail: row.preferred_term ? `${detail}. Preferred term: ${row.preferred_term}` : detail,
+      priority: row.status === "new" ? "high" : "normal",
+      status: "open",
+      href: `/enquiries?record=${row.id}`
+    }];
   }
 
   private async applicationTasks(id: number): Promise<TaskDraft[] | null> {
@@ -540,6 +570,24 @@ function presentTask(row: Record<string, unknown>) {
     unavailableReason: row.unavailable_reason == null ? null : String(row.unavailable_reason),
     updatedAt: row.updated_at == null ? null : String(row.updated_at)
   };
+}
+
+function enquirySql() {
+  return `SELECT
+    'enquiry:' || e.id || ':followup',
+    'enquiry', 'enquiry_followup', 'enquiry', e.id,
+    'Enquiry ' || e.enquiry_number || ' needs follow-up',
+    CASE e.status
+      WHEN 'responded' THEN 'Response recorded. Resolution is still open'
+      WHEN 'in_review' THEN 'In review'
+      ELSE 'New public enquiry'
+    END,
+    CASE e.status WHEN 'new' THEN 'high' ELSE 'normal' END,
+    'open',
+    '/enquiries?record=' || e.id,
+    ${NOW}, ${NOW}, NULL, NULL
+  FROM accommodation_enquiries e
+  WHERE e.status IN ('new', 'in_review', 'responded')`;
 }
 
 function applicationReviewSql() {

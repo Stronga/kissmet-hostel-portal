@@ -8,6 +8,8 @@ import { AdminRepository } from "../repositories/admin.repository";
 import { AdminService } from "../services/admin.service";
 import { CommandCentreService, readScope } from "../services/command-centre.service";
 import { RefundService } from "../services/refund.service";
+import { EnquiryService } from "../services/enquiry.service";
+import { AuthRepository } from "../repositories/auth.repository";
 import { StaffTaskService, type ActivityView, type TaskSubjectType } from "../services/staff-tasks.service";
 import { asObject, intField, pagination, stringField } from "../http/input";
 import { error, listOk, ok } from "../http/responses";
@@ -24,6 +26,11 @@ routes.use("*", adminWriteAbuseMiddleware);
 
 function service(c: { env: Env }) {
   return new AdminService(new AdminRepository(c.env.DB), c.env.DOCUMENTS);
+}
+
+function enquiries(c: { env: Env }) {
+  const repo = new AdminRepository(c.env.DB);
+  return new EnquiryService(repo, new AuthRepository(c.env.DB), new StaffTaskService(repo));
 }
 
 function refunds(c: { env: Env }) {
@@ -93,6 +100,25 @@ routes.get("/applications", requirePermission("application:read"), async (c) => 
     const p = pagination(url);
     const result = await centre(c).listApplications({ ...readScope(url), status: url.searchParams.get("status"), queue: url.searchParams.get("queue"), search: url.searchParams.get("search"), ...p });
     return c.json(paged(result, p));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+routes.get("/enquiries", requirePermission("application:read"), async (c) => {
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await enquiries(c).list(p.limit, p.offset, url.searchParams.get("search"), url.searchParams.get("status"));
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }, { counts: result.counts }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+routes.get("/enquiries/:id", requirePermission("application:read"), async (c) => {
+  try { return c.json(ok(await enquiries(c).get(Number(c.req.param("id"))))); }
+  catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+routes.post("/enquiries/:id/status", requirePermission("application:write"), async (c) => {
+  try {
+    const input = await body(c);
+    const updated = await enquiries(c).updateStatus(c.get("authUser"), Number(c.req.param("id")), stringField(input, "status")!, stringField(input, "note", false, 2000));
+    return c.json(ok(updated));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.get("/bookings", requirePermission("booking:read"), async (c) => {

@@ -26,8 +26,9 @@ export function ReceiptsPage() {
   const { user } = useAuth();
   const canWrite = hasPermission(user?.role, "receipt:write");
   const [receipts, setReceipts] = useState<Receipt[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
   const [paymentsById, setPaymentsById] = useState<Map<number, Payment>>(new Map());
+  const [candidates, setCandidates] = useState<Payment[]>([]);
+  const [candidateSearch, setCandidateSearch] = useState("");
   const [bookingsById, setBookingsById] = useState<Map<number, Booking>>(new Map());
   const [residentsById, setResidentsById] = useState<Map<number, Resident>>(new Map());
   const [selected, setSelected] = useState<ReceiptDetailData | null>(null);
@@ -51,13 +52,12 @@ export function ReceiptsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [{ receipts: receiptRows, counts }, { payments: paymentRows }, { bookings: bookingRows }] = await Promise.all([
+      const [{ receipts: receiptRows, counts }, { bookings: bookingRows }] = await Promise.all([
         listReceipts({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter }),
-        listPayments({ limit: 100, offset: 0 }),
         listBookings({ limit: 100, offset: 0 })
       ]);
-      const paymentMap = new Map(paymentRows.map((payment) => [payment.id, payment]));
-      const missingPaymentIds = receiptRows.map((receipt: Receipt) => receipt.payment_id).filter((id: number) => !paymentMap.has(id));
+      const paymentMap = new Map<number, Payment>();
+      const missingPaymentIds = receiptRows.map((receipt: Receipt) => receipt.payment_id);
       const fetchedPayments = await Promise.all(Array.from(new Set(missingPaymentIds)).map(async (id) => [id, await getPayment(id)] as const));
       fetchedPayments.forEach(([id, payment]) => paymentMap.set(id, payment));
       const bookingMap = new Map(bookingRows.map((booking) => [booking.id, booking]));
@@ -68,7 +68,6 @@ export function ReceiptsPage() {
       const residentEntries = await Promise.all(residentIds.map(async (id) => [id, await getResident(id)] as const));
       setReceipts(receiptRows);
       setServerCounts(counts ?? null);
-      setPayments(paymentRows);
       setPaymentsById(paymentMap);
       setBookingsById(bookingMap);
       setResidentsById(new Map(residentEntries));
@@ -81,8 +80,6 @@ export function ReceiptsPage() {
 
   useEffect(() => { void load(0, submittedSearch); }, [statusFilter]);
 
-  const issuedPaymentIds = useMemo(() => new Set(receipts.filter((receipt) => receipt.status === "issued").map((receipt) => receipt.payment_id)), [receipts]);
-  const receiptablePayments = useMemo(() => payments.filter((payment) => payment.status === "verified" && !issuedPaymentIds.has(payment.id)), [issuedPaymentIds, payments]);
   const totals = useMemo(() => ({
     issued: serverCounts?.issued ?? receipts.filter((receipt) => receipt.status === "issued").length,
     voided: serverCounts?.voided ?? receipts.filter((receipt) => receipt.status === "voided").length,
@@ -108,6 +105,18 @@ export function ReceiptsPage() {
       setSelectedBooking(booking);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load receipt.");
+    }
+  }
+
+  async function loadCandidates(search = candidateSearch) {
+    setMutationError(null);
+    try {
+      const result = await listPayments({ limit: 25, offset: 0, queue: "needs_receipt", search: search.trim() || undefined });
+      setCandidates(result.payments);
+      setPaymentToIssue("");
+    } catch (err) {
+      setCandidates([]);
+      setMutationError(err instanceof Error ? err.message : "Unable to search payments.");
     }
   }
 
@@ -150,7 +159,7 @@ export function ReceiptsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader title="Receipts" eyebrow="Admin" description="Review payment receipts and preserve financial records." />
-        {canWrite ? <button type="button" onClick={() => setIssueOpen(true)} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"><FileText className="h-4 w-4" /> Issue Receipt</button> : null}
+        {canWrite ? <button type="button" onClick={() => { setIssueOpen(true); setCandidateSearch(""); void loadCandidates(""); }} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"><FileText className="h-4 w-4" /> Issue Receipt</button> : null}
       </div>
       <div className="grid gap-3 sm:grid-cols-4"><StatCard label="Issued receipts" value={totals.issued} tone="success" helper="All issued receipts" /><StatCard label="Voided receipts" value={totals.voided} tone="danger" /><StatCard label="Receipts" value={totals.count} helper="Full set" /><StatCard label="Issued value" value={formatCurrencyMinor(totals.value, "GHS")} helper="Verified amounts on issued receipts" /></div>
       <section className="rounded-token border border-border bg-surface p-4">
@@ -167,8 +176,12 @@ export function ReceiptsPage() {
       <ConfirmDialog open={Boolean(selected)} title="Receipt Details" onClose={() => { setSelected(null); setSelectedPayment(undefined); setSelectedBooking(undefined); setVoidOpen(false); }}>{selected ? <ReceiptDetail receipt={selected} payment={selectedPayment} booking={selectedBooking} canWrite={canWrite} saving={saving} onVoid={() => setVoidOpen(true)} /> : null}</ConfirmDialog>
       <ConfirmDialog open={issueOpen} title="Issue receipt" description="Receipts are created from verified payments. Receipt numbers are generated by the backend." onClose={() => { if (!saving) { setIssueOpen(false); setMutationError(null); } }}>
         <form onSubmit={(event) => { event.preventDefault(); void submitIssue(); }} className="space-y-4">
-          <label className="block text-sm font-medium">Verified payment<select aria-label="Verified payment" value={paymentToIssue} onChange={(event) => setPaymentToIssue(event.target.value)} required className="mt-1 w-full rounded-md border border-border px-3 py-2"><option value="">Select a verified payment</option>{receiptablePayments.map((payment) => <option key={payment.id} value={payment.id}>{payment.payment_reference} - {formatCurrencyMinor(payment.amount_minor, payment.currency)}</option>)}</select></label>
-          {receiptablePayments.length === 0 ? <p className="text-sm text-text-secondary">No loaded verified payments without an issued receipt are available.</p> : null}
+          <label className="block text-sm font-medium" htmlFor="receipt-payment-search">Search verified payments
+            <input id="receipt-payment-search" value={candidateSearch} onChange={(event) => setCandidateSearch(event.target.value)} placeholder="Payment reference" className="mt-1 w-full rounded-md border border-border px-3 py-2" />
+          </label>
+          <button type="button" className="rounded-md border border-border px-3 py-2 text-sm font-semibold" onClick={() => void loadCandidates(candidateSearch)}>Search</button>
+          <label className="block text-sm font-medium">Verified payment<select aria-label="Verified payment" value={paymentToIssue} onChange={(event) => setPaymentToIssue(event.target.value)} required className="mt-1 w-full rounded-md border border-border px-3 py-2"><option value="">Select a verified payment</option>{candidates.map((payment) => <option key={payment.id} value={payment.id}>{payment.payment_reference} - {formatCurrencyMinor(payment.amount_minor, payment.currency)}</option>)}</select></label>
+          {candidates.length === 0 ? <p className="text-sm text-text-secondary">No verified payments without an issued receipt match this search.</p> : null}
           {mutationError ? <p role="alert" className="text-sm font-medium text-danger">{mutationError}</p> : null}
           <div className="flex justify-end gap-2"><button type="button" disabled={saving} onClick={() => setIssueOpen(false)} className="rounded-md border border-border px-3 py-2 text-sm font-semibold disabled:opacity-50">Cancel</button><button type="submit" disabled={saving || !paymentToIssue} className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">Issue Receipt</button></div>
         </form>

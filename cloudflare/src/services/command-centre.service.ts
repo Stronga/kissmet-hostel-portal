@@ -226,10 +226,11 @@ export class CommandCentreService {
     }
     const status = oneOf(filters.status ?? null, PAYMENT_STATUSES, "payment status");
     const method = oneOf(filters.method ?? null, PAYMENT_METHODS, "payment method");
-    const queue = oneOf(filters.queue ?? null, ["awaiting_verification"], "payment queue");
+    const queue = oneOf(filters.queue ?? null, ["awaiting_verification", "needs_receipt"], "payment queue");
     if (status) { where.push("status = ?"); binds.push(status); }
     if (method) { where.push("method = ?"); binds.push(method); }
     if (queue === "awaiting_verification") where.push("status IN ('pending', 'submitted')");
+    if (queue === "needs_receipt") where.push("status = 'verified' AND NOT EXISTS (SELECT 1 FROM receipts r WHERE r.payment_id = payments.id AND r.status = 'issued')");
     this.pushSearch(where, binds, ["payment_reference", "status"], filters.search);
     const page = await this.page("payments", where, binds, filters.limit, filters.offset);
     page.results = await this.attachPaymentChildren(page.results as Record<string, unknown>[]);
@@ -327,6 +328,7 @@ export class CommandCentreService {
     if (subjectType === "allocation") return this.allocationWorkflow(subjectId);
     if (subjectType === "maintenance") return this.maintenanceWorkflow(actor, subjectId);
     if (subjectType === "internet") return this.internetWorkflow(subjectId);
+    if (subjectType === "enquiry") return this.enquiryWorkflow(subjectId);
     throw new Error("Invalid workflow subject");
   }
 
@@ -474,6 +476,37 @@ export class CommandCentreService {
     ));
     const next = maintenanceNext(status, hasPermission(actor.role, "maintenance:assign"), hasPermission(actor.role, "maintenance:update"), hasPermission(actor.role, "maintenance:resolve"), hasPermission(actor.role, "maintenance:close"));
     return { subjectType: "maintenance", subjectId: id, available: true, status, steps, nextAction: next, responsibleRole: next?.responsibleRole ?? "Maintenance", blockers: next?.blockedReason ? [next.blockedReason] : [] };
+  }
+
+  private async enquiryWorkflow(id: number) {
+    const row = await this.repo.first<{ status: string; preferred_term: string | null }>("SELECT status, preferred_term FROM accommodation_enquiries WHERE id = ?", id);
+    if (!row) return this.unavailable("enquiry", id);
+    const status = String(row.status);
+    const order = ["new", "in_review", "responded", "resolved"];
+    const at = order.indexOf(status);
+    const steps = order.map((name, index) => step(
+      name,
+      labelize(name),
+      status === "spam" ? (index === 0 ? "blocked" : "upcoming") : at === index ? "current" : at > index ? "complete" : "upcoming",
+      status === "spam" && index === 0 ? "Marked as spam" : undefined
+    ));
+    const next = status === "new"
+      ? { label: "Start review", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null }
+      : status === "in_review"
+        ? { label: "Record response", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null }
+        : status === "responded"
+          ? { label: "Resolve enquiry", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null }
+          : null;
+    return {
+      subjectType: "enquiry",
+      subjectId: id,
+      available: true,
+      status,
+      steps,
+      nextAction: next,
+      responsibleRole: next?.responsibleRole ?? null,
+      blockers: status === "spam" ? ["Marked as spam. No message was sent."] : row.preferred_term ? [] : []
+    };
   }
 
   private async internetWorkflow(id: number) {
@@ -744,6 +777,7 @@ function workflowPermission(subjectType: string): string | null {
   if (subjectType === "allocation") return "allocation:read";
   if (subjectType === "maintenance") return "maintenance:read";
   if (subjectType === "internet") return "internet:read";
+  if (subjectType === "enquiry") return "application:read";
   return null;
 }
 

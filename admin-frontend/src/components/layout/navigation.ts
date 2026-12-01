@@ -1,4 +1,4 @@
-import { BarChart3, Undo2, BedDouble, Bell, BookOpenCheck, Building2, ClipboardList, CreditCard, FileText, LayoutDashboard, MessageSquare, ReceiptText, School, Settings, ShieldCheck, Users, Wifi, Wrench } from "lucide-react";
+import { BarChart3, Undo2, BedDouble, Bell, BookOpenCheck, Building2, ClipboardList, CreditCard, FileText, Inbox, LayoutDashboard, MessageSquare, ReceiptText, School, Settings, ShieldCheck, Users, Wifi, Wrench } from "lucide-react";
 import type { ComponentType } from "react";
 import type { RoleCode } from "../../types/api";
 
@@ -19,6 +19,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { label: "Residents", to: "/residents", icon: Users },
       { label: "Applications", to: "/applications", icon: ClipboardList },
+      { label: "Enquiries", to: "/enquiries", icon: Inbox, roles: ["super_admin", "manager", "reception"] },
       { label: "Bookings", to: "/bookings", icon: BookOpenCheck }
     ]
   },

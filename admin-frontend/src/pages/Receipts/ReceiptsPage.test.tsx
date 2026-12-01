@@ -37,7 +37,7 @@ function renderReceipts(options: { role?: "manager" | "reception"; receipts?: un
     if (url.endsWith("/admin/receipts/1")) return json({ ok: true, data: receiptDetail });
     if (url.endsWith("/admin/receipts/2")) return json({ ok: true, data: voidedDetail });
     if (url.endsWith("/admin/receipts/1/void")) return options.failVoid ? json({ error: { message: "Invalid workflow transition" } }, 400) : json({ ok: true, data: { ...receiptDetail, status: "voided", voided_at: "2026-08-31T04:37:35.599Z", void_reason: "Correction" } });
-    if (url.endsWith("/admin/payments?limit=100&offset=0")) return list(payments);
+    if (url.includes("/admin/payments?") && url.includes("queue=needs_receipt")) return list([payments[1]]);
     if (url.endsWith("/admin/payments/1") && init?.method !== "POST") return json({ ok: true, data: payments[0] });
     if (url.endsWith("/admin/payments/2") && init?.method !== "POST") return json({ ok: true, data: payments[1] });
     if (url.endsWith("/admin/payments/2/receipt")) return options.failIssue ? json({ error: { message: "Payment already has an active receipt" } }, 409) : json({ ok: true, data: { ...voidedDetail, id: 3, status: "issued", receipt_number: "KSM-RCP-0003" } }, 201);
@@ -102,6 +102,7 @@ describe("ReceiptsPage", () => {
   it("does not generate receipt numbers on the frontend when issuing receipts", async () => {
     renderReceipts({ receipts: [receipts[0]] });
     await userEvent.click(await screen.findByRole("button", { name: /issue receipt/i }));
+    expect(await screen.findByRole("option", { name: /KSM-PAY-0002/ })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Verified payment"), "2");
     await userEvent.click(screen.getAllByRole("button", { name: "Issue Receipt" }).at(-1)!);
     await waitFor(() => {
@@ -115,6 +116,7 @@ describe("ReceiptsPage", () => {
   it("surfaces issue failures from duplicate receipt rules", async () => {
     renderReceipts({ receipts: [receipts[0]], failIssue: true });
     await userEvent.click(await screen.findByRole("button", { name: /issue receipt/i }));
+    expect(await screen.findByRole("option", { name: /KSM-PAY-0002/ })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Verified payment"), "2");
     await userEvent.click(screen.getAllByRole("button", { name: "Issue Receipt" }).at(-1)!);
     expect(await screen.findByRole("alert")).toHaveTextContent("Payment already has an active receipt");
