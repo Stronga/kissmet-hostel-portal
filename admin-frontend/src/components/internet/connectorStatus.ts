@@ -25,6 +25,23 @@ export function formatAge(ageSeconds: number): string {
   return `${days}d ago`;
 }
 
+export function integrationState(
+  status: { configured: boolean; connectors?: unknown } | null,
+  connector: { connectorStatus?: string; routerosStatus?: string } | null,
+  presence: string,
+  loading: boolean,
+  error: string | null
+) {
+  if (loading && !status && !error) return { label: "Checking connector", tone: "neutral" as const };
+  if (error || !status) return { label: "Status unavailable", tone: "warn" as const };
+  if (!status.configured) return { label: "Not configured", tone: "neutral" as const };
+  if (!connector) return { label: "Awaiting connection", tone: "neutral" as const };
+  const degraded = presence === "online" && (connector.connectorStatus !== "ok" || connector.routerosStatus !== "ok");
+  if (degraded) return { label: "Degraded", tone: "warn" as const };
+  if (presence === "online") return { label: "Connected", tone: "ok" as const };
+  return { label: "Connector offline", tone: "warn" as const };
+}
+
 export function presenceLabel(presence: ConnectorPresence): string {
   if (presence === "online") return "Online";
   if (presence === "stale") return "Stale";

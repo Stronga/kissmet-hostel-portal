@@ -15,22 +15,22 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     items: [{ label: "Dashboard", to: "/dashboard", icon: LayoutDashboard }]
   },
   {
-    label: "Residents & Admissions",
+    label: "Admissions & Residents",
     items: [
       { label: "Residents", to: "/residents", icon: Users },
-      { label: "Applications", to: "/applications", icon: ClipboardList }
+      { label: "Applications", to: "/applications", icon: ClipboardList },
+      { label: "Bookings", to: "/bookings", icon: BookOpenCheck }
     ]
   },
   {
     label: "Accommodation",
     items: [
       { label: "Rooms & Beds", to: "/rooms", icon: BedDouble },
-      { label: "Allocations", to: "/allocations", icon: Building2 },
-      { label: "Bookings", to: "/bookings", icon: BookOpenCheck }
+      { label: "Allocations", to: "/allocations", icon: Building2 }
     ]
   },
   {
-    label: "Finance",
+    label: "Finance & Billing",
     items: [
       { label: "Payments", to: "/payments", icon: CreditCard, roles: ["super_admin", "manager", "accounts"] },
       { label: "Receipts", to: "/receipts", icon: ReceiptText, roles: ["super_admin", "manager", "accounts"] },
@@ -53,7 +53,7 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
     ]
   },
   {
-    label: "Administration & Configuration",
+    label: "Administration",
     items: [
       { label: "Staff", to: "/staff", icon: ShieldCheck, roles: ["super_admin", "manager"] },
       { label: "Setup", to: "/setup", icon: School, roles: ["super_admin", "manager"] },

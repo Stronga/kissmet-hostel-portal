@@ -5,7 +5,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { hasPermission } from "../../auth/permissions";
 import type { ConnectorHealth, ConnectorStatus } from "../../types/api";
 import { formatDateTime } from "../../utils/format";
-import { connectorPresence, formatAge, presenceLabel, primaryConnector } from "./connectorStatus";
+import { connectorPresence, formatAge, integrationState, presenceLabel, primaryConnector } from "./connectorStatus";
 
 const LIVE_PROBE_COOLDOWN_MS = 15_000;
 
@@ -21,23 +21,6 @@ const presenceDot: Record<string, string> = {
   offline: "bg-red-600"
 };
 
-function integrationState(
-  status: ConnectorStatus | null,
-  connector: ReturnType<typeof primaryConnector>,
-  presence: string,
-  loading: boolean,
-  error: string | null
-) {
-  if (loading && !status && !error) return { label: "Checking connector", tone: "neutral" };
-  if (error || !status) return { label: "Status unavailable", tone: "warn" };
-  if (!status.configured) return { label: "Not configured", tone: "neutral" };
-  if (!connector) return { label: "Awaiting connection", tone: "neutral" };
-  const degraded = presence === "online" && (connector.connectorStatus !== "ok" || connector.routerosStatus !== "ok");
-  if (degraded) return { label: "Degraded", tone: "warn" };
-  if (presence === "online") return { label: "Connected", tone: "ok" };
-  return { label: "Connector offline", tone: "warn" };
-}
-
 export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }: { showLiveProbe?: boolean; variant?: "card" | "inline" }) {
   const { user, isLoading: authLoading } = useAuth();
   const canRead = hasPermission(user?.role, "internet:read");
@@ -48,6 +31,7 @@ export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }:
   const [healthError, setHealthError] = useState<string | null>(null);
   const [probing, setProbing] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,33 +78,27 @@ export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }:
   const integration = integrationState(status, connector, presence, loading, error);
 
   if (variant === "inline") {
+    const dot = integration.tone === "ok" ? "bg-emerald-500" : integration.tone === "warn" ? "bg-amber-500" : "bg-slate-400";
     return (
-      <div className="km-connector" aria-labelledby="connector-status-heading">
-        <span className={`km-connector__dot km-connector__dot--${integration.tone}`} aria-hidden />
-        <h2 id="connector-status-heading" className="km-connector__title">Internet Connector</h2>
-        <p className="km-connector__line">{integration.label}</p>
-        <button type="button" onClick={() => void load()} className="km-connector__refresh" aria-label="Refresh connector status">
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-        </button>
-        <details className="km-connector__details">
-          <summary>
-            <span className="km-sr-only">Connector details</span>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </summary>
-          {status && !error ? (
-            <dl>
-              <dt>Configured</dt><dd>{status.configured ? "Yes" : "No"}</dd>
-              <dt>Version</dt><dd>{connector?.version ?? "—"}</dd>
-              <dt>RouterOS</dt><dd>{connector?.routerosStatus ?? "—"}</dd>
-              <dt>Last seen</dt><dd>{connector ? formatDateTime(connector.lastSeenAt) : "Never"}</dd>
-            </dl>
-          ) : <p>{integration.label}</p>}
-          {showLiveProbe ? (
-            <button type="button" onClick={() => void probe()} disabled={probing || Date.now() < cooldownUntil}>
-              {probing ? "Probing…" : "Run live probe"}
-            </button>
-          ) : null}
-        </details>
+      <div className="relative">
+        <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm" aria-labelledby="connector-status-heading">
+          <span className={`inline-block h-2 w-2 rounded-full ${dot}`} aria-hidden />
+          <span id="connector-status-heading">Internet Connector:</span>
+          <span className="font-normal text-slate-500">{integration.label}</span>
+          <button type="button" onClick={() => void load()} className="text-slate-400" aria-label="Refresh connector status"><RefreshCw className="h-3.5 w-3.5" /></button>
+          <button type="button" className="text-slate-400" aria-expanded={detailsOpen} aria-label="Connector details" onClick={() => setDetailsOpen((value) => !value)}>
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
+        {detailsOpen ? (
+          <dl className="absolute right-0 z-30 mt-2 grid min-w-60 grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-slate-200 bg-white p-3 text-xs shadow-sm">
+            <dt className="text-slate-500">Configured</dt><dd>{status?.configured ? "Yes" : "No"}</dd>
+            <dt className="text-slate-500">Version</dt><dd>{connector?.version ?? "—"}</dd>
+            <dt className="text-slate-500">RouterOS</dt><dd>{connector?.routerosStatus ?? "—"}</dd>
+            <dt className="text-slate-500">Last seen</dt><dd>{connector ? formatDateTime(connector.lastSeenAt) : "Never"}</dd>
+            {showLiveProbe ? <dd className="col-span-2"><button type="button" onClick={() => void probe()} disabled={probing || Date.now() < cooldownUntil}>{probing ? "Probing…" : "Run live probe"}</button></dd> : null}
+          </dl>
+        ) : null}
       </div>
     );
   }

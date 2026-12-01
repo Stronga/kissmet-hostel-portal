@@ -61,20 +61,22 @@ describe("DashboardPage", () => {
     });
     renderDashboard(true);
     expect(await screen.findByTestId("scope-label")).toHaveTextContent("All periods");
-    expect(document.querySelector(".km-command--open")).toBeTruthy();
-    expect(screen.getByText("Awaiting review")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Awaiting review/i })).toHaveAttribute("href", "/applications?queue=awaiting_review");
-    expect(screen.getByText("26")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Hostel Capacity & Resident Status" })).toBeInTheDocument();
+    expect(screen.getByText("Total Residents")).toBeInTheDocument();
+    expect(screen.getByText("40")).toBeInTheDocument();
+    expect(screen.getByText("26 awaiting review")).toBeInTheDocument();
+    expect(screen.queryByText("Urgent maintenance")).not.toBeInTheDocument();
     expect(screen.getByText("Draft applications")).toBeInTheDocument();
     expect(screen.getByText("GHS 3,500.00")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Verify Payments →" })).toHaveAttribute("href", "/payments?queue=awaiting_verification");
     expect(screen.getByTestId("activity-centre")).toBeInTheDocument();
     expect(await screen.findByText("Application KSM-APP-0011 awaiting review")).toBeInTheDocument();
     expect(screen.getByText("ROOM-A")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /expand/i }));
+    await userEvent.click(screen.getByRole("button", { name: /Bed breakdown/i }));
     expect(screen.getByText(/Ada Resident/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Collapse" }));
-    expect(screen.queryByTestId("activity-centre")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show activity" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: "Done" }));
+    expect(screen.getByRole("tab", { name: "Done" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("starts with the activity centre collapsed when the URL says so", async () => {
@@ -88,9 +90,9 @@ describe("DashboardPage", () => {
     });
     renderDashboard(true, "/dashboard?activity=closed");
     expect(await screen.findByTestId("scope-label")).toHaveTextContent("All periods");
-    expect(document.querySelector(".km-command--open")).toBeNull();
-    expect(screen.queryByTestId("activity-centre")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show activity" })).toBeInTheDocument();
+    expect(screen.queryByText("Financial Snapshot")).not.toBeInTheDocument();
+    expect(screen.queryByText("Urgent maintenance")).not.toBeInTheDocument();
+    expect(screen.getByTestId("activity-centre")).toBeInTheDocument();
   });
 
   it("shows dashboard error state", async () => {

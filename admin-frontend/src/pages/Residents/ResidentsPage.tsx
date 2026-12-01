@@ -1,5 +1,6 @@
 import { Plus, Search, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { createResident, getResident, listInstitutions, listResidents } from "../../api/residents";
 import { useAuth } from "../../auth/AuthContext";
 import { hasPermission } from "../../auth/permissions";
@@ -64,21 +65,23 @@ function identifierLabel(resident: Resident) {
 
 export function ResidentsPage() {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get("search") ?? "";
   const canCreate = hasPermission(user?.role, "resident:write");
   const canCorrectGender = hasPermission(user?.role, "resident:gender_correct");
   const canSeeConflicts = hasPermission(user?.role, "allocation:read");
   const [conflictsKey, setConflictsKey] = useState(0);
   const [residents, setResidents] = useState<Resident[]>([]);
   const [institutions, setInstitutions] = useState<Institution[]>([]);
-  const [search, setSearch] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const [submittedSearch, setSubmittedSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Resident | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(searchParams.get("create") === "1" && canCreate);
   const [form, setForm] = useState<CreateResidentInput>(() => blankForm());
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -101,7 +104,7 @@ export function ResidentsPage() {
   }
 
   useEffect(() => {
-    void load(0, "");
+    void load(0, initialSearch);
   }, []);
 
   const visibleResidents = useMemo(() => {

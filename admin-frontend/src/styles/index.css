@@ -9,9 +9,9 @@
 body {
   margin: 0;
   min-width: 320px;
-  font-family: var(--km-font-sans);
+  font-family: "Plus Jakarta Sans", var(--km-font-sans);
   line-height: var(--km-line-height-body);
-  background: var(--color-background);
+  background: #f8fafb;
   color: var(--color-text-primary);
 }
 
