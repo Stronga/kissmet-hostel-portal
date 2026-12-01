@@ -601,7 +601,7 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P1.1–P1.3 | — | combined into P1 | AUX-13, AUX-14 | none | |
 | P2.1–P2.5, workflow read model | `cursor/phase-2-admin-command-centre-b147` | merged | AUX-15, AUX-16, AUX-17, AUX-18, AUX-19 read model, AUX-22 route gates | **0023** | https://github.com/Stronga/kissmet-hostel-portal/pull/34 at `810e389e`. Not applied to a remote D1 from this work |
 | P3a | `cursor/phase-3a-admin-modules-9f92` | opened | AUX-32; AUX-16 and AUX-20 and AUX-21 on the screens named in the Phase 3a section. Not D8 | none | https://github.com/Stronga/kissmet-hostel-portal/pull/35 Not merged |
-| P3b | `cursor/phase-3b-public-enquiries-9f92` | opened | D8 / the enquiry part of AUX-17, plus the receipt issue search from AUX-16 | **0027** | Phase 3b pull request, branched from P3a. Not merged |
+| P3b | `cursor/phase-3b-public-enquiries-9f92` | opened | D8 / the enquiry part of AUX-17, plus the receipt issue search from AUX-16 | **0027** | https://github.com/Stronga/kissmet-hostel-portal/pull/36 Stacked on #35. Not merged |
 | P3.1 | | not started | AUX-21 | none | |
 | P3.2 | | not started | AUX-21 | none | |
 | P3.3 | | not started | AUX-20 | none | |
