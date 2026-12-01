@@ -739,7 +739,7 @@ Draft applications are counted and labeled separately. They are not review tasks
 | `resident-frontend` vitest | 24 files, 193 tests passed |
 | `tsc --noEmit` in cloudflare, admin, and resident | passed |
 | `vite build` with `VITE_API_BASE_URL=https://api.example.com` | passed for admin and resident. Not a deploy. |
-| `npm audit` in cloudflare, admin-frontend, resident-frontend | 0 vulnerabilities |
+| `npm audit` in cloudflare, admin-frontend, resident-frontend | Worker 0. Admin and resident lockfiles are unchanged; a fresh audit reports pre-existing `react-router` advisories (1 high, 1 moderate) in each. This pass added no dependencies. |
 
 ### Screenshots
 
@@ -755,8 +755,19 @@ Local Vite preview (`admin-frontend/phase2-preview.html`) with fixture data. Not
 | 2026-11-27 | Visual revision, above the fold | 1440×900 | `/opt/cursor/artifacts/phase2-dashboard-fold-1440x900.png` |
 | 2026-11-27 | Visual revision, full page with expanded beds | 1440 wide | `/opt/cursor/artifacts/phase2-dashboard-full-1440.png` |
 | 2026-11-27 | Visual revision, mobile | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-mobile-390x844.png` |
+| 2026-12-01 | Final refinement, above the fold | 1440×900 | `/opt/cursor/artifacts/phase2-dashboard-1440x900.png` |
+| 2026-12-01 | Final refinement, full page | 1440 wide | `/opt/cursor/artifacts/phase2-dashboard-full-desktop.png` |
+| 2026-12-01 | Final refinement, mobile | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-mobile-390x844.png` |
+| 2026-12-01 | Final refinement, mobile activity | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-mobile-activity.png` |
+| 2026-12-01 | Activity tab, action required | 1440×900 | `/opt/cursor/artifacts/phase2-activity-action-required.png` |
+| 2026-12-01 | Activity tab, all activity | 1440×900 | `/opt/cursor/artifacts/phase2-activity-all.png` |
+| 2026-12-01 | Activity tab, completed | 1440×900 | `/opt/cursor/artifacts/phase2-activity-completed.png` |
+| 2026-12-01 | Expanded room row | 1440×900 | `/opt/cursor/artifacts/phase2-room-expanded.png` |
+| 2026-12-01 | Internet Connector details | 1440×900 | `/opt/cursor/artifacts/phase2-internet-connector-details.png` |
+| 2026-12-01 | Resident login, this branch | 1440×900 | `/opt/cursor/artifacts/phase2-resident-portal.png` |
+| 2026-12-01 | Resident login, `main` | 1440×900 | `/opt/cursor/artifacts/phase2-resident-portal-main.png` |
 
-The visual revision keeps the Phase 2 APIs and task behaviour. It narrows the sidebar to 200px, uses compact horizontal metric cards, an inline connector status, finance directly under the summaries, a nested rooms table, and a quieter right-hand activity feed with a maintenance subsection. Draft applications are a small link, not an action card.
+The final visual pass keeps the Phase 2 APIs, migration 0023, RBAC, reconciliation, filtering, exact-record navigation, read tracking, and workflows. Admin presentation is borderless white surfaces on `#F5F7F6`: 200px sidebar, horizontal summary cards, a full-width urgent-maintenance bar only when that count is above zero, a larger/smaller finance group, a borderless rooms table, and text tabs with a green underline. The inline label is **Internet Connector**. Its states come from the heartbeat payload: Connected, Connector offline, Awaiting connection, Not configured, and Degraded only when connector or RouterOS status is not ok. Version and RouterOS sit in a details popover. The shared design-system stylesheet matches `main`, and dashboard CSS is imported only by the admin app. The resident login screenshots from this branch and from `main` are pixel-identical.
 
 ## Phase 2 non-actions
 

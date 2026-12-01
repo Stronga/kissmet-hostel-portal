@@ -26,8 +26,10 @@
 
 .km-nav__group-toggle {
   padding: 0.2rem 0.45rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .km-nav__brand {
@@ -285,6 +287,8 @@
   color: #65736d;
   font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   border-bottom: 1px solid #edf0ee;
 }
 .km-occupancy .km-table td { border-bottom: 1px solid #edf0ee; }
@@ -443,6 +447,7 @@
 .km-activity__go svg { width: 0.9rem; height: 0.9rem; }
 
 .km-connector {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -472,12 +477,18 @@
 .km-connector__details { font-size: 0.75rem; }
 .km-connector__details summary { cursor: pointer; color: #064b36; }
 .km-connector__details dl {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.35rem);
+  left: 0;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.15rem 0.5rem;
-  margin: 0.35rem 0 0;
-  padding: 0.5rem 0.65rem;
-  border-radius: 8px;
+  gap: 0.2rem 0.75rem;
+  min-width: 15rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #edf0ee;
+  border-radius: 10px;
   background: #fff;
 }
 .km-connector__details dt { color: #65736d; }
