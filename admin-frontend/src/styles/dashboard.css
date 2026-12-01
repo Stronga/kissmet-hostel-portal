@@ -329,15 +329,31 @@
 .km-finance__card--sm .km-finance__icon { width: 2.25rem; height: 2.25rem; }
 .km-finance__scope { display: block; margin-top: 0.2rem; color: #65736d; font-size: 0.75rem; }
 
+.km-occupancy { overflow: hidden; }
 .km-occupancy .km-table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
   border: 0;
   box-shadow: none;
   background: #fff;
   border-radius: 12px;
   overflow-x: auto;
-  max-width: 100%;
 }
-.km-occupancy .km-table { min-width: 42rem; }
+@media (min-width: 641px) {
+  .km-occupancy .km-table { min-width: 40rem; }
+}
+
+@media (max-width: 640px) {
+  .km-occupancy .km-table { display: table; width: max-content; min-width: 36rem; }
+  .km-occupancy .km-table thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .km-occupancy .km-table tbody { display: table-row-group; }
+  .km-occupancy .km-table tr { display: table-row; margin: 0; border: 0; }
+  .km-occupancy .km-table th,
+  .km-occupancy .km-table td { display: table-cell; width: auto; }
+  .km-occupancy .km-table td::before { content: none; }
+  .km-occupancy .km-table__expand button { width: 2.5rem; height: 2.5rem; }
+}
 .km-occupancy .km-table th {
   background: #f7f9f8;
   color: #65736d;
@@ -611,7 +627,8 @@
 }
 .km-connector__details summary::-webkit-details-marker { display: none; }
 .km-connector__details summary svg { width: 0.9rem; height: 0.9rem; }
-.km-connector__details dl {
+.km-connector__details:not([open]) > :not(summary) { display: none; }
+.km-connector__details[open] dl {
   position: absolute;
   z-index: 30;
   top: calc(100% + 0.35rem);
@@ -619,7 +636,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.2rem 0.75rem;
-  min-width: 15rem;
+  width: min(16rem, calc(100vw - 1.5rem));
   margin: 0;
   padding: 0.7rem 0.8rem;
   border: 1px solid #edf0ee;
@@ -635,5 +652,15 @@
   .km-drawer__header .km-btn {
     min-height: 2.5rem;
     min-width: 2.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .km-connector__refresh,
+  .km-connector__details summary {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
   }
 }

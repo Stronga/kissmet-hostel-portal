@@ -766,8 +766,14 @@ Local Vite preview (`admin-frontend/phase2-preview.html`) with fixture data. Not
 | 2026-12-01 | Internet Connector details | 1440×900 | `/opt/cursor/artifacts/phase2-internet-connector-details.png` |
 | 2026-12-01 | Resident login, this branch | 1440×900 | `/opt/cursor/artifacts/phase2-resident-portal.png` |
 | 2026-12-01 | Resident login, `main` | 1440×900 | `/opt/cursor/artifacts/phase2-resident-portal-main.png` |
+| 2026-12-01 | Refinement 2, 1280 wide | 1280×900 | `/opt/cursor/artifacts/phase2-dashboard-1280.png` |
+| 2026-12-01 | Refinement 2, 1024 wide | 1024×900 | `/opt/cursor/artifacts/phase2-dashboard-1024.png` |
+| 2026-12-01 | Refinement 2, 768 wide | 768×900 | `/opt/cursor/artifacts/phase2-dashboard-768.png` |
+| 2026-12-01 | Refinement 2, 390 wide | 390×844 | `/opt/cursor/artifacts/phase2-dashboard-390.png` |
+| 2026-12-01 | Refinement 2, 360 wide | 360×800 | `/opt/cursor/artifacts/phase2-dashboard-360.png` |
+| 2026-12-01 | Mobile navigation drawer | 390×844 | `/opt/cursor/artifacts/phase2-mobile-nav-drawer.png` |
 
-The final visual pass keeps the Phase 2 APIs, migration 0023, RBAC, reconciliation, filtering, exact-record navigation, read tracking, and workflows. Admin presentation is borderless white surfaces on `#F5F7F6`: 200px sidebar, horizontal summary cards, a full-width urgent-maintenance bar only when that count is above zero, a larger/smaller finance group, a borderless rooms table, and text tabs with a green underline. The inline label is **Internet Connector**. Its states come from the heartbeat payload: Connected, Connector offline, Awaiting connection, Not configured, and Degraded only when connector or RouterOS status is not ok. Version and RouterOS sit in a details popover. The shared design-system stylesheet matches `main`, and dashboard CSS is imported only by the admin app. The resident login screenshots from this branch and from `main` are pixel-identical.
+The final visual pass keeps the Phase 2 APIs, migration 0023, RBAC, reconciliation, filtering, exact-record navigation, read tracking, and workflows. Admin presentation is borderless white surfaces on `#F5F7F6`. Summary cards use a 48px tinted circle, 20px padding, and a 28px figure, two per row beside the activity column. Urgent maintenance is a full-width red bar only when that count is above zero. Finance uses two large cards with 36px rounded-square icons and two smaller horizontal cards. The activity column is 340–380px at desktop, with text tabs spread across its width. The inline label is **Internet Connector**, shown as a small pill. Version and RouterOS sit in a details popover. From 768px the activity section stacks under the main column; below that it opens in a drawer. The rooms table scrolls inside its own container on narrow screens. The shared design-system stylesheet matches `main`, and dashboard CSS is imported only by the admin app. The resident login screenshots from this branch and from `main` are pixel-identical. Sub-labels such as “N beds open” and “N awaiting review” use counts already returned by the command centre. No trend or collection-rate figures were added.
 
 ## Phase 2 non-actions
 
