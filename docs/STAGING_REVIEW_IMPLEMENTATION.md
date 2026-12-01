@@ -608,7 +608,7 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P3.4 | | not started | AUX-20 | none | |
 | P3.5 | | not started | AUX-20 | none | |
 | P3.6 | | read model opened with Phase 2; modal layout stays P3 | AUX-19 | none | |
-| P4 | `cursor/phase-4-resident-lifecycle-9f92` | opened | AUX-24, AUX-25, AUX-26, AUX-27, AUX-28, AUX-29. Catalog part of AUX-23. Not AUX-30 | **0024**, **0025** | Stacked on #36. Not merged. See the Phase 4 section |
+| P4 | `cursor/phase-4-resident-lifecycle-9f92` | opened | AUX-24, AUX-25, AUX-26, AUX-27, AUX-28, AUX-29. Catalog part of AUX-23. Not AUX-30 | **0024**, **0025** | https://github.com/Stronga/kissmet-hostel-portal/pull/38 Stacked on #36. Not merged |
 | P4.1 | | delivered in P4 | AUX-25 | none | |
 | P4.2 | | delivered in P4 | AUX-26, AUX-27 | 0024 | |
 | P4.3 | | delivered in P4 | AUX-27 | none | |
