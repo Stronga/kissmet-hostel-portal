@@ -1143,6 +1143,10 @@ Public Apply Now. The audited exception for refunding the protected maintenance 
 
 The readiness note is `docs/SECOND_ROUND_READINESS_REPORT.md`.
 
+## Phase 7a — resident visual parity with `main` at `810e389e`
+
+The resident shell, home, journey, next action, and need-help card are the components already on `main` at `810e389e`. Phase 4 and 5 kept those components and added lifecycle behaviour inside them. Announcement and maintenance page descriptions are the `810e389e` sentences again. Stage filtering and the allocation check stay on the server. New controls (gender, room type, withdraw, resubmit, corrections) use the existing resident `Button`, `FormField`, and `Card` styles.
+
 ## Phase 6 non-actions
 
 This pull request did not merge #35, #36, #38, #39, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
