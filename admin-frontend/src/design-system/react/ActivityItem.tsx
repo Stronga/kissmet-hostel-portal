@@ -30,16 +30,24 @@ export function ActivityItem({
   const body = compact ? (
     <>
       <span className="km-activity__main">
-        <p className="km-activity__title">{title}</p>
         <p className="km-activity__meta">
           {unread ? <span className="km-activity__dot" aria-label="Unread" /> : null}
           {detail ? <span>{detail}</span> : null}
-          {meta ? <span>{meta}</span> : null}
-          {urgent ? <span className="km-activity__urgent">Urgent</span> : null}
           {unresolved ? <span className="km-sr-only">Unresolved</span> : null}
         </p>
+        <p className="km-activity__title">{title}</p>
+        {meta || urgent ? (
+          <p className="km-activity__context">
+            {urgent ? <span className="km-activity__urgent">Urgent</span> : null}
+            {meta ? <span>{meta}</span> : null}
+          </p>
+        ) : null}
       </span>
-      <span className="km-activity__go" aria-hidden="true">›</span>
+      <span className="km-activity__go" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 5l5 5-5 5" />
+        </svg>
+      </span>
     </>
   ) : (
     <>

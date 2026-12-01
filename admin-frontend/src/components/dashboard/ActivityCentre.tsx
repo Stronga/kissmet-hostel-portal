@@ -67,9 +67,27 @@ export function ActivityCentre({ onCollapse }: { onCollapse?: () => void }) {
         <h2>Recent activities</h2>
         {onCollapse ? <button type="button" className="km-feed__collapse" onClick={onCollapse} aria-expanded="true">Collapse</button> : null}
       </div>
-      <div className="km-segment" role="tablist" aria-label="Activity views">
-        {views.map((entry) => (
-          <button key={entry.id} type="button" role="tab" aria-selected={view === entry.id} className={view === entry.id ? "is-selected" : undefined} onClick={() => setView(entry.id)}>
+      <div className="km-tabs" role="tablist" aria-label="Activity views">
+        {views.map((entry, index) => (
+          <button
+            key={entry.id}
+            type="button"
+            role="tab"
+            id={`activity-tab-${entry.id}`}
+            aria-selected={view === entry.id}
+            aria-controls={`activity-panel-${entry.id}`}
+            tabIndex={view === entry.id ? 0 : -1}
+            className={view === entry.id ? "is-selected" : undefined}
+            onClick={() => setView(entry.id)}
+            onKeyDown={(event) => {
+              const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+              if (!delta) return;
+              event.preventDefault();
+              const next = views[(index + delta + views.length) % views.length];
+              setView(next.id);
+              document.getElementById(`activity-tab-${next.id}`)?.focus();
+            }}
+          >
             {entry.label}
           </button>
         ))}
@@ -77,7 +95,7 @@ export function ActivityCentre({ onCollapse }: { onCollapse?: () => void }) {
       {loading ? <LoadingState label="Loading activity" /> : null}
       {error ? <ErrorState title="Activity is unavailable" message={error} /> : null}
       {!loading && !error && !items.length ? <EmptyState title="Nothing in this view" message="Open work will appear here." /> : null}
-      {!loading && !error ? <FeedList items={general} onOpen={openItem} /> : null}
+      {!loading && !error ? <div role="tabpanel" id={`activity-panel-${view}`} aria-labelledby={`activity-tab-${view}`}><FeedList items={general} onOpen={openItem} /></div> : null}
       {!loading && !error && maintenance.length ? (
         <div className="km-feed__group">
           <h3>Maintenance requests</h3>
@@ -103,8 +121,8 @@ function FeedList({ items, onOpen }: { items: StaffTaskItem[]; onOpen: (item: St
           compact
           urgent={item.priority === "urgent"}
           title={item.title}
-          detail={item.unavailableReason ?? formatStatus(item.category)}
-          meta={item.updatedAt ? formatDateTime(item.updatedAt) : undefined}
+          detail={[item.unavailableReason ?? formatStatus(item.category), item.updatedAt ? formatDateTime(item.updatedAt) : null].filter(Boolean).join(" · ")}
+          meta={item.detail ?? undefined}
           unread={item.unread}
           unresolved={item.unresolved}
           onClick={() => onOpen(item)}

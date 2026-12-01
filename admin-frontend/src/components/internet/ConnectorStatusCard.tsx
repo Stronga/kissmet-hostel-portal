@@ -21,6 +21,23 @@ const presenceDot: Record<string, string> = {
   offline: "bg-red-600"
 };
 
+function integrationState(
+  status: ConnectorStatus | null,
+  connector: ReturnType<typeof primaryConnector>,
+  presence: string,
+  loading: boolean,
+  error: string | null
+) {
+  if (loading && !status && !error) return { label: "Checking connector", tone: "neutral" };
+  if (error || !status) return { label: "Status unavailable", tone: "warn" };
+  if (!status.configured) return { label: "Not configured", tone: "neutral" };
+  if (!connector) return { label: "Awaiting connection", tone: "neutral" };
+  const degraded = presence === "online" && (connector.connectorStatus !== "ok" || connector.routerosStatus !== "ok");
+  if (degraded) return { label: "Degraded", tone: "warn" };
+  if (presence === "online") return { label: "Connected", tone: "ok" };
+  return { label: "Connector offline", tone: "warn" };
+}
+
 export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }: { showLiveProbe?: boolean; variant?: "card" | "inline" }) {
   const { user, isLoading: authLoading } = useAuth();
   const canRead = hasPermission(user?.role, "internet:read");
@@ -74,22 +91,14 @@ export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }:
     ? connectorPresence(connector.ageSeconds, status?.staleAfterSeconds ?? 180)
     : "offline";
 
-  const statusLine = loading && !status && !error
-    ? "Loading heartbeat…"
-    : error
-      ? error
-      : !status?.configured
-        ? "Heartbeat is not configured in this environment."
-        : !connector
-          ? "Offline · Waiting for the first heartbeat"
-          : `${presenceLabel(presence)} · Last seen ${formatAge(connector.ageSeconds)}`;
+  const integration = integrationState(status, connector, presence, loading, error);
 
   if (variant === "inline") {
     return (
       <div className="km-connector" aria-labelledby="connector-status-heading">
-        <span className={`km-connector__dot ${presenceDot[presence] ?? presenceDot.offline}`} aria-hidden />
-        <h2 id="connector-status-heading" className="km-connector__title">Connector status</h2>
-        <p className={`km-connector__line ${error ? "text-danger" : presenceTone[presence] ?? ""}`}>{statusLine}</p>
+        <span className={`km-connector__dot km-connector__dot--${integration.tone}`} aria-hidden />
+        <h2 id="connector-status-heading" className="km-connector__title">Internet Connector</h2>
+        <p className="km-connector__line">{integration.label}</p>
         <button type="button" onClick={() => void load()} className="km-connector__refresh" aria-label="Refresh connector status">
           <RefreshCw className="h-3.5 w-3.5" aria-hidden />
         </button>
@@ -97,12 +106,12 @@ export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }:
           <summary>Details</summary>
           {status && !error ? (
             <dl>
-              <div><dt>Configured</dt><dd>{status.configured ? "Yes" : "No"}</dd></div>
-              <div><dt>Version</dt><dd>{connector?.version ?? "—"}</dd></div>
-              <div><dt>RouterOS</dt><dd>{connector?.routerosStatus ?? "—"}</dd></div>
-              <div><dt>Last seen</dt><dd>{connector ? formatDateTime(connector.lastSeenAt) : "Never"}</dd></div>
+              <dt>Configured</dt><dd>{status.configured ? "Yes" : "No"}</dd>
+              <dt>Version</dt><dd>{connector?.version ?? "—"}</dd>
+              <dt>RouterOS</dt><dd>{connector?.routerosStatus ?? "—"}</dd>
+              <dt>Last seen</dt><dd>{connector ? formatDateTime(connector.lastSeenAt) : "Never"}</dd>
             </dl>
-          ) : <p>{statusLine}</p>}
+          ) : <p>{integration.label}</p>}
           {showLiveProbe ? (
             <button type="button" onClick={() => void probe()} disabled={probing || Date.now() < cooldownUntil}>
               {probing ? "Probing…" : "Run live probe"}

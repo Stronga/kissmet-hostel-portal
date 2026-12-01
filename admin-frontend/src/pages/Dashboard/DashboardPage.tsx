@@ -86,6 +86,8 @@ export function DashboardPage() {
   if (actionable.internetProvisioningFailures != null) work.push({ key: "internet", label: "Internet failures", value: actionable.internetProvisioningFailures, href: "/internet-access?sync_status=failed", hint: "Accounts whose sync status is failed.", icon: <Wifi />, tint: "red" });
   if (actionable.operationalIssues != null) work.push({ key: "issues", label: "Payment attention", value: actionable.operationalIssues, href: `/bookings?queue=payment_attention${scope}`, hint: "Bookings flagged for payment attention.", icon: <CreditCard />, tint: "gold" });
   if (actionable.urgentMaintenance != null) work.push({ key: "maintenance", label: "Urgent maintenance", value: actionable.urgentMaintenance, href: "/maintenance?priority=urgent&status=open", hint: "Open, assigned, or in progress.", icon: <Wrench />, tint: "red", urgent: actionable.urgentMaintenance > 0 });
+  const urgentWork = work.filter((item) => item.urgent);
+  const workCards = work.filter((item) => !item.urgent);
 
   return (
     <div className={activityOpen ? "km-command km-command--open" : "km-command"}>
@@ -130,19 +132,24 @@ export function DashboardPage() {
       </div>
       <div className="km-command__main">
         {info.length ? <div className="km-metrics" aria-label="Informational summary">{info.map((item) => <MetricCard key={item.key} item={item} />)}</div> : null}
-        {work.length ? <div className="km-metrics" aria-label="Actionable work">{work.map((item) => <MetricCard key={item.key} item={item} />)}</div> : <p className="text-sm text-text-secondary">No actionable queues are visible for this role.</p>}
+        {work.length ? (
+          <div className="km-metrics" aria-label="Actionable work">
+            {workCards.map((item) => <MetricCard key={item.key} item={item} />)}
+            {urgentWork.map((item) => <MetricCard key={item.key} item={item} />)}
+          </div>
+        ) : <p className="text-sm text-text-secondary">No actionable queues are visible for this role.</p>}
 
         {data.finance ? (
           <section className="km-panel" aria-label="Financial performance">
             <div className="km-panel__head">
               <h2>Finance</h2>
-              <Link to="/reports">More on finance</Link>
+              <MoreLink to="/reports">More on finance</MoreLink>
             </div>
-            <div className="km-metrics">
-              <MetricCard item={{ key: "expected", label: "Expected revenue", value: formatCurrencyMinor(data.finance.expectedBookingRevenue), hint: "Pending, confirmed, and completed agreements in this scope.", icon: <CreditCard />, tint: "green" }} />
-              <MetricCard item={{ key: "verified", label: "Verified payments", value: formatCurrencyMinor(data.finance.verifiedPayments), hint: "Net of paid refunds.", icon: <CreditCard />, tint: "green" }} />
-              <MetricCard item={{ key: "outstanding", label: "Outstanding", value: formatCurrencyMinor(data.finance.outstandingBookingBalances), hint: "Expected revenue minus net verified payments.", icon: <CreditCard />, tint: "gold" }} />
-              <MetricCard item={{ key: "awaiting", label: "Awaiting verification", value: formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal), hint: `${data.finance.paymentsAwaitingVerificationCount} payments still pending or submitted.`, icon: <CreditCard />, tint: "gold", href: `/payments?queue=awaiting_verification${scope}` }} />
+            <div className="km-finance">
+              <FinanceCard size="lg" label="Expected revenue" value={formatCurrencyMinor(data.finance.expectedBookingRevenue)} scope={data.scope.label} hint="Pending, confirmed, and completed agreements in this scope." icon={<CreditCard />} tint="green" />
+              <FinanceCard size="lg" label="Verified payments" value={formatCurrencyMinor(data.finance.verifiedPayments)} scope={data.scope.label} hint="Net of paid refunds." icon={<CreditCard />} tint="green" />
+              <FinanceCard size="sm" label="Outstanding" value={formatCurrencyMinor(data.finance.outstandingBookingBalances)} hint="Expected revenue minus net verified payments." icon={<CreditCard />} tint="gold" />
+              <FinanceCard size="sm" label="Awaiting verification" value={formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal)} hint={`${data.finance.paymentsAwaitingVerificationCount} payments still pending or submitted.`} icon={<CreditCard />} tint="gold" href={`/payments?queue=awaiting_verification${scope}`} />
             </div>
           </section>
         ) : null}
@@ -151,7 +158,7 @@ export function DashboardPage() {
           <section className="km-panel" aria-label="Room and bed occupancy">
             <div className="km-panel__head">
               <h2>Rooms</h2>
-              <Link to="/rooms">More on rooms</Link>
+              <MoreLink to="/rooms">More on rooms</MoreLink>
             </div>
             <div className="km-occupancy">
               <DataTable
@@ -211,6 +218,44 @@ type Metric = {
   href?: string;
   urgent?: boolean;
 };
+
+function MoreLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link className="km-more" to={to}>
+      {children}
+      <span className="km-more__arrow" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 5l5 5-5 5" /></svg>
+      </span>
+    </Link>
+  );
+}
+
+function FinanceCard({
+  size, label, value, scope, hint, icon, tint, href
+}: {
+  size: "lg" | "sm";
+  label: string;
+  value: ReactNode;
+  scope?: string;
+  hint: string;
+  icon: ReactNode;
+  tint: Metric["tint"];
+  href?: string;
+}) {
+  const body = (
+    <>
+      <span className={`km-metric__icon km-metric__icon--${tint}`} aria-hidden="true">{icon}</span>
+      <span className="km-metric__copy">
+        <span className="km-metric__label">{label}</span>
+        <span className="km-metric__value">{value}</span>
+        {scope ? <span className="km-finance__scope">{scope}</span> : null}
+      </span>
+    </>
+  );
+  const className = `km-finance__card km-finance__card--${size}`;
+  if (href) return <a className={className} href={href} title={hint}>{body}</a>;
+  return <section className={className} title={hint}>{body}</section>;
+}
 
 function MetricCard({ item }: { item: Metric }) {
   const className = `km-metric${item.urgent ? " km-metric--urgent" : ""}`;

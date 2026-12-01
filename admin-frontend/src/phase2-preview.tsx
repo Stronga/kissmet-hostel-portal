@@ -6,6 +6,7 @@ import { AppRoutes } from "./routes/AppRoutes";
 import "./design-system/tokens.css";
 import "./design-system/components.css";
 import "./styles/index.css";
+import "./styles/dashboard.css";
 
 const manager = { id: 1, userType: "staff", displayName: "Fixture Manager", email: "fixture.manager@example.test", role: "manager", staffId: 1, residentId: null, sessionId: 1 };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(status === 200 ? { ok: true, data } : data), { status, headers: { "Content-Type": "application/json" } });
@@ -40,14 +41,23 @@ const rooms = { rooms: [{
   ]
 }] };
 
-const activity = [{
+const openActivity = [{
   id: 9, category: "application", kind: "application_review", subjectType: "application", subjectId: 11,
-  title: "Application KSM-APP-0101 awaiting review", detail: "Submitted", priority: "normal", status: "open",
+  title: "New application submitted", detail: "Review application", priority: "normal", status: "open",
   href: "/applications?queue=awaiting_review&record=11", unread: true, unresolved: true, unavailableReason: null, updatedAt: "2026-11-27T12:00:00.000Z"
 }, {
+  id: 8, category: "payment", kind: "payment_verification", subjectType: "payment", subjectId: 4,
+  title: "Payment submitted", detail: "Verify payment", priority: "normal", status: "open",
+  href: "/payments?record=4", unread: false, unresolved: true, unavailableReason: null, updatedAt: "2026-11-27T11:45:00.000Z"
+}, {
   id: 10, category: "maintenance", kind: "maintenance_work", subjectType: "maintenance", subjectId: 3,
-  title: "Urgent maintenance KSM-MNT-0103", detail: "Fixture leak", priority: "urgent", status: "open",
+  title: "Water leakage reported", detail: "Room FA-01", priority: "urgent", status: "open",
   href: "/maintenance?record=3", unread: false, unresolved: true, unavailableReason: null, updatedAt: "2026-11-27T11:00:00.000Z"
+}];
+const completedActivity = [{
+  id: 12, category: "payment", kind: "payment_verification", subjectType: "payment", subjectId: 2,
+  title: "Payment verified", detail: "Receipt recorded", priority: "normal", status: "completed",
+  href: "/payments?record=2", unread: false, unresolved: false, unavailableReason: null, updatedAt: "2026-11-26T16:10:00.000Z"
 }];
 
 const application = { id: 11, resident_id: 7, academic_session_id: 1, lease_period_id: null, lease_kind: "academic_calendar", application_number: "KSM-APP-0101", status: "submitted", submitted_at: "2026-11-20T10:00:00.000Z", created_at: "2026-11-19T09:15:00.000Z", updated_at: "2026-11-20T10:00:00.000Z", decision_notes: null };
@@ -74,9 +84,29 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   if (url.includes("/admin/dashboard/command-centre")) return json(centre);
   if (url.includes("/admin/dashboard/occupancy/rooms")) return json(rooms);
   if (url.includes("/admin/activity/unread-count")) return json({ unreadCount: 1 });
-  if (url.includes("/admin/activity/") && init?.method === "POST") return json({ ...activity[0], unread: false });
-  if (url.includes("/admin/activity")) return new Response(JSON.stringify({ ok: true, data: activity, pagination: { limit: 20, offset: 0, total: activity.length }, unreadCount: 1 }), { status: 200 });
-  if (url.includes("/admin/internet-access/connector-status")) return json({ configured: true, staleAfterSeconds: 180, connectors: [] });
+  if (url.includes("/admin/activity/") && init?.method === "POST") return json({ ...openActivity[0], unread: false });
+  if (url.includes("/admin/activity")) {
+    const view = new URL(url, "http://127.0.0.1").searchParams.get("view");
+    const rows = view === "completed" ? completedActivity : view === "all" ? [...openActivity, ...completedActivity] : openActivity;
+    return new Response(JSON.stringify({ ok: true, data: rows, pagination: { limit: 20, offset: 0, total: rows.length }, unreadCount: 1 }), { status: 200 });
+  }
+  if (url.includes("/admin/internet-access/connector-status")) return json({
+    configured: true,
+    staleAfterSeconds: 180,
+    connectors: [{
+      connectorId: "fixture-connector",
+      lastSeenAt: new Date().toISOString(),
+      ageSeconds: 15,
+      stale: false,
+      version: "1.4.2",
+      hostname: null,
+      connectorStatus: "ok",
+      routerosStatus: "ok",
+      uptimeSeconds: 86400,
+      heartbeatCount: 120,
+      firstSeenAt: "2026-11-01T00:00:00.000Z"
+    }]
+  });
   if (url.includes("/admin/workflows/application/11")) return json(workflow);
   if (url.includes("/admin/applications?")) return json([application]);
   if (url.endsWith("/admin/applications/11")) return json(application);
