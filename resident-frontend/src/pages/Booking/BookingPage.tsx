@@ -70,7 +70,11 @@ function BookingSummary({ booking, allocation }: { booking: ResidentBooking; all
         <Detail label="Prior agreement" value={booking.prior_booking_id == null ? "Original agreement" : `Renewed from booking #${booking.prior_booking_id}`} />
         <Detail label="Academic session" value={booking.academic_session_id == null ? (booking.lease_kind && booking.lease_kind !== "academic_calendar" ? "Not applicable" : "Not linked") : (booking.academic_session_name ?? booking.academic_session_code)} />
         <Detail label="Related application" value={booking.application_number ?? (booking.prior_booking_id ? "Management renewal (no new application)" : undefined)} />
-        <Detail label="Maintenance fee" value={booking.maintenance_fee_minor == null ? "Not set" : bookingAmount({ ...booking, total_amount_minor: booking.maintenance_fee_minor })} />
+        <Detail
+          label="Maintenance fee"
+          value={booking.maintenance_fee_minor == null ? "Not set" : bookingAmount({ ...booking, total_amount_minor: booking.maintenance_fee_minor })}
+          help={<InfoHelp label="About the maintenance fee">This fee is protected once on the booking. A refund cannot reduce verified payments below it.</InfoHelp>}
+        />
         <Detail
           label="Room used for booking price"
           value={pricedRoom ?? "Not exposed"}
@@ -156,7 +160,11 @@ export function BookingPage() {
               <div className="mt-3 space-y-3 text-sm text-text-secondary">
                 <Detail label="Payment requirement" value={Number(booking.partial_payment_authorized) === 1 || data.paymentSummary?.partialPaymentAuthorized ? "Partial Payment Authorized" : "Full Payment"} />
                 <Detail label="Accommodation" value={bookingAmount(booking)} />
-                <Detail label="Maintenance fee" value={booking.maintenance_fee_minor == null ? "Not set" : bookingAmount({ ...booking, total_amount_minor: booking.maintenance_fee_minor })} />
+                <Detail
+          label="Maintenance fee"
+          value={booking.maintenance_fee_minor == null ? "Not set" : bookingAmount({ ...booking, total_amount_minor: booking.maintenance_fee_minor })}
+          help={<InfoHelp label="About the maintenance fee">This fee is protected once on the booking. A refund cannot reduce verified payments below it.</InfoHelp>}
+        />
                 <Detail label="Verified paid" value={data.paymentSummary ? formatMoneyMinor(data.paymentSummary.verifiedTotalMinor, data.paymentSummary.currency) : "Unavailable"} />
                 <Detail label="Balance" value={data.paymentSummary ? formatMoneyMinor(data.paymentSummary.outstandingMinor, data.paymentSummary.currency) : "Unavailable"} />
                 <p>Payment policy is set by management. Meeting the payment threshold does not confirm the booking automatically.</p>

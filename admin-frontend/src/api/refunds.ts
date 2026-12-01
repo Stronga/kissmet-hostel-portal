@@ -7,7 +7,7 @@ export async function requestRefund(paymentId: number, input: { amountMinor?: nu
 }
 
 export async function paymentRefunds(paymentId: number) {
-  return (await apiRequest<DataEnvelope<{ refundable: { amountMinor: number; refundedMinor: number; openRefundMinor: number; refundableMinor: number }; refunds: Refund[] }>>(`/admin/payments/${paymentId}/refunds`)).data;
+  return (await apiRequest<DataEnvelope<{ refundable: { amountMinor: number; refundedMinor: number; openRefundMinor: number; refundableMinor: number; maintenanceFeeMinor?: number }; refunds: Refund[] }>>(`/admin/payments/${paymentId}/refunds`)).data;
 }
 
 export async function listRefunds(status?: RefundStatus | "all") {

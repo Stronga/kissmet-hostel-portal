@@ -136,14 +136,24 @@ export class RefundService {
     return Number(row?.total ?? 0);
   }
 
-  /** Refundable remainder = amount - paid refunds - open (requested/approved) refunds. */
+  /** Payment cap, then the booking cap that keeps the maintenance fee once. */
   async refundable(paymentId: number) {
-    const payment = await this.repo.first<Record<string, unknown>>("SELECT id, status, amount_minor, refunded_amount_minor, currency FROM payments WHERE id = ?", paymentId);
+    const payment = await this.repo.first<Record<string, unknown>>("SELECT id, booking_id, status, amount_minor, refunded_amount_minor, currency FROM payments WHERE id = ?", paymentId);
     if (!payment) throw new Error("Payment not found");
     const open = await this.repo.first<{ open_minor: number }>("SELECT COALESCE(SUM(amount_minor), 0) AS open_minor FROM refunds WHERE payment_id = ? AND status IN ('requested', 'approved')", paymentId);
     const amount = Number(payment.amount_minor);
     const refunded = Number(payment.refunded_amount_minor ?? 0);
     const openMinor = Number(open?.open_minor ?? 0);
+    const paymentCap = payment.status === "verified" ? Math.max(amount - refunded - openMinor, 0) : 0;
+    let maintenanceFeeMinor = 0;
+    let bookingCap = paymentCap;
+    if (payment.booking_id != null && payment.status === "verified") {
+      const booking = await this.repo.first<{ fee: number }>("SELECT COALESCE(maintenance_fee_minor, 0) AS fee FROM bookings WHERE id = ?", payment.booking_id);
+      const gross = await this.repo.first<{ gross: number }>("SELECT COALESCE(SUM(amount_minor), 0) AS gross FROM payments WHERE booking_id = ? AND status = 'verified'", payment.booking_id);
+      const committed = await this.repo.first<{ committed: number }>("SELECT COALESCE(SUM(amount_minor), 0) AS committed FROM refunds WHERE booking_id = ? AND status IN ('requested', 'approved', 'paid')", payment.booking_id);
+      maintenanceFeeMinor = Number(booking?.fee ?? 0);
+      bookingCap = Math.max(Number(gross?.gross ?? 0) - Number(committed?.committed ?? 0) - maintenanceFeeMinor, 0);
+    }
     return {
       paymentId,
       paymentStatus: String(payment.status),
@@ -151,7 +161,8 @@ export class RefundService {
       amountMinor: amount,
       refundedMinor: refunded,
       openRefundMinor: openMinor,
-      refundableMinor: payment.status === "verified" ? Math.max(amount - refunded - openMinor, 0) : 0
+      maintenanceFeeMinor,
+      refundableMinor: Math.min(paymentCap, bookingCap)
     };
   }
 
@@ -174,8 +185,14 @@ export class RefundService {
                 SELECT seq.prefix || '-' || printf('%0' || seq.padding || 'd', seq.next_value), p.id, p.booking_id, p.resident_id, ?, p.currency, 'requested', ?, ?, ?
                 FROM payments p JOIN refund_number_sequence seq ON seq.id = 1
                 WHERE p.id = ? AND p.status = 'verified'
-                  AND ? + p.refunded_amount_minor + COALESCE((SELECT SUM(r.amount_minor) FROM refunds r WHERE r.payment_id = p.id AND r.status IN ('requested', 'approved')), 0) <= p.amount_minor`,
-          binds: [amount, reason, staffId, token, paymentId, amount]
+                  AND ? + p.refunded_amount_minor + COALESCE((SELECT SUM(r.amount_minor) FROM refunds r WHERE r.payment_id = p.id AND r.status IN ('requested', 'approved')), 0) <= p.amount_minor
+                  AND (
+                    p.booking_id IS NULL
+                    OR ? + COALESCE((SELECT SUM(r.amount_minor) FROM refunds r WHERE r.booking_id = p.booking_id AND r.status IN ('requested', 'approved', 'paid')), 0)
+                       + COALESCE((SELECT b.maintenance_fee_minor FROM bookings b WHERE b.id = p.booking_id), 0)
+                       <= COALESCE((SELECT SUM(p2.amount_minor) FROM payments p2 WHERE p2.booking_id = p.booking_id AND p2.status = 'verified'), 0)
+                  )`,
+          binds: [amount, reason, staffId, token, paymentId, amount, amount]
         },
         { sql: `UPDATE refund_number_sequence SET next_value = next_value + 1, updated_at = ${NOW_SQL} WHERE id = 1 AND EXISTS (SELECT 1 FROM refunds WHERE op_token = ?)`, binds: [token] },
         auditFromRefund(actor, "admin.refund.requested", token, "json_object('paymentId', r.payment_id, 'bookingId', r.booking_id, 'refundNumber', r.refund_number, 'amountMinor', r.amount_minor, 'partial', CASE WHEN r.amount_minor < (SELECT amount_minor FROM payments WHERE id = r.payment_id) THEN json('true') ELSE json('false') END)")

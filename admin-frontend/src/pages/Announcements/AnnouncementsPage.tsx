@@ -16,7 +16,7 @@ import { formatDateTime, formatStatus } from "../../utils/format";
 const pageSize = 25;
 const statuses: Array<AnnouncementStatus | "all"> = ["all", "draft", "published", "expired", "archived"];
 const severities: AnnouncementSeverity[] = ["normal", "important", "high_alert"];
-const audiences: AnnouncementAudience[] = ["all", "residents", "staff"];
+const audiences: AnnouncementAudience[] = ["all", "applicants", "approved_applicants", "residents", "staff"];
 const channels: AnnouncementChannel[] = ["resident_portal", "staff_portal", "public_website", "sms", "email"];
 
 const channelLabels: Record<AnnouncementChannel, string> = {

@@ -3,6 +3,7 @@ import { hashPassword, randomOtp, randomToken, sha256Hex, verifyPassword } from 
 import { checkRateLimit } from "../auth/rate-limit";
 import type { Env } from "../types/bindings";
 import { AdminRepository } from "../repositories/admin.repository";
+import { CURRENT_STAY_SQL, syncResidentStay } from "./resident-stay";
 import type { SmsProvider } from "./sms.service";
 import { OTP_DELIVERY_FAILURE_MESSAGE } from "./sms.service";
 import { normalizeGhanaPhoneForSms } from "./phone";
@@ -624,9 +625,10 @@ export class ResidentService {
 
   async portalAccess(actor: AuthUser) {
     if (!actor.residentId) throw new Error("Resident session required");
+    await syncResidentStay(this.repo, actor.residentId, { id: actor.id, staffId: null });
     const approved = await this.repo.first("SELECT id FROM applications WHERE resident_id = ? AND status = 'approved' LIMIT 1", actor.residentId);
     const booking = await this.repo.first("SELECT id FROM bookings WHERE resident_id = ? AND status IN ('pending', 'confirmed', 'completed') LIMIT 1", actor.residentId);
-    const allocation = await this.repo.first("SELECT id FROM allocations WHERE resident_id = ? AND status = 'active' LIMIT 1", actor.residentId);
+    const allocation = await this.repo.first(`SELECT id FROM allocations WHERE resident_id = ? AND ${CURRENT_STAY_SQL} LIMIT 1`, actor.residentId);
     const resident = Boolean(allocation);
     const admitted = Boolean(approved || booking);
     return {
@@ -942,7 +944,8 @@ export class ResidentService {
     const priority = data.priority ?? "normal";
     if (!maintenancePriorities.has(priority)) throw new Error("Invalid maintenance priority");
     if (!data.title.trim()) throw new Error("title is required");
-    const allocation = await this.repo.first<{ bed_id: number }>("SELECT bed_id FROM allocations WHERE resident_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1", actor.residentId);
+    const allocation = await this.repo.first<{ bed_id: number }>(`SELECT bed_id FROM allocations WHERE resident_id = ? AND ${CURRENT_STAY_SQL} ORDER BY id DESC LIMIT 1`, actor.residentId);
+    if (!allocation) throw new Error("Invalid workflow transition: an active allocation is required");
     const number = await this.repo.allocateMaintenanceRequestNumber();
     const res = await this.repo.run(
       "INSERT INTO maintenance_requests (request_number, resident_id, room_id, bed_id, category, priority, status, title, description) VALUES (?, ?, (SELECT room_id FROM beds WHERE id = ?), ?, ?, ?, 'open', ?, ?)",
@@ -971,14 +974,40 @@ export class ResidentService {
     return row;
   }
 
+  private async announcementAudiences(actor: AuthUser) {
+    const access = await this.portalAccess(actor);
+    if (access.stage === "resident") return ["all", "residents"];
+    if (access.stage === "approved_applicant") return ["all", "approved_applicants"];
+    return ["all", "applicants"];
+  }
+
   announcements(actor: AuthUser) {
     if (!actor.residentId) throw new Error("Resident session required");
-    return this.repo.all("SELECT a.id, a.title, a.body, a.audience, a.severity, a.published_at, a.starts_at, a.expires_at FROM announcements a JOIN announcement_channels c ON c.announcement_id = a.id AND c.channel = 'resident_portal' AND c.status = 'enabled' WHERE a.status = 'published' AND a.audience IN ('all', 'residents') AND (a.starts_at IS NULL OR a.starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) AND (a.expires_at IS NULL OR a.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ORDER BY COALESCE(a.starts_at, a.published_at, a.created_at) DESC, a.id DESC");
+    return this.announcementAudiences(actor).then((audiences) => this.repo.all(
+      `SELECT a.id, a.title, a.body, a.audience, a.severity, a.published_at, a.starts_at, a.expires_at
+       FROM announcements a
+       JOIN announcement_channels c ON c.announcement_id = a.id AND c.channel = 'resident_portal' AND c.status = 'enabled'
+       WHERE a.status = 'published' AND a.audience IN (${audiences.map(() => "?").join(", ")})
+         AND (a.starts_at IS NULL OR a.starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+         AND (a.expires_at IS NULL OR a.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+       ORDER BY COALESCE(a.starts_at, a.published_at, a.created_at) DESC, a.id DESC`,
+      ...audiences
+    ));
   }
 
   async announcement(actor: AuthUser, id: number) {
     if (!actor.residentId) throw new Error("Resident session required");
-    const row = await this.repo.first("SELECT a.id, a.title, a.body, a.audience, a.severity, a.published_at, a.starts_at, a.expires_at FROM announcements a JOIN announcement_channels c ON c.announcement_id = a.id AND c.channel = 'resident_portal' AND c.status = 'enabled' WHERE a.id = ? AND a.status = 'published' AND a.audience IN ('all', 'residents') AND (a.starts_at IS NULL OR a.starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) AND (a.expires_at IS NULL OR a.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))", id);
+    const audiences = await this.announcementAudiences(actor);
+    const row = await this.repo.first(
+      `SELECT a.id, a.title, a.body, a.audience, a.severity, a.published_at, a.starts_at, a.expires_at
+       FROM announcements a
+       JOIN announcement_channels c ON c.announcement_id = a.id AND c.channel = 'resident_portal' AND c.status = 'enabled'
+       WHERE a.id = ? AND a.status = 'published' AND a.audience IN (${audiences.map(() => "?").join(", ")})
+         AND (a.starts_at IS NULL OR a.starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+         AND (a.expires_at IS NULL OR a.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`,
+      id,
+      ...audiences
+    );
     if (!row) throw new Error("Announcement not found");
     return row;
   }

@@ -3,6 +3,7 @@ import { assertUploadMagicBytes, opaqueObjectKey, validateUploadFile } from "../
 import type { AuthUser } from "../auth/context";
 import { AdminRepository } from "../repositories/admin.repository";
 import { assertGenderEligible, evaluateGenderEligibility, genderEligibleRoomSql, isGenderCorrectionReason, isResidentGender, restrictedRoomGender, type GenderCorrectionReason, type ResidentGender } from "./gender-eligibility";
+import { CURRENT_STAY_SQL, reconcileStayStatuses, syncResidentStay } from "./resident-stay";
 import { MockAnnouncementDeliveryProvider, type AnnouncementDeliveryProvider, type ExternalAnnouncementChannel } from "./announcement-delivery.service";
 import { MockMessageDeliveryProvider, type MessageDeliveryProvider, type MessageExternalChannel } from "./message-delivery.service";
 import {
@@ -46,7 +47,7 @@ export const ACTIVE_BOOKING_STATUSES = ["pending", "confirmed"] as const;
 export const ARCHIVE_VERIFIED_ACTIVE_BOOKING_ERROR = "Payment is verified and linked to an active booking; refund it or end the booking before archiving";
 type MaintenanceStatus = "open" | "assigned" | "in_progress" | "resolved" | "closed" | "cancelled" | "archived";
 type AnnouncementStatus = "draft" | "published" | "expired" | "archived";
-type AnnouncementAudience = "all" | "residents" | "staff";
+type AnnouncementAudience = "all" | "applicants" | "approved_applicants" | "residents" | "staff";
 type AnnouncementSeverity = "normal" | "important" | "high_alert";
 type AnnouncementChannel = "resident_portal" | "staff_portal" | "public_website" | "sms" | "email";
 type MessageStatus = "draft" | "queued" | "sent" | "partially_failed" | "failed" | "archived";
@@ -55,7 +56,7 @@ type MessageChannel = "portal" | "sms" | "email";
 const unavailableInventoryStatuses = new Set(["maintenance", "inactive", "archived"]);
 const occupiedBedStatusMessage = "This bed is currently occupied. Transfer or end the active allocation before taking the bed out of service.";
 const occupiedRoomStatusMessage = "This room currently has active allocations. Transfer or end the active allocations before taking the room out of service.";
-const announcementAudiences = new Set(["all", "residents", "staff"]);
+const announcementAudiences = new Set(["all", "applicants", "approved_applicants", "residents", "staff"]);
 const announcementSeverities = new Set(["normal", "important", "high_alert"]);
 const announcementChannels = new Set(["resident_portal", "staff_portal", "public_website", "sms", "email"]);
 const externalAnnouncementChannels = new Set(["sms", "email"]);
@@ -118,6 +119,7 @@ export class AdminService {
   }
 
   async dashboard() {
+    await reconcileStayStatuses(this.repo, { id: null, staffId: null });
     const row = await this.repo.first<Record<string, unknown>>(`
       SELECT
         (SELECT COUNT(*) FROM residents) AS total_residents,
@@ -2335,6 +2337,7 @@ export class AdminService {
       startsOn: data.startsOn,
       endsOn,
     });
+    await syncResidentStay(this.repo, residentId, { id: actor.id, staffId: actor.staffId });
     return this.get("allocations", Number(res.meta.last_row_id));
   }
 
@@ -2394,6 +2397,7 @@ export class AdminService {
       actor.staffId,
       data.notes ?? null
     );
+    await syncResidentStay(this.repo, Number(allocation.resident_id), { id: actor.id, staffId: actor.staffId });
     await this.repo.audit(actor.id, actor.staffId, "admin.allocation.transfer", "allocation", res.meta.last_row_id, {
       fromAllocationId: id,
       fromBedId: allocation.bed_id,
@@ -2412,6 +2416,7 @@ export class AdminService {
     if (allocation.status !== "active" || !["ended", "cancelled", "archived"].includes(status)) throw new Error("Invalid workflow transition");
     await this.repo.run("UPDATE allocations SET status = ?, ends_on = COALESCE(ends_on, date('now')), released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", status, id);
     await this.repo.audit(actor.id, actor.staffId, `admin.allocation.${status}`, "allocation", id, { from: allocation.status, to: status });
+    await syncResidentStay(this.repo, Number(allocation.resident_id), { id: actor.id, staffId: actor.staffId });
     return this.get("allocations", id);
   }
 
@@ -2810,6 +2815,13 @@ export class AdminService {
   }
 
   async createMaintenance(actor: AuthUser, data: { residentId?: number | null; roomId?: number | null; bedId?: number | null; category: string; priority?: string; title: string; description?: string | null }) {
+    if (data.residentId != null) {
+      const stay = await this.repo.first<{ id: number }>(
+        `SELECT id FROM allocations WHERE resident_id = ? AND ${CURRENT_STAY_SQL} LIMIT 1`,
+        data.residentId
+      );
+      if (!stay) throw new Error("Invalid workflow transition: an active allocation is required");
+    }
     const number = await this.repo.allocateMaintenanceRequestNumber();
     const res = await this.repo.run(
       "INSERT INTO maintenance_requests (request_number, resident_id, room_id, bed_id, category, priority, status, title, description) VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?)",
@@ -3763,7 +3775,7 @@ export class AdminService {
   }
 
   private normalizeAnnouncementChannels(channels: string[] | undefined | null, audience: AnnouncementAudience) {
-    const fallback = audience === "staff" ? ["staff_portal"] : audience === "residents" ? ["resident_portal"] : ["resident_portal", "staff_portal"];
+    const fallback = audience === "staff" ? ["staff_portal"] : ["resident_portal", ...(audience === "all" ? ["staff_portal"] as const : [])];
     const unique = Array.from(new Set((channels?.length ? channels : fallback).map((channel) => String(channel))));
     for (const channel of unique) this.assertAnnouncementValue(channel, announcementChannels, "Invalid announcement channel");
     return unique as AnnouncementChannel[];
@@ -3789,11 +3801,18 @@ export class AdminService {
   }
 
   private async announcementRecipientCounts(audience: AnnouncementAudience) {
-    const includeResidents = audience === "all" || audience === "residents";
+    const residentFilter = audience === "residents"
+      ? "r.status = 'resident'"
+      : audience === "applicants"
+        ? "r.status = 'applicant' AND NOT EXISTS (SELECT 1 FROM applications ap WHERE ap.resident_id = r.id AND ap.status = 'approved') AND NOT EXISTS (SELECT 1 FROM bookings bk WHERE bk.resident_id = r.id AND bk.status IN ('pending', 'confirmed', 'completed'))"
+        : audience === "approved_applicants"
+          ? "r.status = 'applicant' AND (EXISTS (SELECT 1 FROM applications ap WHERE ap.resident_id = r.id AND ap.status = 'approved') OR EXISTS (SELECT 1 FROM bookings bk WHERE bk.resident_id = r.id AND bk.status IN ('pending', 'confirmed', 'completed')))"
+          : "r.status <> 'archived'";
+    const includeResidents = audience !== "staff";
     const includeStaff = audience === "all" || audience === "staff";
-    const residentSms = includeResidents ? await this.repo.first<{ count: number }>("SELECT COUNT(*) AS count FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.phone IS NOT NULL AND r.status <> 'archived'") : { count: 0 };
+    const residentSms = includeResidents ? await this.repo.first<{ count: number }>(`SELECT COUNT(*) AS count FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.phone IS NOT NULL AND ${residentFilter}`) : { count: 0 };
     const staffSms = includeStaff ? await this.repo.first<{ count: number }>("SELECT COUNT(*) AS count FROM users u JOIN staff s ON s.user_id = u.id WHERE u.status = 'active' AND u.phone IS NOT NULL AND s.status = 'active'") : { count: 0 };
-    const residentEmail = includeResidents ? await this.repo.first<{ count: number }>("SELECT COUNT(*) AS count FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.email IS NOT NULL AND r.status <> 'archived'") : { count: 0 };
+    const residentEmail = includeResidents ? await this.repo.first<{ count: number }>(`SELECT COUNT(*) AS count FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.email IS NOT NULL AND ${residentFilter}`) : { count: 0 };
     const staffEmail = includeStaff ? await this.repo.first<{ count: number }>("SELECT COUNT(*) AS count FROM users u JOIN staff s ON s.user_id = u.id WHERE u.status = 'active' AND u.email IS NOT NULL AND s.status = 'active'") : { count: 0 };
     return {
       sms: Number(residentSms?.count ?? 0) + Number(staffSms?.count ?? 0),
@@ -3803,12 +3822,21 @@ export class AdminService {
 
   private async announcementRecipients(audience: AnnouncementAudience, channel: ExternalAnnouncementChannel) {
     const contactColumn = channel === "sms" ? "phone" : "email";
+    const residentFilter = audience === "residents"
+      ? "r.status = 'resident'"
+      : audience === "applicants"
+        ? "r.status = 'applicant' AND NOT EXISTS (SELECT 1 FROM applications ap WHERE ap.resident_id = r.id AND ap.status = 'approved') AND NOT EXISTS (SELECT 1 FROM bookings bk WHERE bk.resident_id = r.id AND bk.status IN ('pending', 'confirmed', 'completed'))"
+        : audience === "approved_applicants"
+          ? "r.status = 'applicant' AND (EXISTS (SELECT 1 FROM applications ap WHERE ap.resident_id = r.id AND ap.status = 'approved') OR EXISTS (SELECT 1 FROM bookings bk WHERE bk.resident_id = r.id AND bk.status IN ('pending', 'confirmed', 'completed')))"
+          : "r.status <> 'archived'";
     const residents = audience === "staff" ? { results: [] } : await this.repo.all<{ id: number; kind: "resident" }>(
-      `SELECT u.id, 'resident' AS kind FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.${contactColumn} IS NOT NULL AND r.status <> 'archived'`
+      `SELECT u.id, 'resident' AS kind FROM users u JOIN residents r ON r.user_id = u.id WHERE u.status = 'active' AND u.${contactColumn} IS NOT NULL AND ${residentFilter}`
     );
-    const staff = audience === "residents" ? { results: [] } : await this.repo.all<{ id: number; kind: "staff" }>(
-      `SELECT u.id, 'staff' AS kind FROM users u JOIN staff s ON s.user_id = u.id WHERE u.status = 'active' AND u.${contactColumn} IS NOT NULL AND s.status = 'active'`
-    );
+    const staff = audience === "all" || audience === "staff"
+      ? await this.repo.all<{ id: number; kind: "staff" }>(
+        `SELECT u.id, 'staff' AS kind FROM users u JOIN staff s ON s.user_id = u.id WHERE u.status = 'active' AND u.${contactColumn} IS NOT NULL AND s.status = 'active'`
+      )
+      : { results: [] as Array<{ id: number; kind: "staff" }> };
     return [...(residents.results ?? []), ...(staff.results ?? [])];
   }
 

@@ -4,6 +4,7 @@ import {
   ConnectorUnavailableError,
   MikroTikConnectorClient
 } from "./mikrotik-connector.client";
+import { currentStaySql } from "./resident-stay";
 
 export const INTERNET_PROFILE = "Kissmet-Residents";
 export const INTERNET_DEVICE_LIMIT = 3;
@@ -118,7 +119,7 @@ export class InternetAccessService {
        JOIN rooms room ON room.id = b.room_id
        LEFT JOIN academic_sessions s ON s.id = a.academic_session_id
        JOIN bookings bk ON bk.id = a.booking_id
-       WHERE a.resident_id = ? AND a.status = 'active'
+       WHERE a.resident_id = ? AND ${currentStaySql("a")}
        ORDER BY a.id DESC
        LIMIT 1`,
       residentId

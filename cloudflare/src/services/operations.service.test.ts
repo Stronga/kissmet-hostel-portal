@@ -156,6 +156,8 @@ class OpsRepo {
     if (sql.includes("draft_applications")) return { submitted_applications: 1, approved_applications: 1, pending_bookings: 1, confirmed_bookings: 1 } as T;
     if (sql.includes("COALESCE(SUM(CASE WHEN status = 'cancelled'")) return { open: 1, assigned: 0, in_progress: 0, resolved: 0, closed: 0, cancelled: 0 } as T;
     if (sql.includes("FROM maintenance_requests WHERE status = 'open'")) return { open: 1, assigned: 0, in_progress: 0, resolved: 0, closed: 0, urgent: 1 } as T;
+    if (sql.includes("FROM allocations") && sql.includes("date('now')")) return { id: 1, bed_id: 1 } as T;
+    if (sql.includes("SELECT id, status FROM residents")) return { id: binds[0], status: "applicant" } as T;
     return null;
   }
   joinedAuditRows(): Record<string, unknown>[] {

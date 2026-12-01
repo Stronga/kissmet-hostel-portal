@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { paymentRefunds } from "../../api/refunds";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import type { Payment } from "../../types/api";
 import { formatCurrencyMinor } from "../../utils/format";
@@ -12,7 +13,19 @@ export function RefundRequestDialog({ open, payment, saving, error, onSubmit, on
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
-  const remaining = payment ? payment.amount_minor - Number(payment.refunded_amount_minor ?? 0) : 0;
+  const [cap, setCap] = useState<number | null>(null);
+  const [protectedFee, setProtectedFee] = useState(0);
+  useEffect(() => {
+    if (!open || !payment) return;
+    let alive = true;
+    paymentRefunds(payment.id).then((data) => {
+      if (!alive) return;
+      setCap(data.refundable.refundableMinor);
+      setProtectedFee(Number(data.refundable.maintenanceFeeMinor ?? 0));
+    }).catch(() => { if (alive) { setCap(null); setProtectedFee(0); } });
+    return () => { alive = false; };
+  }, [open, payment?.id]);
+  const remaining = cap ?? (payment ? payment.amount_minor - Number(payment.refunded_amount_minor ?? 0) : 0);
   function submit(event: FormEvent) {
     event.preventDefault();
     setLocalError(null);
@@ -26,7 +39,7 @@ export function RefundRequestDialog({ open, payment, saving, error, onSubmit, on
     onSubmit({ amountMinor, reason: reason.trim() });
   }
   return (
-    <ConfirmDialog open={open} title="Request refund" description={`A different staff member must approve this request before the payout is recorded. Refundable now: up to ${formatCurrencyMinor(remaining, payment?.currency)} (less any open requests).`} onClose={onClose}>
+    <ConfirmDialog open={open} title="Request refund" description={`A different staff member must approve this request before the payout is recorded. Refundable now: up to ${formatCurrencyMinor(remaining, payment?.currency)} (less any open requests).${protectedFee > 0 ? ` The booking maintenance fee of ${formatCurrencyMinor(protectedFee, payment?.currency)} stays protected once.` : ""}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <label className="block text-sm font-medium">Refund amount (leave empty for the full remaining amount)<input aria-label="Refund amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 w-full rounded-md border border-border px-3 py-2" placeholder="e.g. 250.00" /></label>
         <label className="block text-sm font-medium">Refund reason<textarea aria-label="Refund reason" required value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 w-full rounded-md border border-border px-3 py-2" /></label>

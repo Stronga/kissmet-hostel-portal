@@ -3,6 +3,7 @@ import { hasPermission } from "../auth/permissions";
 import type { AdminRepository } from "../repositories/admin.repository";
 import { AdminService } from "./admin.service";
 import { REFUND_SELF_APPROVAL_ERROR } from "./refund.service";
+import { reconcileStayStatuses } from "./resident-stay";
 import { categoryVisible, type TaskCategory } from "./staff-tasks.service";
 
 export type PeriodScope = { academicSessionId: number | null; leasePeriodId: number | null };
@@ -69,6 +70,7 @@ export class CommandCentreService {
     }
 
     if (hasPermission(role, "resident:read")) {
+      await reconcileStayStatuses(this.repo, { id: actor.id, staffId: actor.staffId });
       const residents = await this.repo.first<{ total_residents: number; active_residents: number; applicants: number }>(`
         SELECT
           (SELECT COUNT(*) FROM residents) AS total_residents,
