@@ -773,7 +773,18 @@ Local Vite preview (`admin-frontend/phase2-preview.html`) with fixture data. Not
 | 2026-12-01 | Refinement 2, 360 wide | 360×800 | `/opt/cursor/artifacts/phase2-dashboard-360.png` |
 | 2026-12-01 | Mobile navigation drawer | 390×844 | `/opt/cursor/artifacts/phase2-mobile-nav-drawer.png` |
 
-The final visual pass keeps the Phase 2 APIs, migration 0023, RBAC, reconciliation, filtering, exact-record navigation, read tracking, and workflows. Admin presentation is borderless white surfaces on `#F5F7F6`. Summary cards use a 48px tinted circle, 20px padding, and a 28px figure, two per row beside the activity column. Urgent maintenance is a full-width red bar only when that count is above zero. Finance uses two large cards with 36px rounded-square icons and two smaller horizontal cards. The activity column is 340–380px at desktop, with text tabs spread across its width. The inline label is **Internet Connector**, shown as a small pill. Version and RouterOS sit in a details popover. From 768px the activity section stacks under the main column; below that it opens in a drawer. The rooms table scrolls inside its own container on narrow screens. The shared design-system stylesheet matches `main`, and dashboard CSS is imported only by the admin app. The resident login screenshots from this branch and from `main` are pixel-identical. Sub-labels such as “N beds open” and “N awaiting review” use counts already returned by the command centre. No trend or collection-rate figures were added.
+A later owner directive replaces that card grid with the attached HTML, one for one. The admin shell and dashboard now follow that file: header, 256px sidebar (72px when collapsed), exactly four capacity cards, three priority tiles, one financial snapshot with a collections bar, the room table, then Maintenance Queue and Activity History. Extra summary cards are gone. Every figure comes from the command centre, occupancy, activity, or connector endpoints. `+N this week` is omitted because no endpoint returns residents created this week. Collection rate is verified divided by expected, and the bar splits verified, awaiting verification, and the rest of outstanding. The shared design-system stylesheet still matches `main`. Resident login on this branch remains pixel-identical to `main`.
+
+| Date | Surface | Viewport | File |
+|---|---|---|---|
+| 2026-12-01 | Owner HTML | 1440×900 | `/opt/cursor/artifacts/owner-html-1440x900.png` |
+| 2026-12-01 | Owner HTML, full page | 1440 wide | `/opt/cursor/artifacts/owner-html-full-1440.png` |
+| 2026-12-01 | Owner HTML | 1024×900 | `/opt/cursor/artifacts/owner-html-1024.png` |
+| 2026-12-01 | Owner HTML | 768×900 | `/opt/cursor/artifacts/owner-html-768.png` |
+| 2026-12-01 | Owner HTML | 390×844 | `/opt/cursor/artifacts/owner-html-390.png` |
+| 2026-12-01 | Owner HTML, mobile drawer | 390×844 | `/opt/cursor/artifacts/owner-html-mobile-drawer.png` |
+| 2026-12-01 | Implementation beside owner HTML | 1440×900 | `/opt/cursor/artifacts/phase2-side-by-side-1440.png` |
+| 2026-12-01 | Implementation beside owner HTML | 390×844 | `/opt/cursor/artifacts/phase2-side-by-side-390.png` |
 
 ## Phase 2 non-actions
 
