@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { listActivity, markActivityRead, type ActivityView, type StaffTaskItem } from "../../api/activity";
@@ -98,7 +99,7 @@ export function ActivityCentre({ onCollapse }: { onCollapse?: () => void }) {
       {!loading && !error ? <div role="tabpanel" id={`activity-panel-${view}`} aria-labelledby={`activity-tab-${view}`}><FeedList items={general} onOpen={openItem} /></div> : null}
       {!loading && !error && maintenance.length ? (
         <div className="km-feed__group">
-          <h3>Maintenance requests</h3>
+          <h3>Maintenance requests <Bell className="km-feed__bell-icon" aria-hidden="true" /></h3>
           <FeedList items={maintenance} onOpen={openItem} />
         </div>
       ) : null}

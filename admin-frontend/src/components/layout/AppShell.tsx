@@ -13,7 +13,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background text-text-primary">
-      <div className={`fixed inset-y-0 left-0 z-30 hidden bg-white lg:block ${collapsed ? "w-16" : "w-[12.5rem]"}`}>
+      <div className={`fixed inset-y-0 left-0 z-30 hidden bg-white lg:block ${collapsed ? "w-[4.5rem]" : "w-[12.5rem]"}`}>
         <Sidebar role={role} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} />
       </div>
       <Drawer
@@ -26,9 +26,9 @@ export function AppShell() {
       >
         <Sidebar role={role} onNavigate={() => setOpen(false)} />
       </Drawer>
-      <div className={collapsed ? "lg:pl-16" : "lg:pl-[12.5rem]"}>
+      <div className={`min-w-0 ${collapsed ? "lg:pl-[4.5rem]" : "lg:pl-[12.5rem]"}`}>
         <Topbar onMenuClick={() => setOpen(true)} />
-        <main className="px-3 py-3 lg:px-4 lg:py-3">
+        <main className="min-w-0 px-3 py-3 lg:px-4 lg:py-4">
           <Outlet />
         </main>
       </div>

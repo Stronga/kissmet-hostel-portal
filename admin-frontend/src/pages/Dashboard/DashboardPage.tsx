@@ -73,8 +73,8 @@ export function DashboardPage() {
   const info: Metric[] = [];
   if (summary.totalResidents != null) info.push({ key: "residents", label: "Total residents", value: summary.totalResidents, hint: "Roster count. Not limited by the selected period.", icon: <Users />, tint: "green" });
   if (summary.activeResidents != null) info.push({ key: "active", label: "Active residents", value: summary.activeResidents, hint: "Residents whose status is Resident. Occupancy is counted from active allocations.", icon: <Users />, tint: "gold" });
-  if (summary.applicants != null) info.push({ key: "applicants", label: "Applicants", value: summary.applicants, hint: "Residents whose status is Applicant.", icon: <ClipboardList />, tint: "green" });
-  if (summary.occupancyPercentage != null) info.push({ key: "occupancy", label: "Occupancy", value: `${summary.occupancyPercentage}%`, hint: "Occupied beds divided by usable beds in this scope.", icon: <BedDouble />, tint: "blue" });
+  if (summary.applicants != null) info.push({ key: "applicants", label: "Applicants", value: summary.applicants, note: actionable.applicationsAwaitingReview != null ? `${actionable.applicationsAwaitingReview} awaiting review` : undefined, hint: "Residents whose status is Applicant.", icon: <ClipboardList />, tint: "green" });
+  if (summary.occupancyPercentage != null) info.push({ key: "occupancy", label: "Occupancy", value: `${summary.occupancyPercentage}%`, note: summary.availableBeds != null ? `${summary.availableBeds} beds open` : undefined, hint: "Occupied beds divided by usable beds in this scope.", icon: <BedDouble />, tint: "blue" });
 
   const work: Metric[] = [];
   if (actionable.applicationsAwaitingReview != null) work.push({ key: "review", label: "Awaiting review", value: actionable.applicationsAwaitingReview, href: `/applications?queue=awaiting_review${scope}`, hint: "Submitted and under review. Drafts are excluded.", icon: <ClipboardList />, tint: "green" });
@@ -125,7 +125,7 @@ export function DashboardPage() {
                 Draft applications <strong>{actionable.draftApplications}</strong>
               </Link>
             ) : null}
-            <button type="button" className="km-command__activity-btn lg:hidden" onClick={() => setMobileActivity(true)}>Activity</button>
+            <button type="button" className="km-command__activity-btn km-command__activity-btn--drawer" onClick={() => setMobileActivity(true)}>Activity</button>
             {!activityOpen ? <button type="button" className="km-command__activity-btn" onClick={() => setActivity(true)} aria-expanded="false">Show activity</button> : null}
           </div>
         </div>
@@ -146,10 +146,10 @@ export function DashboardPage() {
               <MoreLink to="/reports">More on finance</MoreLink>
             </div>
             <div className="km-finance">
-              <FinanceCard size="lg" label="Expected revenue" value={formatCurrencyMinor(data.finance.expectedBookingRevenue)} scope={data.scope.label} hint="Pending, confirmed, and completed agreements in this scope." icon={<CreditCard />} tint="green" />
-              <FinanceCard size="lg" label="Verified payments" value={formatCurrencyMinor(data.finance.verifiedPayments)} scope={data.scope.label} hint="Net of paid refunds." icon={<CreditCard />} tint="green" />
+              <FinanceCard size="lg" solid="green" label="Expected revenue" value={formatCurrencyMinor(data.finance.expectedBookingRevenue)} scope={data.scope.label} hint="Pending, confirmed, and completed agreements in this scope." icon={<CreditCard />} />
+              <FinanceCard size="lg" solid="ink" label="Verified payments" value={formatCurrencyMinor(data.finance.verifiedPayments)} scope={data.scope.label} hint="Net of paid refunds." icon={<CreditCard />} />
               <FinanceCard size="sm" label="Outstanding" value={formatCurrencyMinor(data.finance.outstandingBookingBalances)} hint="Expected revenue minus net verified payments." icon={<CreditCard />} tint="gold" />
-              <FinanceCard size="sm" label="Awaiting verification" value={formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal)} hint={`${data.finance.paymentsAwaitingVerificationCount} payments still pending or submitted.`} icon={<CreditCard />} tint="gold" href={`/payments?queue=awaiting_verification${scope}`} />
+              <FinanceCard size="sm" label="Awaiting verification" value={formatCurrencyMinor(data.finance.paymentsAwaitingVerificationTotal)} hint={`${data.finance.paymentsAwaitingVerificationCount} payments still pending or submitted.`} icon={<FileText />} tint="gold" href={`/payments?queue=awaiting_verification${scope}`} />
             </div>
           </section>
         ) : null}
@@ -168,30 +168,28 @@ export function DashboardPage() {
                 emptyTitle="No rooms"
                 emptyMessage="Rooms will appear after they are added in setup."
                 columns={[
-                  { key: "room", header: "Room", render: (room) => room.roomCode },
+                  { key: "room", header: "Room", render: (room) => <span className="km-room-code">{room.roomCode}</span> },
                   { key: "capacity", header: "Capacity", render: (room) => room.capacity },
-                  { key: "beds", header: "Beds", render: (room) => room.beds.length },
+                  { key: "occupied", header: "Occupied", render: (room) => room.occupiedBeds },
                   { key: "available", header: "Available", render: (room) => Math.max(room.beds.length - room.occupiedBeds, 0) },
-                  { key: "policy", header: "Gender policy", render: (room) => formatStatus(room.genderPolicy) }
+                  { key: "policy", header: "Gender policy", render: (room) => <span className="km-pill">{formatStatus(room.genderPolicy)}</span> },
+                  { key: "status", header: "Status", render: (room) => <span className={`km-pill km-pill--${room.status === "available" ? "ok" : room.status === "occupied" ? "warn" : "muted"}`}>{formatStatus(room.status)}</span> }
                 ]}
                 renderExpanded={(room) => room.beds.length ? (
-                  <table className="km-occupancy__beds">
-                    <thead>
-                      <tr><th>Bed</th><th>Code</th><th>Occupant</th><th>Status</th></tr>
-                    </thead>
-                    <tbody>
-                      {room.beds.map((bed) => (
-                        <tr key={bed.id}>
-                          <td>{bed.label}</td>
-                          <td>{bed.bedCode}</td>
-                          <td>{bed.occupant ? `${bed.occupant.name} · ${bed.occupant.residentCode}` : "—"}</td>
-                          <td>{bed.occupant ? "Occupied" : formatStatus(bed.status)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <div className="km-beds">
+                    {room.beds.map((bed) => (
+                      <article key={bed.id} className="km-bed">
+                        <span className="km-bed__badge">{bed.label}</span>
+                        <span className="km-bed__copy">
+                          <span className="km-bed__code">{bed.bedCode}</span>
+                          <span className="km-bed__who">{bed.occupant ? `${bed.occupant.name} · ${bed.occupant.residentCode}` : "Unassigned"}</span>
+                        </span>
+                      </article>
+                    ))}
+                  </div>
                 ) : <p className="text-sm text-text-secondary">No beds recorded for this room.</p>}
               />
+              <p className="km-occupancy__foot">Showing {rooms.length} of {rooms.length} rooms</p>
             </div>
           </section>
         ) : null}
@@ -213,6 +211,7 @@ type Metric = {
   label: string;
   value: ReactNode;
   hint: string;
+  note?: string;
   icon: ReactNode;
   tint: "green" | "gold" | "blue" | "red";
   href?: string;
@@ -231,7 +230,7 @@ function MoreLink({ to, children }: { to: string; children: string }) {
 }
 
 function FinanceCard({
-  size, label, value, scope, hint, icon, tint, href
+  size, label, value, scope, hint, icon, tint = "green", solid, href
 }: {
   size: "lg" | "sm";
   label: string;
@@ -239,12 +238,13 @@ function FinanceCard({
   scope?: string;
   hint: string;
   icon: ReactNode;
-  tint: Metric["tint"];
+  tint?: Metric["tint"];
+  solid?: "green" | "ink";
   href?: string;
 }) {
   const body = (
     <>
-      <span className={`km-metric__icon km-metric__icon--${tint}`} aria-hidden="true">{icon}</span>
+      <span className={`km-metric__icon ${solid ? `km-finance__icon km-finance__icon--${solid}` : `km-metric__icon--${tint} km-finance__icon`}`} aria-hidden="true">{icon}</span>
       <span className="km-metric__copy">
         <span className="km-metric__label">{label}</span>
         <span className="km-metric__value">{value}</span>
@@ -264,7 +264,10 @@ function MetricCard({ item }: { item: Metric }) {
       <span className={`km-metric__icon km-metric__icon--${item.tint}`} aria-hidden="true">{item.icon}</span>
       <span className="km-metric__copy">
         <span className="km-metric__label">{item.label}</span>
-        <span className="km-metric__value">{item.value}</span>
+        <span className="km-metric__figure">
+          <span className="km-metric__value">{item.value}</span>
+          {item.note ? <span className="km-metric__note">{item.note}</span> : null}
+        </span>
       </span>
     </>
   );

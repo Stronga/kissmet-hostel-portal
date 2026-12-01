@@ -103,7 +103,10 @@ export function ConnectorStatusCard({ showLiveProbe = false, variant = "card" }:
           <RefreshCw className="h-3.5 w-3.5" aria-hidden />
         </button>
         <details className="km-connector__details">
-          <summary>Details</summary>
+          <summary>
+            <span className="km-sr-only">Connector details</span>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </summary>
           {status && !error ? (
             <dl>
               <dt>Configured</dt><dd>{status.configured ? "Yes" : "No"}</dd>
