@@ -3,6 +3,7 @@ import type { CreateResidentInput, DataEnvelope, GenderCorrectionInput, GenderCo
 
 export interface ResidentListParams {
   search?: string;
+  status?: string;
   limit?: number;
   offset?: number;
 }
@@ -10,14 +11,15 @@ export interface ResidentListParams {
 function query(params: ResidentListParams) {
   const search = new URLSearchParams();
   if (params.search) search.set("search", params.search);
+  if (params.status && params.status !== "all") search.set("status", params.status);
   search.set("limit", String(params.limit ?? 25));
   search.set("offset", String(params.offset ?? 0));
   return search.toString();
 }
 
-export async function listResidents(params: ResidentListParams = {}): Promise<{ residents: Resident[]; pagination: Pagination }> {
+export async function listResidents(params: ResidentListParams = {}): Promise<{ residents: Resident[]; pagination: Pagination; counts?: Record<string, number> }> {
   const result = await apiRequest<ListEnvelope<Resident>>(`/admin/residents?${query(params)}`);
-  return { residents: result.data, pagination: result.pagination };
+  return { residents: result.data, pagination: result.pagination, counts: result.counts };
 }
 
 export async function getResident(id: number): Promise<Resident> {

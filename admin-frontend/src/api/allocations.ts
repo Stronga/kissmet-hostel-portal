@@ -5,7 +5,7 @@ export async function listAllocations(params: { limit?: number; offset?: number;
   const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
   if (params.search) query.set("search", params.search);
   if (params.status && params.status !== "all" && params.status !== "none") query.set("status", params.status);
-  if (params.academicSessionId && params.academicSessionId !== "all" && params.academicSessionId !== "none") query.set("academicSessionId", params.academicSessionId);
+  if (params.academicSessionId && params.academicSessionId !== "all") query.set("academicSessionId", params.academicSessionId);
   if (params.leasePeriodId) query.set("leasePeriodId", params.leasePeriodId);
   const response = await apiRequest<ListEnvelope<Allocation> & { counts?: Record<string, number> }>(`/admin/allocations?${query.toString()}`);
   return { allocations: response.data, pagination: response.pagination, counts: response.counts };

@@ -4,8 +4,8 @@ Phase 0 audit and implementation plan. This file is the persistent tracker for t
 
 | | |
 |---|---|
-| Baseline | `main` at `0b66f49` (2026-11-27) |
-| Latest migration on `main` | `0022_refund_records_credit_notes.sql` (merged in PR #31) |
+| Baseline | Phase 0 started at `0b66f49` (2026-11-27). Phase 3 starts from `main` at `810e389e` (PR #34 merged) |
+| Latest migration on `main` | `0023_staff_tasks.sql` (merged in PR #34). 0024–0026 stay reserved. 0027 stays reserved for a public enquiry table |
 | Open pull requests | none |
 | GitHub issues | none |
 | Prior staging-review IDs in the repo or on GitHub | none. `AUX-13`–`AUX-31` are **newly assigned** in this document |
@@ -54,6 +54,7 @@ No `AUX-*` string exists in the repository, in GitHub code search, or in issues 
 | AUX-29 | §12, §13 | Resident portal stages from backend eligibility. Applicant: Home, Application, Profile, Documents, Messages, applicant announcements. Approved applicant adds Booking and Payments when eligible. Active resident adds My Room, Maintenance, Internet Access, resident announcements. Hiding a link in the client is not the control. | Every authenticated resident sees all ten destinations. Announcements are one published feed (`audience` all/residents), not split by stage. Maintenance create and internet provisioning already require an active allocation on the server. | Backend eligibility read model + frontend. No migration if the rules are derived |
 | AUX-30 | §13 | Moving into the full resident experience must not contradict allocation, confirmation, or any check-in rule. Former residents keep financial history, receipts, and refunds. | No check-in record. Allocation requires a confirmed booking; confirmation requires the payment threshold. `residents.status` is not updated on allocation or move-out, so dashboard “Active Residents” does not follow occupancy. Payment, receipt, and refund lists are already resident-scoped and not deleted on move-out. The payment **summary** is only the current pending or confirmed booking. | Blocked on D3. Column already exists if status promotion is chosen |
 | AUX-31 | §14 | Financial and accommodation safeguards: partial and full refunds, independent approval, no legacy refund shortcut, maintenance-fee protection, previous and pending refunds, concurrency, payout references, receipts and credit notes, payment-attention, archive rules, gender-restricted allocation, audited gender correction, allocation conflicts. | Refund milestone 2, gender rules, and allocation overlap checks are on `main`. Maintenance-fee protection is **documented and not enforced** on the refundable amount. See D1. | Mostly verification. Refund maths change only if D1 reverses PR #31, which would be **migration 0026** only if a new column is required |
+| AUX-32 | visual refinement after the owner HTML | Remaining admin module pages use the Phase 2 dashboard language already in `admin-frontend/src/styles/dashboard.css`: soft white surfaces, compact type, underline tabs, consistent actions, accessible input borders and focus kept. Sample names and money in the mockups are not data. | Module pages still used the earlier bordered card chrome. | Admin-only `modules.css` plus the shared admin page chrome. Not a resident restyle |
 
 Section 16 (screen inventory and capture) is delivery work `P6.2`, not a product requirement ID.
 
@@ -598,7 +599,8 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P0 | `cursor/staging-review-phase-0-b442` | merged | — | none | https://github.com/Stronga/kissmet-hostel-portal/pull/32 |
 | P1 | `cursor/phase1-design-foundation-5ab8` | open | AUX-13, AUX-14, AUX-22 shell | none | https://github.com/Stronga/kissmet-hostel-portal/pull/33 |
 | P1.1–P1.3 | — | combined into P1 | AUX-13, AUX-14 | none | |
-| P2.1–P2.5, workflow read model | `cursor/phase-2-admin-command-centre-b147` | opened | AUX-15, AUX-16, AUX-17, AUX-18, AUX-19 read model, AUX-22 route gates | **0023** | Phase 2 pull request (not merged, not applied remotely) |
+| P2.1–P2.5, workflow read model | `cursor/phase-2-admin-command-centre-b147` | merged | AUX-15, AUX-16, AUX-17, AUX-18, AUX-19 read model, AUX-22 route gates | **0023** | https://github.com/Stronga/kissmet-hostel-portal/pull/34 at `810e389e`. Not applied to a remote D1 from this work |
+| P3a | `cursor/phase-3a-admin-modules-9f92` | opened | AUX-32; AUX-16 and AUX-20 and AUX-21 on the screens named in the Phase 3a section. Not D8 | none | Phase 3a pull request. Not merged |
 | P3.1 | | not started | AUX-21 | none | |
 | P3.2 | | not started | AUX-21 | none | |
 | P3.3 | | not started | AUX-20 | none | |
@@ -788,4 +790,89 @@ A later owner directive replaces that card grid with the attached HTML, one for 
 
 ## Phase 2 non-actions
 
-This phase did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, or the connector, and did not change Cloudflare, the Pi, or MikroTik. The pull request is not merged.
+This phase did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, or the connector, and did not change Cloudflare, the Pi, or MikroTik. PR #34 is merged to `main` at `810e389e`. Migration 0023 is in the repository and is still not applied to staging or production from this programme.
+
+## Phase 3a — admin module language, server totals, nested rows
+
+Local only. No new migration. 0001–0023 are unchanged. D1–D10 are unchanged. Refund maths, application statuses, resident status promotion, and the room-type catalog are unchanged.
+
+### What this pull request changes
+
+| Area | Behaviour |
+|---|---|
+| Admin chrome | `StatCard`, `PageHeader`, and `DataTable` follow the dashboard language. Styles live in `admin-frontend/src/styles/modules.css`, imported only by the admin app. `Modal` gained an optional `size="wide"`; the default size is unchanged, so resident dialogs are not restyled. |
+| Applications | Detail dialog uses the reference columns: identity, applicant, accommodation request, documents, review, and lease agreement. The footer shows Archive only when the existing transition map allows it, Close, and Create Agreement only for an approved application when the role may create one. Workflow guidance still comes from `GET /admin/workflows/application/:id`. |
+| Nested rows | Rooms expand beds from `GET /admin/dashboard/occupancy/rooms` (one read). Applications expand documents already loaded for the page. Residents attach stay and payment totals in one query for the page ids. Bookings attach payments, and payments attach receipts and refunds, in one query each. Maintenance and internet expand fields already on the row. |
+| Server totals and filters | Residents gain `status` plus full-set counts. Rooms gain `status`, `genderPolicy`, and search, plus inventory counts. Announcements gain `status` and `severity`. Messages return status counts and the status filter is no longer applied in the browser. Staff role cards use active-staff counts. Receipt issued value is the sum of payment amounts on issued receipts. Allocations accept `academicSessionId=none` for rows with no session. |
+
+### Not done in this pull request
+
+| Item | Why it stays open |
+|---|---|
+| D8 public enquiries | No enquiry table, public form, or reception task writer in this PR. Reception’s enquiry category stays empty. Migration **0027** is still the reserved number if a task row is not enough. |
+| AUX-20 on every module | The expanders above are on the screens named. A shared component is not treated as proof for a screen that does not use it. |
+| Receipt issue picker | Choosing a verified payment still uses the loaded payment list (limit 100). The issued-value card does not. |
+| Reference-data pickers | Dialogs that filter rooms, beds, or bookings already fetched for a form are not queue totals. |
+| Phase 4–6 | Resident UI, corrections, withdrawal, room-type catalog, resident status promotion, and maintenance-fee refund maths stay later phases. |
+
+### API
+
+| Method | Path | Change |
+|---|---|---|
+| GET | `/admin/residents` | `status`. `pagination.total` and `counts` are the full authorized set. Each row may include `nest` (placement, verified payment count, awaiting-verification minor units). Ghana Card numbers stay masked. |
+| GET | `/admin/rooms` | `status`, `genderPolicy`, `search`. `pagination.total` and `counts` (`total`, per status, `usableBeds`, `occupiedBeds`). |
+| GET | `/admin/announcements` | `status`, `severity`. `pagination.total` is the filtered set. |
+| GET | `/admin/messages` | Invalid `status` is rejected. `pagination.total` and `counts` by status. |
+| GET | `/admin/staff` | `pagination.total` and `counts` of active staff by role. |
+| GET | `/admin/allocations` | `academicSessionId=none` means `academic_session_id IS NULL`. |
+| GET | `/admin/bookings` | Each row may include `nest.payments` (reference, status, amount). |
+| GET | `/admin/payments` | Each row may include `nest.receipts` and `nest.refunds`. |
+| GET | `/admin/receipts` | `counts.issuedAmountMinor` is the sum of payment amounts on issued receipts. `counts.total` is every receipt, not the filtered page. `pagination.total` stays the filtered set. |
+
+### Tests and checks (local only)
+
+| Check | Result |
+|---|---|
+| `cloudflare` vitest | 42 files, 576 tests passed (baseline 573 plus 3 in `tests/phase3-module-lists.test.ts`) |
+| `admin-frontend` vitest | 34 files, 275 tests passed |
+| `resident-frontend` vitest | 24 files, 193 tests passed |
+| `tsc --noEmit` in cloudflare, admin, and resident | passed |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | passed for admin and resident. Not a deploy. |
+| `npm audit` | Lockfiles unchanged. A fresh audit reports Worker 3 high (`miniflare`, `wrangler`, `ws`) and admin and resident each 2 high and 1 moderate (`react-router`, `react-router-dom`, and `ws`). This pass added no dependencies. |
+
+### Screenshots
+
+Local Vite with synthetic fixtures. Not staging or production. Paths are agent artifacts.
+
+| Date | Surface | Viewport | File |
+|---|---|---|---|
+| 2026-12-01 | Applications | 1440×900 | `/opt/cursor/artifacts/phase3/applications-1440.png` |
+| 2026-12-01 | Applications | 390×844 | `/opt/cursor/artifacts/phase3/applications-390.png` |
+| 2026-12-01 | Application details | 1440×900 | `/opt/cursor/artifacts/phase3/applications-modal-1440.png` |
+| 2026-12-01 | Application details | 390×844 | `/opt/cursor/artifacts/phase3/applications-modal-390.png` |
+| 2026-12-01 | Applications, documents expanded | 1440 | `/opt/cursor/artifacts/phase3/applications-expanded-1440.png` |
+| 2026-12-01 | Residents | 1440 and 390 | `/opt/cursor/artifacts/phase3/residents-1440.png`, `residents-390.png` |
+| 2026-12-01 | Bookings | 1440 and 390 | `/opt/cursor/artifacts/phase3/bookings-1440.png`, `bookings-390.png` |
+| 2026-12-01 | Rooms, beds expanded | 1440 | `/opt/cursor/artifacts/phase3/rooms-expanded-1440.png` |
+| 2026-12-01 | Rooms | 1440 and 390 | `/opt/cursor/artifacts/phase3/rooms-1440.png`, `rooms-390.png` |
+| 2026-12-01 | Allocations | 1440 and 390 | `/opt/cursor/artifacts/phase3/allocations-1440.png`, `allocations-390.png` |
+| 2026-12-01 | Payments | 1440 and 390 | `/opt/cursor/artifacts/phase3/payments-1440.png`, `payments-390.png` |
+| 2026-12-01 | Receipts | 1440 and 390 | `/opt/cursor/artifacts/phase3/receipts-1440.png`, `receipts-390.png` |
+| 2026-12-01 | Refunds | 1440 and 390 | `/opt/cursor/artifacts/phase3/refunds-1440.png`, `refunds-390.png` |
+| 2026-12-01 | Maintenance | 1440 and 390 | `/opt/cursor/artifacts/phase3/maintenance-1440.png`, `maintenance-390.png` |
+| 2026-12-01 | Internet | 1440 and 390 | `/opt/cursor/artifacts/phase3/internet-1440.png`, `internet-390.png` |
+| 2026-12-01 | Announcements | 1440 and 390 | `/opt/cursor/artifacts/phase3/announcements-1440.png`, `announcements-390.png` |
+| 2026-12-01 | Messaging | 1440 and 390 | `/opt/cursor/artifacts/phase3/messages-1440.png`, `messages-390.png` |
+| 2026-12-01 | Reports, underline tabs | 1440 and 390 | `/opt/cursor/artifacts/phase3/reports-1440.png`, `reports-390.png` |
+| 2026-12-01 | Staff | 1440 and 390 | `/opt/cursor/artifacts/phase3/staff-1440.png`, `staff-390.png` |
+| 2026-12-01 | Setup | 1440 and 390 | `/opt/cursor/artifacts/phase3/setup-1440.png`, `setup-390.png` |
+| 2026-12-01 | Audit logs | 1440 and 390 | `/opt/cursor/artifacts/phase3/audit-1440.png`, `audit-390.png` |
+| 2026-12-01 | Settings | 1440 and 390 | `/opt/cursor/artifacts/phase3/settings-1440.png`, `settings-390.png` |
+| 2026-12-01 | Mobile navigation | 390×844 | `/opt/cursor/artifacts/phase3/mobile-nav-390.png` |
+| 2026-12-01 | Resident login | 1440 and 390 | `/opt/cursor/artifacts/phase3/resident-login-1440.png`, `resident-login-390.png` |
+
+Resident login still shows the existing institution and student-ID form. No resident stylesheet was edited.
+
+## Phase 3a non-actions
+
+This pull request did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, payments, or the connector, and did not change Cloudflare, the Pi, or MikroTik. It is not merged. Public enquiries (D8) are not in this pull request.

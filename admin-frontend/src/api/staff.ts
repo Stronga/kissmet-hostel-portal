@@ -5,7 +5,7 @@ export async function listStaff(params: { limit?: number; offset?: number; searc
   const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
   if (params.search) query.set("search", params.search);
   const response = await apiRequest<ListEnvelope<Staff>>(`/admin/staff?${query}`);
-  return { staff: response.data, pagination: response.pagination };
+  return { staff: response.data, pagination: response.pagination, counts: response.counts };
 }
 
 export async function getStaff(id: number) {

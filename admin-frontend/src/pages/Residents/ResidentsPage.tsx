@@ -1,5 +1,5 @@
 import { Plus, Search, X } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { createResident, getResident, listInstitutions, listResidents } from "../../api/residents";
 import { useAuth } from "../../auth/AuthContext";
@@ -72,6 +72,8 @@ export function ResidentsPage() {
   const canSeeConflicts = hasPermission(user?.role, "allocation:read");
   const [conflictsKey, setConflictsKey] = useState(0);
   const [residents, setResidents] = useState<Resident[]>([]);
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [search, setSearch] = useState(initialSearch);
   const [submittedSearch, setSubmittedSearch] = useState(initialSearch);
@@ -86,15 +88,17 @@ export function ResidentsPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function load(nextOffset = offset, nextSearch = submittedSearch) {
+  async function load(nextOffset = offset, nextSearch = submittedSearch, nextStatus = statusFilter) {
     setLoading(true);
     setError(null);
     try {
       const [residentResult, institutionResult] = await Promise.all([
-        listResidents({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined }),
+        listResidents({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: nextStatus }),
         listInstitutions()
       ]);
       setResidents(residentResult.residents);
+      setCounts(residentResult.counts ?? null);
+      setTotal(typeof residentResult.pagination.total === "number" ? residentResult.pagination.total : null);
       setInstitutions(institutionResult);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load residents.");
@@ -104,18 +108,8 @@ export function ResidentsPage() {
   }
 
   useEffect(() => {
-    void load(0, initialSearch);
-  }, []);
-
-  const visibleResidents = useMemo(() => {
-    return statusFilter === "all" ? residents : residents.filter((resident) => resident.status === statusFilter);
-  }, [residents, statusFilter]);
-
-  const summary = useMemo(() => ({
-    totalOnPage: residents.length,
-    activeOnPage: residents.filter((resident) => resident.status === "resident").length,
-    applicantsOnPage: residents.filter((resident) => resident.status === "applicant").length
-  }), [residents]);
+    void load(offset, submittedSearch, statusFilter);
+  }, [statusFilter, submittedSearch, offset]);
 
   async function submitSearch(event: FormEvent) {
     event.preventDefault();
@@ -195,9 +189,9 @@ export function ResidentsPage() {
       {canSeeConflicts ? <GenderConflictsPanel refreshKey={conflictsKey} /> : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Residents On Page" value={summary.totalOnPage} />
-        <StatCard label="Active Residents" value={summary.activeOnPage} tone="success" />
-        <StatCard label="Applicants" value={summary.applicantsOnPage} />
+        <StatCard label="Residents" value={counts?.total ?? total ?? residents.length} helper="Full authorized set" />
+        <StatCard label="Active Residents" value={counts?.resident ?? "—"} tone="success" helper="Status resident, all pages" />
+        <StatCard label="Applicants" value={counts?.applicant ?? "—"} helper="Not limited to this page" />
       </div>
 
       <section className="rounded-token border border-border bg-surface p-4">
@@ -217,13 +211,22 @@ export function ResidentsPage() {
           </div>
           <button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold text-text-primary hover:bg-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Search</button>
         </form>
-        <p className="mt-2 text-xs text-text-secondary">Server search covers resident code, first name, last name, and student ID. Status filtering applies to the current result page.</p>
+        <p className="mt-2 text-xs text-text-secondary">Search and status run on the server for the full authorized set. Counts are not limited to this page.</p>
       </section>
 
       {error ? <ErrorState message={error} /> : null}
-      {loading ? <LoadingState label="Loading residents..." /> : visibleResidents.length ? (
+      {loading ? <LoadingState label="Loading residents..." /> : residents.length ? (
         <DataTable<Resident>
-          rows={visibleResidents}
+          rows={residents}
+          getRowId={(resident) => String(resident.id)}
+          renderExpanded={(resident) => (
+            <div className="km-nest">
+              <h4>Stay and payments</h4>
+              <div className="km-nest__row"><strong>Placement</strong><span>{resident.nest?.placement ?? "No active allocation"}</span></div>
+              <div className="km-nest__row"><strong>Verified payments</strong><span>{resident.nest?.verifiedPayments ?? 0}</span></div>
+              <div className="km-nest__row"><strong>Awaiting verification</strong><span>{resident.nest ? resident.nest.awaitingMinor : "—"}</span></div>
+            </div>
+          )}
           emptyMessage="No residents match the current criteria."
           columns={[
             { key: "code", header: "Resident Code", render: (resident) => resident.resident_code },

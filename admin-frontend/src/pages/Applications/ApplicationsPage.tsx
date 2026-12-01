@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { availableApplicationActions } from "./ApplicationReviewActions";
 import { ApplicationDetail } from "./ApplicationDetail";
 import { ApplicationTable } from "./ApplicationTable";
 import { CreateAgreementDialog } from "./CreateAgreementDialog";
@@ -43,6 +44,7 @@ export function ApplicationsPage() {
   const recordId = Number(searchParams.get("record") ?? 0);
   const [search, setSearch] = useState(submittedSearch);
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
   const [recordError, setRecordError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function ApplicationsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [{ applications: rows, counts: nextCounts }, institutionRows, sessionRows, documentList, leasePeriodRows, roomRows] = await Promise.all([
+      const [{ applications: rows, counts: nextCounts, pagination }, institutionRows, sessionRows, documentList, leasePeriodRows, roomRows] = await Promise.all([
         listApplications({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: nextStatus, queue: queue || undefined, academicSessionId: nextSession, leasePeriodId: periodFilter || undefined }),
         listInstitutions(),
         listAcademicSessions(),
@@ -88,6 +90,7 @@ export function ApplicationsPage() {
       );
       setApplications(rows);
       setCounts(nextCounts ?? null);
+      setTotal(typeof pagination?.total === "number" ? pagination.total : null);
       setResidentsById(new Map(residentEntries));
       setInstitutions(institutionRows);
       setSessions(sessionRows);
@@ -203,7 +206,7 @@ export function ApplicationsPage() {
 
       {error ? <ErrorState message={error} /> : null}
       {loading ? <LoadingState label="Loading applications..." /> : applications.length ? (
-        <ApplicationTable applications={applications} residentsById={residentsById} institutions={institutions} sessions={sessions} onView={(application) => void openDetail(application)} />
+        <ApplicationTable applications={applications} residentsById={residentsById} institutions={institutions} sessions={sessions} documents={documents} onView={(application) => void openDetail(application)} />
       ) : (
         <EmptyState title={submittedSearch || statusFilter !== "all" || sessionFilter !== "all" ? "No matching applications" : "No applications"} message={submittedSearch || statusFilter !== "all" || sessionFilter !== "all" ? "No applications match the current search or filters." : "Applications will appear here after residents submit them."} />
       )}
@@ -211,10 +214,28 @@ export function ApplicationsPage() {
       <div className="flex items-center justify-between">
         <button type="button" disabled={offset === 0 || loading} onClick={() => writeQuery({ offset: String(Math.max(0, offset - pageSize)) })} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Previous</button>
         <p className="text-sm text-text-secondary">Showing {applications.length ? offset + 1 : 0}-{offset + applications.length}</p>
-        <button type="button" disabled={applications.length < pageSize || loading} onClick={() => writeQuery({ offset: String(offset + pageSize) })} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Next</button>
+        <button type="button" disabled={loading || (total != null ? offset + applications.length >= total : applications.length < pageSize)} onClick={() => writeQuery({ offset: String(offset + pageSize) })} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Next</button>
       </div>
 
-      <ConfirmDialog open={Boolean(selected) || detailLoading || Boolean(recordError)} title="Application Details" onClose={() => { setSelected(null); setRecordError(null); setDecisionStatus(null); setTransitionError(null); setAgreementOpen(false); writeQuery({ record: null }); }}>
+      <ConfirmDialog
+        open={Boolean(selected) || detailLoading || Boolean(recordError)}
+        title="Application Details"
+        description={selected ? `${selected.application_number}${selectedSession ? ` · ${selectedSession.name}` : ""}` : undefined}
+        size="wide"
+        showCloseButton
+        onClose={() => { setSelected(null); setRecordError(null); setDecisionStatus(null); setTransitionError(null); setAgreementOpen(false); writeQuery({ record: null }); }}
+        footer={selected ? (
+          <>
+            {canManage && availableApplicationActions(selected.status).includes("archived") ? (
+              <button type="button" className="km-btn km-btn--secondary" disabled={pendingStatus} onClick={() => requestAction("archived")}>Archive</button>
+            ) : <span />}
+            <button type="button" className="km-btn km-btn--secondary" onClick={() => { setSelected(null); setRecordError(null); setDecisionStatus(null); setTransitionError(null); setAgreementOpen(false); writeQuery({ record: null }); }}>Close</button>
+            {selected.status === "approved" && canCreateAgreement ? (
+              <button type="button" className="km-btn km-btn--primary" disabled={pendingStatus || agreementSaving} onClick={() => { setAgreementError(null); setAgreementOpen(true); }}>Create Agreement</button>
+            ) : null}
+          </>
+        ) : undefined}
+      >
         {recordError ? <ErrorState title="Record unavailable" message={recordError} /> : detailLoading || !selected ? <LoadingState label="Loading application..." /> : (
           <ApplicationDetail
             application={selected}

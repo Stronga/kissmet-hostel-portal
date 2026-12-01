@@ -37,7 +37,7 @@ export function ReceiptsPage() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ReceiptStatus | "all">((searchParams.get("status") ?? "all") as ReceiptStatus | "all");
-  const [serverCounts, setServerCounts] = useState<{ issued: number; voided: number; total: number } | null>(null);
+  const [serverCounts, setServerCounts] = useState<{ issued: number; voided: number; total: number; issuedAmountMinor?: number } | null>(null);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,14 +81,13 @@ export function ReceiptsPage() {
 
   useEffect(() => { void load(0, submittedSearch); }, [statusFilter]);
 
-  const visibleReceipts = useMemo(() => receipts.filter((receipt) => statusFilter === "all" || receipt.status === statusFilter), [receipts, statusFilter]);
   const issuedPaymentIds = useMemo(() => new Set(receipts.filter((receipt) => receipt.status === "issued").map((receipt) => receipt.payment_id)), [receipts]);
   const receiptablePayments = useMemo(() => payments.filter((payment) => payment.status === "verified" && !issuedPaymentIds.has(payment.id)), [issuedPaymentIds, payments]);
   const totals = useMemo(() => ({
     issued: serverCounts?.issued ?? receipts.filter((receipt) => receipt.status === "issued").length,
     voided: serverCounts?.voided ?? receipts.filter((receipt) => receipt.status === "voided").length,
     count: serverCounts?.total ?? receipts.length,
-    value: receipts.reduce((sum, receipt) => sum + Number(paymentsById.get(receipt.payment_id)?.amount_minor ?? 0), 0)
+    value: serverCounts?.issuedAmountMinor ?? receipts.reduce((sum, receipt) => sum + Number(paymentsById.get(receipt.payment_id)?.amount_minor ?? 0), 0)
   }), [paymentsById, receipts, serverCounts]);
 
   async function submitSearch(event: FormEvent) {
@@ -153,17 +152,17 @@ export function ReceiptsPage() {
         <PageHeader title="Receipts" eyebrow="Admin" description="Review payment receipts and preserve financial records." />
         {canWrite ? <button type="button" onClick={() => setIssueOpen(true)} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90"><FileText className="h-4 w-4" /> Issue Receipt</button> : null}
       </div>
-      <div className="grid gap-3 sm:grid-cols-4"><StatCard label="Issued receipts" value={totals.issued} tone="success" /><StatCard label="Voided receipts" value={totals.voided} tone="danger" /><StatCard label="Receipts" value={totals.count} /><StatCard label="Listed value" value={formatCurrencyMinor(totals.value, "GHS")} /></div>
+      <div className="grid gap-3 sm:grid-cols-4"><StatCard label="Issued receipts" value={totals.issued} tone="success" helper="All issued receipts" /><StatCard label="Voided receipts" value={totals.voided} tone="danger" /><StatCard label="Receipts" value={totals.count} helper="Full set" /><StatCard label="Issued value" value={formatCurrencyMinor(totals.value, "GHS")} helper="Verified amounts on issued receipts" /></div>
       <section className="rounded-token border border-border bg-surface p-4">
         <form onSubmit={(event) => void submitSearch(event)} className="flex flex-col gap-3 xl:flex-row xl:items-end">
           <div className="flex-1"><label htmlFor="receipt-search" className="block text-sm font-medium">Search receipts</label><div className="mt-1 flex rounded-md border border-border bg-white"><Search className="ml-3 mt-2.5 h-4 w-4 text-text-secondary" /><input id="receipt-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Receipt number or status" className="min-w-0 flex-1 rounded-md px-3 py-2 text-sm outline-none" /></div></div>
           <label className="text-sm font-medium">Status<select aria-label="Receipt status filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as ReceiptStatus | "all")} className="mt-1 rounded-md border border-border bg-white px-3 py-2">{statuses.map((status) => <option key={status} value={status}>{status === "all" ? "All statuses" : formatStatus(status)}</option>)}</select></label>
           <button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button>
         </form>
-        <p className="mt-2 text-xs text-text-secondary">Server search covers receipt number and status. Payment, resident, and booking filters are based on loaded page lookups.</p>
+        <p className="mt-2 text-xs text-text-secondary">Status and search run on the server. Issued value is the full set of issued receipts, not this page.</p>
       </section>
       {error ? <ErrorState message={error} /> : null}
-      {loading ? <LoadingState label="Loading receipts..." /> : visibleReceipts.length ? <ReceiptsTable receipts={visibleReceipts} paymentsById={paymentsById} bookingsById={bookingsById} residentsById={residentsById} onView={(receipt) => void openDetail(receipt)} /> : <EmptyState title={submittedSearch || statusFilter !== "all" ? "No matching receipts" : "No receipts"} message="Receipts will appear after verified payments are issued receipts." />}
+      {loading ? <LoadingState label="Loading receipts..." /> : receipts.length ? <ReceiptsTable receipts={receipts} paymentsById={paymentsById} bookingsById={bookingsById} residentsById={residentsById} onView={(receipt) => void openDetail(receipt)} /> : <EmptyState title={submittedSearch || statusFilter !== "all" ? "No matching receipts" : "No receipts"} message="Receipts will appear after verified payments are issued receipts." />}
       <div className="flex items-center justify-between"><button type="button" disabled={offset === 0 || loading} onClick={() => { const next = Math.max(0, offset - pageSize); setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Previous</button><p className="text-sm text-text-secondary">Showing {offset + 1}-{offset + receipts.length}</p><button type="button" disabled={receipts.length < pageSize || loading} onClick={() => { const next = offset + pageSize; setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Next</button></div>
       <ConfirmDialog open={Boolean(selected)} title="Receipt Details" onClose={() => { setSelected(null); setSelectedPayment(undefined); setSelectedBooking(undefined); setVoidOpen(false); }}>{selected ? <ReceiptDetail receipt={selected} payment={selectedPayment} booking={selectedBooking} canWrite={canWrite} saving={saving} onVoid={() => setVoidOpen(true)} /> : null}</ConfirmDialog>
       <ConfirmDialog open={issueOpen} title="Issue receipt" description="Receipts are created from verified payments. Receipt numbers are generated by the backend." onClose={() => { if (!saving) { setIssueOpen(false); setMutationError(null); } }}>

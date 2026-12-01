@@ -1,13 +1,18 @@
 import { GuidedWorkflow } from "../../components/workflow/GuidedWorkflow";
+import { StatusBadge } from "../../components/common/StatusBadge";
 import { ApplicationReviewActions } from "./ApplicationReviewActions";
 import { DocumentReviewSection } from "./DocumentReviewSection";
-import type React from "react";
 import type { AcademicSession, Application, ApplicationStatus, IdentityDocument, Institution, LeasePeriod, Resident } from "../../types/api";
 import { formatDateTime, formatStatus } from "../../utils/format";
 
 function residentName(resident?: Resident) {
   if (!resident) return "Resident record unavailable";
   return [resident.first_name, resident.middle_name, resident.last_name].filter(Boolean).join(" ") || `Resident #${resident.id}`;
+}
+
+function initials(resident?: Resident) {
+  const letters = [resident?.first_name, resident?.last_name].filter(Boolean).map((part) => part!.slice(0, 1).toUpperCase());
+  return letters.join("") || "—";
 }
 
 function requestedTermLabel(kind?: string | null) {
@@ -21,22 +26,12 @@ function isOther(resident?: Resident) {
   return !resident ? false : resident.institution_id == null || resident.resident_kind === "non_student";
 }
 
-function DetailSection({ title, rows, children }: { title: string; rows?: [string, string | number | null | undefined][]; children?: React.ReactNode }) {
+function Field({ label, value }: { label: string; value?: string | number | null }) {
   return (
-    <section className="rounded border border-border p-3">
-      <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
-      {rows ? (
-        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs text-text-secondary">{label}</dt>
-              <dd className="font-medium text-text-primary">{value || "Not available"}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {children ? <div className="mt-3">{children}</div> : null}
-    </section>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value || "Not available"}</dd>
+    </div>
   );
 }
 
@@ -51,8 +46,7 @@ export function ApplicationDetail({
   canManage,
   canCreateAgreement,
   pending,
-  onAction,
-  onCreateAgreement
+  onAction
 }: {
   application: Application;
   resident?: Resident;
@@ -71,60 +65,73 @@ export function ApplicationDetail({
   const requestedPeriod = application.lease_period_id
     ? leasePeriods.find((period) => period.id === application.lease_period_id)
     : undefined;
+  const name = residentName(resident);
   return (
-    <div className="space-y-3">
+    <div className="km-detail">
       <GuidedWorkflow subjectType="application" subjectId={application.id} />
-      <DetailSection title="Application" rows={[
-        ["Application number", application.application_number],
-        ["Status", formatStatus(application.status)],
-        ["Created", formatDateTime(application.created_at)],
-        ["Submitted", application.submitted_at ? formatDateTime(application.submitted_at) : "Not submitted"],
-        ["Updated", formatDateTime(application.updated_at)]
-      ]} />
-      <DetailSection title="Applicant" rows={[
-        ["Name", residentName(resident)],
-        ["Resident code", resident?.resident_code],
-        ["Institution", other ? "Other" : (institution?.name ?? "Not set")],
-        ["Identifier type", other ? "Ghana Card Number" : "Student ID / School Number"],
-        ["Identifier", other ? (resident?.ghana_card_number_masked ?? "••••") : (resident?.student_id ?? "Not set")],
-        ["Applicant status", resident?.status ? formatStatus(resident.status) : undefined]
-      ]} />
-      <DetailSection title="REQUEST (applicant intent — not the final agreement)" rows={[
-        ["Requested Term", requestedTermLabel(application.lease_kind)],
-        ["Requested Lease Period", requestedPeriod?.name ?? (application.lease_period_id ? `#${application.lease_period_id}` : "Not linked")],
-        ["Academic session", application.academic_session_id == null ? "Not applicable for this request" : (session?.name ?? `Session #${application.academic_session_id}`)],
-        ["Note", "Requested Term is what the applicant asked for. Management creates the approved commercial agreement separately."]
-      ]} />
-      <DetailSection title="Review" rows={[
-        ["Reviewed by staff ID", application.reviewed_by_staff_id],
-        ["Reviewed at", application.reviewed_at ? formatDateTime(application.reviewed_at) : "Not reviewed"],
-        ["Decision notes", application.decision_notes]
-      ]} />
-      <DetailSection title="Documents">
+      <div className="km-detail__identity">
+        <div className="km-detail__avatar" aria-hidden="true">{initials(resident)}</div>
+        <div>
+          <h3>{name}</h3>
+          <p>{resident?.resident_code ?? "Resident code unavailable"} · {other ? "Other" : (institution?.name ?? "Institution not set")}</p>
+        </div>
+        <StatusBadge status={application.status} />
+      </div>
+      <dl className="km-detail__meta">
+        <Field label="Applicant status" value={resident?.status ? formatStatus(resident.status) : "Not available"} />
+        <Field label="Submitted" value={application.submitted_at ? formatDateTime(application.submitted_at) : "Not submitted"} />
+        <Field label="Last updated" value={formatDateTime(application.updated_at)} />
+      </dl>
+      <div className="km-detail__grid">
+        <section className="km-detail__card">
+          <h3>Applicant information</h3>
+          <dl>
+            <Field label="Full name" value={name} />
+            <Field label="Institution" value={other ? "Other" : (institution?.name ?? "Not set")} />
+            <Field label="Identification type" value={other ? "Ghana Card Number" : "Student ID / School Number"} />
+            <Field label="Identification number" value={other ? (resident?.ghana_card_number_masked ?? "••••") : (resident?.student_id ?? "Not set")} />
+          </dl>
+        </section>
+        <section className="km-detail__card">
+          <h3>Accommodation request</h3>
+          <dl>
+            <Field label="Requested term" value={requestedTermLabel(application.lease_kind)} />
+            <Field label="Requested lease period" value={requestedPeriod?.name ?? (application.lease_period_id ? `#${application.lease_period_id}` : "Not linked")} />
+            <Field label="Academic session" value={application.academic_session_id == null ? "Not applicable for this request" : (session?.name ?? `Session #${application.academic_session_id}`)} />
+          </dl>
+          <p className="km-detail__note">REQUEST (applicant intent — not the final agreement)</p>
+          <p className="km-detail__note">Applicant preference only. Final lease terms are determined by management.</p>
+        </section>
+      </div>
+      <section className="km-detail__card">
+        <h3>Supporting documents <span className="km-page-head__description">{documents.length ? `${documents.length} on file` : "None on file"}</span></h3>
         <DocumentReviewSection documents={documents} hasRestrictedDocuments={hasRestrictedDocuments} />
-      </DetailSection>
-      <DetailSection title="AGREEMENT (management-controlled)" rows={[
-        ["Eligibility", application.status === "approved" ? "Eligible for Create Agreement" : "Approve the application before creating an agreement"],
-        ["Automation", "Approval does not create a booking, confirm a booking, allocate a bed, or change payments"],
-        ["Authority", "Management chooses the approved lease period, room, rate, agreed amount, and maintenance fee"]
-      ]}>
-        {application.status === "approved" && canCreateAgreement ? (
-          <button
-            type="button"
-            onClick={onCreateAgreement}
-            disabled={pending}
-            className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            Create Agreement
-          </button>
-        ) : null}
-        {application.status === "approved" && !canCreateAgreement ? (
-          <p className="text-xs text-text-secondary">Only Super Admin / Manager can create agreements.</p>
-        ) : null}
-      </DetailSection>
-      <DetailSection title="Actions">
-        <ApplicationReviewActions application={application} canManage={canManage} pending={pending} onAction={onAction} />
-      </DetailSection>
+      </section>
+      <div className="km-detail__grid">
+        <section className="km-detail__card">
+          <h3>Application review</h3>
+          <dl>
+            <Field label="Reviewed by" value={application.reviewed_by_staff_id ? `Staff ID: ${application.reviewed_by_staff_id}` : "Not reviewed"} />
+            <Field label="Reviewed on" value={application.reviewed_at ? formatDateTime(application.reviewed_at) : "Not reviewed"} />
+          </dl>
+          <p className="km-detail__note">Decision notes: {application.decision_notes || "None recorded"}</p>
+          <div className="mt-3">
+            <ApplicationReviewActions application={application} canManage={canManage} pending={pending} omit={["archived"]} onAction={onAction} />
+          </div>
+        </section>
+        <section className="km-detail__card">
+          <h3>Lease agreement</h3>
+          <p className="km-detail__note">
+            {application.status === "approved" ? "Eligible to create agreement. " : "Approve the application before creating an agreement. "}
+            Approval does not create a booking, confirm a booking, allocate a bed, or change payments.
+            Management chooses the approved lease period, room, rate, agreed amount, and maintenance fee.
+          </p>
+          {application.status === "approved" && !canCreateAgreement ? (
+            <p className="mt-2 text-xs text-text-secondary">Only Super Admin / Manager can create agreements.</p>
+          ) : null}
+        </section>
+      </div>
+      <p className="text-xs text-text-secondary">Created <span>{formatDateTime(application.created_at)}</span></p>
     </div>
   );
 }

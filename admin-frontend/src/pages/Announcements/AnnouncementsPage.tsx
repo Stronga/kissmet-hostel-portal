@@ -1,5 +1,5 @@
 import { Megaphone, Plus, Search } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { archiveAnnouncement, createAnnouncement, expireAnnouncement, getAnnouncement, getAnnouncementReport, listAnnouncements, publishAnnouncement, updateAnnouncement, type AnnouncementInput } from "../../api/announcements";
 import { useAuth } from "../../auth/AuthContext";
 import { hasPermission } from "../../auth/permissions";
@@ -68,7 +68,7 @@ export function AnnouncementsPage() {
     setError(null);
     try {
       const [{ announcements: rows }, metrics] = await Promise.all([
-        listAnnouncements({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined }),
+        listAnnouncements({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter, severity: severityFilter }),
         getAnnouncementReport()
       ]);
       setAnnouncements(rows);
@@ -80,9 +80,7 @@ export function AnnouncementsPage() {
     }
   }
 
-  useEffect(() => { void load(0, ""); }, []);
-
-  const visible = useMemo(() => announcements.filter((item) => (statusFilter === "all" || item.status === statusFilter) && (severityFilter === "all" || item.severity === severityFilter)), [announcements, severityFilter, statusFilter]);
+  useEffect(() => { void load(offset, submittedSearch); }, [statusFilter, severityFilter, submittedSearch, offset]);
 
   async function submitSearch(event: FormEvent) {
     event.preventDefault();
@@ -158,11 +156,11 @@ export function AnnouncementsPage() {
           <label className="text-sm font-medium">Severity<select aria-label="Announcement severity filter" value={severityFilter} onChange={(event) => setSeverityFilter(event.target.value as AnnouncementSeverity | "all")} className="mt-1 rounded-md border border-border bg-white px-3 py-2"><option value="all">All severities</option>{severities.map((severity) => <option key={severity} value={severity}>{formatStatus(severity)}</option>)}</select></label>
           <button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button>
         </form>
-        <p className="mt-2 text-xs text-text-secondary">Server search covers title, audience, status, and severity. SMS and email are explicit selected channels only.</p>
+        <p className="mt-2 text-xs text-text-secondary">Search, status, and severity run on the server. Summary cards come from the announcement report, not this page.</p>
       </section>
       {error ? <ErrorState message={error} /> : null}
-      {loading ? <LoadingState label="Loading announcements..." /> : visible.length ? (
-        <div className="overflow-x-auto rounded-token border border-border bg-surface"><table className="min-w-full divide-y divide-border text-sm"><thead className="bg-muted"><tr>{["Title", "Severity", "Audience", "Channels", "Status", "Publish Window", "Actions"].map((head) => <th key={head} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">{head}</th>)}</tr></thead><tbody className="divide-y divide-border">{visible.map((item) => <tr key={item.id} className="hover:bg-muted/60"><td className="px-4 py-3 font-medium">{item.title}</td><td className="px-4 py-3"><StatusBadge status={item.severity} /></td><td className="px-4 py-3">{formatStatus(item.audience)}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-1">{item.channels.map((channel) => <span key={channel} className="rounded border border-border bg-muted px-2 py-1 text-xs">{channelLabels[channel]}</span>)}</div></td><td className="px-4 py-3"><StatusBadge status={item.status} /></td><td className="px-4 py-3 text-text-secondary">{formatDateTime(item.starts_at ?? item.published_at)}<br />Expires {formatDateTime(item.expires_at)}</td><td className="px-4 py-3"><button type="button" onClick={() => void openDetail(item)} className="rounded-md border border-border px-3 py-1.5 text-sm font-medium">View</button></td></tr>)}</tbody></table></div>
+      {loading ? <LoadingState label="Loading announcements..." /> : announcements.length ? (
+        <div className="overflow-x-auto rounded-token border border-border bg-surface"><table className="min-w-full divide-y divide-border text-sm"><thead className="bg-muted"><tr>{["Title", "Severity", "Audience", "Channels", "Status", "Publish Window", "Actions"].map((head) => <th key={head} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">{head}</th>)}</tr></thead><tbody className="divide-y divide-border">{announcements.map((item) => <tr key={item.id} className="hover:bg-muted/60"><td className="px-4 py-3 font-medium">{item.title}</td><td className="px-4 py-3"><StatusBadge status={item.severity} /></td><td className="px-4 py-3">{formatStatus(item.audience)}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-1">{item.channels.map((channel) => <span key={channel} className="rounded border border-border bg-muted px-2 py-1 text-xs">{channelLabels[channel]}</span>)}</div></td><td className="px-4 py-3"><StatusBadge status={item.status} /></td><td className="px-4 py-3 text-text-secondary">{formatDateTime(item.starts_at ?? item.published_at)}<br />Expires {formatDateTime(item.expires_at)}</td><td className="px-4 py-3"><button type="button" onClick={() => void openDetail(item)} className="rounded-md border border-border px-3 py-1.5 text-sm font-medium">View</button></td></tr>)}</tbody></table></div>
       ) : <EmptyState title={submittedSearch || statusFilter !== "all" || severityFilter !== "all" ? "No matching announcements" : "No announcements"} message="Draft and published notices will appear here." />}
       <div className="flex items-center justify-between"><button type="button" disabled={offset === 0 || loading} onClick={() => { const next = Math.max(0, offset - pageSize); setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Previous</button><p className="text-sm text-text-secondary">Showing {offset + 1}-{offset + announcements.length}</p><button type="button" disabled={announcements.length < pageSize || loading} onClick={() => { const next = offset + pageSize; setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Next</button></div>
 

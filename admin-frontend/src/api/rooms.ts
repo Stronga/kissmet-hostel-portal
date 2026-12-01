@@ -6,6 +6,15 @@ export async function listRooms() {
   return response.data;
 }
 
+export async function listRoomsPage(params: { search?: string; status?: string; genderPolicy?: string; limit?: number; offset?: number } = {}) {
+  const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
+  if (params.search) query.set("search", params.search);
+  if (params.status && params.status !== "all") query.set("status", params.status);
+  if (params.genderPolicy && params.genderPolicy !== "all") query.set("genderPolicy", params.genderPolicy);
+  const response = await apiRequest<ListEnvelope<Room> & { counts?: Record<string, number> }>(`/admin/rooms?${query.toString()}`);
+  return { rooms: response.data, pagination: response.pagination, counts: response.counts };
+}
+
 export async function getRoom(id: number) {
   const response = await apiRequest<DataEnvelope<Room>>(`/admin/rooms/${id}`);
   return response.data;

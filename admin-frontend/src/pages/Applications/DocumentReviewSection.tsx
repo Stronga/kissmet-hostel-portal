@@ -38,28 +38,26 @@ export function DocumentReviewSection({ documents, hasRestrictedDocuments }: { d
           A restricted identity document is on file for this applicant. A staff member with the required access must review it.
         </p>
       ) : null}
-      {documents.map((document) => (
-        <div key={document.id} className="rounded border border-border p-3 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold text-text-primary">{documentLabel(document.document_type)}</p>
-            <span className="text-xs font-semibold text-text-secondary">{formatStatus(document.status)}</span>
+      <div className="km-detail__docs">
+        {documents.map((document) => (
+          <div key={document.id} className="km-detail__doc">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-text-primary">{documentLabel(document.document_type)}</p>
+              <span className="text-xs font-semibold text-text-secondary">{formatStatus(document.status)}</span>
+            </div>
+            <p className="text-sm text-text-secondary">{document.original_filename || "Stored file"}</p>
+            {document.last_accessed_at ? (
+              <p className="text-xs text-text-secondary">Last accessed {formatDateTime(document.last_accessed_at)}{document.last_accessed_by ? ` by ${document.last_accessed_by}` : ""}</p>
+            ) : (
+              <p className="text-xs text-text-secondary">Not yet downloaded</p>
+            )}
+            <button type="button" onClick={() => void download(document, setError)} className="km-btn km-btn--secondary">
+              Download
+            </button>
           </div>
-          <p className="mt-1 text-text-secondary">{document.original_filename || "Stored file"}</p>
-          {document.last_accessed_at ? (
-            <p className="mt-1 text-xs text-text-secondary">Last accessed {formatDateTime(document.last_accessed_at)}{document.last_accessed_by ? ` by ${document.last_accessed_by}` : ""}</p>
-          ) : (
-            <p className="mt-1 text-xs text-text-secondary">Not yet downloaded</p>
-          )}
-          <p className="mt-1 text-xs text-text-secondary">Private R2 file content is never exposed as a public URL. Downloads are short-lived staff-session transfers only.</p>
-          <button
-            type="button"
-            onClick={() => void download(document, setError)}
-            className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium"
-          >
-            Download
-          </button>
-        </div>
-      ))}
+        ))}
+      </div>
+      <p className="text-xs text-text-secondary">Private documents. Private R2 file content is never exposed as a public URL. Downloads are short-lived staff-session transfers only.</p>
       {error ? <p className="text-sm font-semibold text-danger" role="alert">{error}</p> : null}
     </div>
   );

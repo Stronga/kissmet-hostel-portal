@@ -55,7 +55,9 @@ export function AppShell() {
           <Sidebar role={role} badges={badges} onNavigate={() => setOpen(false)} />
         </Drawer>
         <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <div className="km-module">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -152,6 +152,9 @@ export interface Booking {
   payment_attention_reason?: string | null;
   created_at?: string;
   updated_at?: string;
+  nest?: {
+    payments: Array<{ id: number; reference: string; status: string; amountMinor: number; currency: string }>;
+  };
 }
 
 export interface BookingAgreementView {
@@ -308,6 +311,10 @@ export interface Payment {
   refund_status?: PaymentRefundStatus;
   created_at?: string;
   updated_at?: string;
+  nest?: {
+    receipts: Array<{ id: number; number: string; status: string }>;
+    refunds: Array<{ id: number; number: string; status: string; amountMinor: number; currency: string }>;
+  };
 }
 
 export type PaymentRefundStatus = "none" | "partially_refunded" | "fully_refunded";
@@ -617,6 +624,7 @@ export interface ListEnvelope<T> {
   ok: true;
   data: T[];
   pagination: Pagination;
+  counts?: Record<string, number>;
 }
 
 export interface DataEnvelope<T> {
@@ -749,6 +757,7 @@ export interface Resident {
   phone_verified_at?: string | null;
   created_at?: string;
   updated_at?: string;
+  nest?: { placement: string | null; verifiedPayments: number; awaitingMinor: number };
 }
 
 export type ResidentGenderValue = "female" | "male" | "other" | "not_specified";

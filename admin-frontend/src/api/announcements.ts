@@ -11,9 +11,11 @@ export interface AnnouncementInput {
   expiresAt?: string | null;
 }
 
-export async function listAnnouncements(params: { limit?: number; offset?: number; search?: string } = {}): Promise<{ announcements: Announcement[]; pagination: Pagination }> {
+export async function listAnnouncements(params: { limit?: number; offset?: number; search?: string; status?: string; severity?: string } = {}): Promise<{ announcements: Announcement[]; pagination: Pagination }> {
   const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
   if (params.search) query.set("search", params.search);
+  if (params.status && params.status !== "all") query.set("status", params.status);
+  if (params.severity && params.severity !== "all") query.set("severity", params.severity);
   const response = await apiRequest<ListEnvelope<Announcement>>(`/admin/announcements?${query.toString()}`);
   return { announcements: response.data, pagination: response.pagination };
 }

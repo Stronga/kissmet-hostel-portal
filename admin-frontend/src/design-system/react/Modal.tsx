@@ -8,6 +8,7 @@ interface ModalBase {
   onClose: () => void;
   children: ReactNode;
   showCloseButton?: boolean;
+  size?: "default" | "wide";
 }
 
 type ModalProps = ModalBase & (
@@ -22,7 +23,7 @@ type ModalProps = ModalBase & (
 );
 
 export function Modal(props: ModalProps) {
-  const { open, title, description, onClose, children, showCloseButton = true } = props;
+  const { open, title, description, onClose, children, showCloseButton = true, size = "default" } = props;
   const titleId = useId();
   const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export function Modal(props: ModalProps) {
   ) : props.footer;
 
   return (
-    <div className="km-modal">
+    <div className={size === "wide" ? "km-modal km-modal--wide" : "km-modal"}>
       <button type="button" className="km-modal__backdrop" aria-label="Close dialog" tabIndex={-1} onClick={onClose} />
       <div
         ref={panelRef}

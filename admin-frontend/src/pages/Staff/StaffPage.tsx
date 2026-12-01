@@ -37,6 +37,7 @@ export function StaffPage() {
   const { user } = useAuth();
   const canManage = user?.role === "super_admin";
   const [staff, setStaff] = useState<Staff[]>([]);
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [roles, setRoles] = useState<StaffRole[]>([]);
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
@@ -58,6 +59,7 @@ export function StaffPage() {
     try {
       const [staffResult, roleRows] = await Promise.all([listStaff({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined }), listRoles()]);
       setStaff(staffResult.staff);
+      setCounts(staffResult.counts ?? null);
       setRoles(roleRows as StaffRole[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load staff.");
@@ -69,10 +71,13 @@ export function StaffPage() {
   useEffect(() => { void load(0, ""); }, []);
 
   const summary = useMemo(() => {
+    if (counts && Object.keys(counts).length > 0) {
+      return { active: counts.active ?? 0, managers: counts.manager ?? 0, reception: counts.reception ?? 0, accounts: counts.accounts ?? 0, maintenance: counts.maintenance ?? 0 };
+    }
     const active = staff.filter((item) => currentStaffStatus(item) === "active" && item.user_status === "active");
     const roleCount = (role: string) => active.filter((item) => item.role_code === role).length;
     return { active: active.length, managers: roleCount("manager"), reception: roleCount("reception"), accounts: roleCount("accounts"), maintenance: roleCount("maintenance") };
-  }, [staff]);
+  }, [counts, staff]);
 
   async function submitSearch(event: FormEvent) {
     event.preventDefault();

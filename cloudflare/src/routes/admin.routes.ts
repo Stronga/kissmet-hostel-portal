@@ -66,15 +66,24 @@ function listRoute(path: string, table: string, permission = "admin:read") {
 
 listRoute("/academic-sessions", "academic_sessions");
 listRoute("/institutions", "institutions");
-listRoute("/rooms", "rooms");
+routes.get("/rooms", requirePermission("admin:read"), async (c) => {
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await service(c).listRoomsFiltered(p.limit, p.offset, url.searchParams.get("search"), url.searchParams.get("status"), url.searchParams.get("genderPolicy"));
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }, { counts: result.counts }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
 listRoute("/room-rates", "room_rates");
 listRoute("/lease-periods", "lease_periods");
 listRoute("/rate-cards", "rate_cards");
 routes.get("/residents", requirePermission("resident:read"), async (c) => {
-  const p = pagination(new URL(c.req.url));
-  const search = new URL(c.req.url).searchParams.get("search") ?? undefined;
-  const result = await service(c).listResidents(p.limit, p.offset, search);
-  return c.json(listOk((result.results ?? []) as unknown[], p));
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await service(c).listResidents(p.limit, p.offset, url.searchParams.get("search") ?? undefined, url.searchParams.get("status"));
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }, { counts: result.counts }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 // Staff uses joined users/staff/roles responses below.
 listRoute("/roles", "roles");
@@ -98,7 +107,11 @@ routes.get("/allocations", requirePermission("allocation:read"), async (c) => {
   try {
     const url = new URL(c.req.url);
     const p = pagination(url);
-    const result = await centre(c).listAllocations({ ...readScope(url), status: url.searchParams.get("status"), search: url.searchParams.get("search"), ...p });
+    const sessionRaw = url.searchParams.get("academicSessionId");
+    const unscoped = sessionRaw === "none";
+    if (unscoped && url.searchParams.get("leasePeriodId")) throw new Error("Invalid scope: choose an academic session or an accommodation period, not both");
+    const scope = unscoped ? { academicSessionId: null, leasePeriodId: null } : readScope(url);
+    const result = await centre(c).listAllocations({ ...scope, unscoped, status: url.searchParams.get("status"), search: url.searchParams.get("search"), ...p });
     return c.json(paged(result, p));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
@@ -470,10 +483,12 @@ routes.post("/residents/:id/gender-correction", requirePermission("resident:gend
 routes.get("/gender-placement-conflicts", requirePermission("allocation:read"), async (c) => c.json(ok(await service(c).genderPlacementConflicts())));
 
 routes.get("/staff", requirePermission("staff:read"), async (c) => {
-  const p = pagination(new URL(c.req.url));
-  const search = new URL(c.req.url).searchParams.get("search") ?? undefined;
-  const result = await service(c).listStaff(p.limit, p.offset, search);
-  return c.json(listOk((result.results ?? []) as unknown[], p));
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await service(c).listStaff(p.limit, p.offset, url.searchParams.get("search") ?? undefined);
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }, { counts: result.counts }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.post("/staff", requireRole("super_admin"), async (c) => {
   try {
@@ -1025,9 +1040,12 @@ routes.post("/maintenance/:id/cancel", requirePermission("maintenance:update"), 
 });
 
 routes.get("/announcements", requirePermission("announcement:read"), async (c) => {
-  const p = pagination(new URL(c.req.url));
-  const result = await service(c).listAnnouncements(p.limit, p.offset, new URL(c.req.url).searchParams.get("search") ?? undefined);
-  return c.json(listOk((result.results ?? []) as unknown[], p));
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await service(c).listAnnouncements(p.limit, p.offset, url.searchParams.get("search") ?? undefined, url.searchParams.get("status"), url.searchParams.get("severity"));
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.post("/announcements", requirePermission("announcement:write"), async (c) => {
   try {
@@ -1068,15 +1086,17 @@ routes.post("/announcements/:id/archive", requirePermission("announcement:write"
 });
 
 routes.get("/messages", requirePermission("message:read"), async (c) => {
-  const url = new URL(c.req.url);
-  const p = pagination(url);
-  const result = await service(c).listMessages(p.limit, p.offset, {
-    search: url.searchParams.get("search") ?? undefined,
-    status: url.searchParams.get("status"),
-    targetType: url.searchParams.get("targetType"),
-    channel: url.searchParams.get("channel")
-  });
-  return c.json(listOk((result.results ?? []) as unknown[], p));
+  try {
+    const url = new URL(c.req.url);
+    const p = pagination(url);
+    const result = await service(c).listMessages(p.limit, p.offset, {
+      search: url.searchParams.get("search") ?? undefined,
+      status: url.searchParams.get("status"),
+      targetType: url.searchParams.get("targetType"),
+      channel: url.searchParams.get("channel")
+    });
+    return c.json(listOk((result.results ?? []) as unknown[], { ...p, total: result.total }, { counts: result.counts }));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.post("/messages/preview", requirePermission("message:write"), async (c) => {
   try {

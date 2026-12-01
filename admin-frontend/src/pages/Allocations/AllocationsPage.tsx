@@ -61,7 +61,7 @@ export function AllocationsPage() {
     setError(null);
     try {
       const [{ allocations: allocationRows, counts: nextCounts }, { bookings: bookingRows }, sessionRows, institutionRows, roomRows, rateRows] = await Promise.all([
-        listAllocations({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter, academicSessionId: sessionFilter !== "none" ? sessionFilter : undefined }),
+        listAllocations({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter, academicSessionId: sessionFilter === "all" ? undefined : sessionFilter }),
         listBookings({ limit: 100, offset: 0 }),
         listAcademicSessions(),
         listInstitutions(),
@@ -102,7 +102,6 @@ export function AllocationsPage() {
     return () => { alive = false; };
   }, [searchParams]);
 
-  const visibleAllocations = useMemo(() => allocations.filter((allocation) => (statusFilter === "all" || allocation.status === statusFilter) && (sessionFilter === "all" || (sessionFilter === "none" ? allocation.academic_session_id == null : allocation.academic_session_id === Number(sessionFilter)))), [allocations, sessionFilter, statusFilter]);
   const totals = useMemo(() => ({
     active: allocations.filter((allocation) => allocation.status === "active").length,
     availableBeds: rooms.reduce((sum, room) => sum + (bedsByRoom.get(room.id)?.filter((bed) => bed.status === "available" && !allocations.some((allocation) => allocation.bed_id === bed.id && allocation.status === "active")).length ?? 0), 0),
@@ -187,11 +186,11 @@ export function AllocationsPage() {
           <label className="text-sm font-medium">Academic session<select aria-label="Allocation session filter" value={sessionFilter} onChange={(event) => { setSessionFilter(event.target.value); const copy = new URLSearchParams(searchParams); if (event.target.value === "all") copy.delete("academicSessionId"); else copy.set("academicSessionId", event.target.value); setSearchParams(copy); }} className="mt-1 rounded-md border border-border bg-white px-3 py-2"><option value="all">All sessions</option><option value="none">No session (CY/ST)</option>{sessions.map((session) => <option key={session.id} value={session.id}>{session.name}</option>)}</select></label>
           <button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button>
         </form>
-        <p className="mt-2 text-xs text-text-secondary">Status and academic session filters run on the server. Active and transfer totals cover the full authorized set.</p>
+        <p className="mt-2 text-xs text-text-secondary">Status and academic session, including records with no session, run on the server. Active and transfer totals cover the full authorized set.</p>
       </section>
       {error ? <ErrorState message={error} /> : null}
       {recordError ? <ErrorState title="Record unavailable" message={recordError} /> : null}
-      {loading ? <LoadingState label="Loading allocations..." /> : visibleAllocations.length ? <AllocationsTable allocations={visibleAllocations} residentsById={residentsById} bookingsById={bookingsById} sessions={sessions} rooms={rooms} bedsByRoom={bedsByRoom} onView={(allocation) => void openDetail(allocation)} /> : <EmptyState title={submittedSearch || statusFilter !== "all" || sessionFilter !== "all" ? "No matching allocations" : "No allocations"} message="Allocations will appear after confirmed bookings are explicitly assigned to beds." />}
+      {loading ? <LoadingState label="Loading allocations..." /> : allocations.length ? <AllocationsTable allocations={allocations} residentsById={residentsById} bookingsById={bookingsById} sessions={sessions} rooms={rooms} bedsByRoom={bedsByRoom} onView={(allocation) => void openDetail(allocation)} /> : <EmptyState title={submittedSearch || statusFilter !== "all" || sessionFilter !== "all" ? "No matching allocations" : "No allocations"} message="Allocations will appear after confirmed bookings are explicitly assigned to beds." />}
       <div className="flex items-center justify-between"><button type="button" disabled={offset === 0 || loading} onClick={() => { const next = Math.max(0, offset - pageSize); setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Previous</button><p className="text-sm text-text-secondary">Showing {offset + 1}-{offset + allocations.length}</p><button type="button" disabled={allocations.length < pageSize || loading} onClick={() => { const next = offset + pageSize; setOffset(next); void load(next, submittedSearch); }} className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50">Next</button></div>
       <ConfirmDialog open={Boolean(selected)} title="Allocation Details" onClose={() => { setSelected(null); setDecisionStatus(null); setMutationError(null); }}>{selected ? <AllocationDetail allocation={selected} allocations={allocations} resident={selectedResident} institution={selectedInstitution} booking={selectedBooking} sessions={sessions} rooms={rooms} bedsByRoom={bedsByRoom} rates={rates} canWrite={canWrite} pending={saving} onTransfer={() => { setTransferOpen(true); void loadAvailabilityFor(selectedBooking ?? null); }} onStatus={setDecisionStatus} /> : null}</ConfirmDialog>
       <ConfirmDialog open={Boolean(decisionStatus)} title={`${formatStatus(decisionStatus)} allocation?`} description="This preserves allocation history and does not change booking or payment records." onClose={() => { if (!saving) setDecisionStatus(null); }}>
