@@ -1182,3 +1182,7 @@ Worker tests: 602 passed. Admin: 275 passed. Resident: 194 passed. Typechecks, b
 ## Phase 7e non-actions
 
 This pull request did not merge the stack. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
+
+## Second-round staging deployment (2 Dec 2026 UTC)
+
+PRs #35, #36, #38, #39, #40, #41, #42, #43, #44, #45 squash-merged to `main` (`9a2da4b`). Staging D1 backed up and the restore verified, then `0023`–`0031` (no `0026`) applied. One FK value cleared by `0024` was restored from the backup, and 0024 must be fixed before production. Worker `c316834b-b1f6-4483-a62e-7714ea403806`, admin Pages `47de7baa-…`, portal Pages `400f55ed-…`. The public coming-soon site was not deployed because there is no staging target. Full record, smoke results, and open items are in `docs/SECOND_ROUND_READINESS_REPORT.md`. Feature work is paused pending the second staging review.
