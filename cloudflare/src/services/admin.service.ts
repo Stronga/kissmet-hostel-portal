@@ -1773,11 +1773,105 @@ export class AdminService {
     throw new Error("Unable to create resident with unique resident code");
   }
 
-  /** List residents with Ghana Card numbers masked (never raw). */
-  async listResidents(limit: number, offset: number, search?: string) {
-    const result = await this.repo.list("residents", limit, offset, search);
-    const rows = (result.results ?? []) as Record<string, unknown>[];
-    return { ...result, results: rows.map((row) => presentResidentRow(row)) };
+  /** List residents with Ghana Card numbers masked (never raw). Status and totals cover the full set. */
+  async listResidents(limit: number, offset: number, search?: string, status?: string | null) {
+    const allowed = ["prospect", "applicant", "resident", "past_resident", "suspended", "archived"];
+    if (status && status !== "all" && !allowed.includes(status)) throw new Error("Invalid resident status");
+    const where: string[] = [];
+    const binds: unknown[] = [];
+    const term = search?.trim();
+    if (term) {
+      where.push("(first_name LIKE ? OR last_name LIKE ? OR student_id LIKE ? OR resident_code LIKE ?)");
+      binds.push(`%${term}%`, `%${term}%`, `%${term}%`, `%${term}%`);
+    }
+    if (status && status !== "all") {
+      where.push("status = ?");
+      binds.push(status);
+    }
+    const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const totalRow = await this.repo.first<{ total: number }>(`SELECT COUNT(*) AS total FROM residents ${clause}`, ...binds);
+    const rows = await this.repo.all<Record<string, unknown>>(`SELECT * FROM residents ${clause} ORDER BY id DESC LIMIT ? OFFSET ?`, ...binds, limit, offset);
+    const grouped = await this.repo.all<{ status: string; count: number }>("SELECT status, COUNT(*) AS count FROM residents GROUP BY status");
+    const counts: Record<string, number> = { total: 0 };
+    for (const row of grouped.results ?? []) {
+      const count = Number(row.count ?? 0);
+      if (!row.status || !Number.isFinite(count)) continue;
+      counts[String(row.status)] = count;
+      counts.total += count;
+    }
+    const results = (rows.results ?? []).map((row) => presentResidentRow(row));
+    const ids = results.map((row) => Number(row.id)).filter((id) => Number.isInteger(id) && id > 0);
+    const nests = await this.residentStaySummaries(ids);
+    return {
+      results: results.map((row) => ({ ...row, nest: nests.get(Number(row.id)) ?? { placement: null, verifiedPayments: 0, awaitingMinor: 0 } })),
+      total: Number(totalRow?.total ?? results.length),
+      counts
+    };
+  }
+
+  /** One query for the current page. Does not include names, phones, or document numbers. */
+  private async residentStaySummaries(ids: number[]) {
+    const nests = new Map<number, { placement: string | null; verifiedPayments: number; awaitingMinor: number }>();
+    if (!ids.length) return nests;
+    const marks = ids.map(() => "?").join(", ");
+    const rows = await this.repo.all<{ resident_id: number; room_code: string | null; bed_code: string | null; verified_payments: number; awaiting_minor: number }>(`
+      SELECT r.id AS resident_id,
+        rm.room_code,
+        b.bed_code,
+        (SELECT COUNT(*) FROM payments p WHERE p.resident_id = r.id AND p.status = 'verified') AS verified_payments,
+        (SELECT COALESCE(SUM(p.amount_minor), 0) FROM payments p WHERE p.resident_id = r.id AND p.status IN ('pending', 'submitted')) AS awaiting_minor
+      FROM residents r
+      LEFT JOIN allocations a ON a.resident_id = r.id AND a.status = 'active'
+      LEFT JOIN beds b ON b.id = a.bed_id
+      LEFT JOIN rooms rm ON rm.id = b.room_id
+      WHERE r.id IN (${marks})
+    `, ...ids);
+    for (const row of rows.results ?? []) {
+      const placement = row.room_code ? `${row.room_code}${row.bed_code ? ` / ${row.bed_code}` : ""}` : null;
+      nests.set(Number(row.resident_id), {
+        placement,
+        verifiedPayments: Number(row.verified_payments ?? 0),
+        awaitingMinor: Number(row.awaiting_minor ?? 0)
+      });
+    }
+    return nests;
+  }
+
+  async listRoomsFiltered(limit: number, offset: number, search?: string | null, status?: string | null, genderPolicy?: string | null) {
+    const statuses = ["available", "maintenance", "inactive", "archived"];
+    const genders = ["female", "male", "any"];
+    if (status && status !== "all" && !statuses.includes(status)) throw new Error("Invalid room status");
+    if (genderPolicy && genderPolicy !== "all" && !genders.includes(genderPolicy)) throw new Error("Invalid gender policy");
+    const where: string[] = [];
+    const binds: unknown[] = [];
+    const term = search?.trim();
+    if (term) {
+      where.push("(room_code LIKE ? OR room_name LIKE ?)");
+      binds.push(`%${term}%`, `%${term}%`);
+    }
+    if (status && status !== "all") { where.push("status = ?"); binds.push(status); }
+    if (genderPolicy && genderPolicy !== "all") { where.push("gender_policy = ?"); binds.push(genderPolicy); }
+    const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const totalRow = await this.repo.first<{ total: number }>(`SELECT COUNT(*) AS total FROM rooms ${clause}`, ...binds);
+    const rows = await this.repo.all(`SELECT * FROM rooms ${clause} ORDER BY id DESC LIMIT ? OFFSET ?`, ...binds, limit, offset);
+    const byStatus = await this.repo.all<{ status: string; count: number }>("SELECT status, COUNT(*) AS count FROM rooms GROUP BY status");
+    const beds = await this.repo.first<{ usable: number; occupied: number }>(`
+      SELECT
+        (SELECT COUNT(*) FROM beds WHERE status <> 'archived') AS usable,
+        (SELECT COUNT(*) FROM allocations WHERE status = 'active') AS occupied
+    `);
+    const counts: Record<string, number> = {
+      total: 0,
+      usableBeds: Number(beds?.usable ?? 0),
+      occupiedBeds: Number(beds?.occupied ?? 0)
+    };
+    for (const row of byStatus.results ?? []) {
+      const count = Number(row.count ?? 0);
+      if (!row.status || !Number.isFinite(count)) continue;
+      counts[String(row.status)] = count;
+      counts.total += count;
+    }
+    return { results: rows.results ?? [], total: Number(totalRow?.total ?? 0), counts };
   }
 
   /** Get one resident with Ghana Card number masked (never raw). */
@@ -2701,16 +2795,32 @@ export class AdminService {
     return this.get("maintenance_requests", id);
   }
 
-  async listAnnouncements(limit: number, offset: number, search?: string) {
+  async listAnnouncements(limit: number, offset: number, search?: string, status?: string | null, severity?: string | null) {
+    const statuses = ["draft", "published", "expired", "archived"];
+    const severities = ["normal", "important", "high_alert"];
+    if (status && status !== "all" && !statuses.includes(status)) throw new Error("Invalid announcement status");
+    if (severity && severity !== "all" && !severities.includes(severity)) throw new Error("Invalid announcement severity");
+    const where: string[] = [];
+    const binds: unknown[] = [];
+    const term = search?.trim();
+    if (term) {
+      where.push("(title LIKE ? OR audience LIKE ? OR status LIKE ? OR severity LIKE ?)");
+      binds.push(`%${term}%`, `%${term}%`, `%${term}%`, `%${term}%`);
+    }
+    if (status && status !== "all") { where.push("status = ?"); binds.push(status); }
+    if (severity && severity !== "all") { where.push("severity = ?"); binds.push(severity); }
+    const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const totalRow = await this.repo.first<{ total: number }>(`SELECT COUNT(*) AS total FROM announcements ${clause}`, ...binds);
     const rows = await this.repo.all<Record<string, unknown>>(
-      `SELECT * FROM announcements
-       ${search ? "WHERE title LIKE ? OR audience LIKE ? OR status LIKE ? OR severity LIKE ?" : ""}
-       ORDER BY id DESC LIMIT ? OFFSET ?`,
-      ...(search ? [`%${search}%`, `%${search}%`, `%${search}%`, `%${search}%`] : []),
+      `SELECT * FROM announcements ${clause} ORDER BY id DESC LIMIT ? OFFSET ?`,
+      ...binds,
       limit,
       offset
     );
-    return { results: await Promise.all((rows.results ?? []).map((row) => this.decorateAnnouncement(row))) };
+    return {
+      results: await Promise.all((rows.results ?? []).map((row) => this.decorateAnnouncement(row))),
+      total: Number(totalRow?.total ?? (rows.results ?? []).length)
+    };
   }
 
   async announcement(id: number) {
@@ -2804,13 +2914,15 @@ export class AdminService {
   }
 
   async listMessages(limit: number, offset: number, filters: { search?: string; status?: string | null; targetType?: string | null; channel?: string | null } = {}) {
+    const statuses = ["draft", "queued", "sent", "partially_failed", "failed", "archived"];
+    if (filters.status && filters.status !== "all" && !statuses.includes(filters.status)) throw new Error("Invalid message status");
     const where: string[] = [];
     const binds: unknown[] = [];
     if (filters.search) {
       where.push("(m.subject LIKE ? OR m.target_label LIKE ? OR m.status LIKE ? OR m.target_type LIKE ?)");
       binds.push(`%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`);
     }
-    if (filters.status) { where.push("m.status = ?"); binds.push(filters.status); }
+    if (filters.status && filters.status !== "all") { where.push("m.status = ?"); binds.push(filters.status); }
     if (filters.targetType) { where.push("m.target_type = ?"); binds.push(filters.targetType); }
     if (filters.channel) { where.push("EXISTS (SELECT 1 FROM message_channels mc WHERE mc.message_id = m.id AND mc.channel = ? AND mc.status = 'enabled')"); binds.push(filters.channel); }
     const rows = await this.repo.all<Record<string, unknown>>(
@@ -2825,7 +2937,20 @@ export class AdminService {
       limit,
       offset
     );
-    return { results: await Promise.all((rows.results ?? []).map((row) => this.decorateMessage(row, false))) };
+    const countRows = await this.repo.all<{ status: string; count: number }>("SELECT status, COUNT(*) AS count FROM messages GROUP BY status");
+    const counts: Record<string, number> = {};
+    for (const row of countRows.results ?? []) {
+      if (row.status != null && row.count != null) counts[String(row.status)] = Number(row.count);
+    }
+    const totalRow = await this.repo.first<{ total: number }>(
+      `SELECT COUNT(*) AS total FROM messages m ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`,
+      ...binds
+    );
+    return {
+      results: await Promise.all((rows.results ?? []).map((row) => this.decorateMessage(row, false))),
+      total: totalRow ? Number(totalRow.total) : (rows.results ?? []).length,
+      counts
+    };
   }
 
   async message(id: number, includeRecipients = false) {
@@ -3452,7 +3577,26 @@ export class AdminService {
       limit,
       offset
     );
-    return { results: rows.results ?? [] };
+    const totalRow = await this.repo.first<{ total: number }>(
+      `SELECT COUNT(*) AS total FROM staff s JOIN users u ON u.id = s.user_id JOIN roles role ON role.id = s.role_id ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`,
+      ...binds
+    );
+    const roleRows = await this.repo.all<{ role_code: string; count: number }>(`
+      SELECT role.code AS role_code, COUNT(*) AS count
+      FROM staff s
+      JOIN users u ON u.id = s.user_id
+      JOIN roles role ON role.id = s.role_id
+      WHERE s.status = 'active' AND u.status = 'active'
+      GROUP BY role.code
+    `);
+    const counts: Record<string, number> = { active: 0 };
+    for (const row of roleRows.results ?? []) {
+      if (row.role_code == null || row.count == null) continue;
+      const count = Number(row.count);
+      counts[String(row.role_code)] = count;
+      counts.active += count;
+    }
+    return { results: rows.results ?? [], total: totalRow ? Number(totalRow.total) : (rows.results ?? []).length, counts };
   }
 
   async staffMember(id: number) {

@@ -7,7 +7,7 @@ export async function listReceipts(params: { limit?: number; offset?: number; se
   searchParams.set("offset", String(params.offset ?? 0));
   if (params.search) searchParams.set("search", params.search);
   if (params.status && params.status !== "all") searchParams.set("status", params.status);
-  const response = await apiRequest<ListEnvelope<Receipt> & { counts?: { issued: number; voided: number; total: number } }>(`/admin/receipts?${searchParams.toString()}`);
+  const response = await apiRequest<ListEnvelope<Receipt> & { counts?: { issued: number; voided: number; total: number; issuedAmountMinor?: number } }>(`/admin/receipts?${searchParams.toString()}`);
   return { receipts: response.data, pagination: response.pagination, counts: response.counts };
 }
 

@@ -202,6 +202,7 @@ export class CommandCentreService {
     if (queue === "payment_attention") where.push("payment_attention_required = 1 AND status IN ('pending', 'confirmed')");
     this.pushSearch(where, binds, ["booking_number", "status"], filters.search);
     const page = await this.page("bookings", where, binds, filters.limit, filters.offset);
+    page.results = await this.attachBookingPayments(page.results as Record<string, unknown>[]);
     const counts = {
       total: await this.scalar(this.bookingCountSql(filters, "1 = 1")),
       pending: await this.scalar(this.bookingCountSql(filters, "b.status = 'pending'")),
@@ -231,6 +232,7 @@ export class CommandCentreService {
     if (queue === "awaiting_verification") where.push("status IN ('pending', 'submitted')");
     this.pushSearch(where, binds, ["payment_reference", "status"], filters.search);
     const page = await this.page("payments", where, binds, filters.limit, filters.offset);
+    page.results = await this.attachPaymentChildren(page.results as Record<string, unknown>[]);
     const counts = {
       total: await this.scalar(this.paymentCountSql(filters, "1 = 1")),
       pending: await this.scalar(this.paymentCountSql(filters, "p.status = 'pending'")),
@@ -242,10 +244,11 @@ export class CommandCentreService {
     return { ...page, counts };
   }
 
-  async listAllocations(filters: PeriodScope & { status?: string | null; search?: string | null; limit: number; offset: number }) {
+  async listAllocations(filters: PeriodScope & { status?: string | null; search?: string | null; limit: number; offset: number; unscoped?: boolean }) {
     const where = ["1 = 1"];
     const binds: unknown[] = [];
-    if (filters.academicSessionId) { where.push("academic_session_id = ?"); binds.push(filters.academicSessionId); }
+    if (filters.unscoped) where.push("academic_session_id IS NULL");
+    else if (filters.academicSessionId) { where.push("academic_session_id = ?"); binds.push(filters.academicSessionId); }
     else if (filters.leasePeriodId) {
       where.push("EXISTS (SELECT 1 FROM bookings b WHERE b.id = allocations.booking_id AND b.lease_period_id = ?)");
       binds.push(filters.leasePeriodId);
@@ -254,12 +257,14 @@ export class CommandCentreService {
     if (status) { where.push("status = ?"); binds.push(status); }
     this.pushSearch(where, binds, ["status"], filters.search);
     const page = await this.page("allocations", where, binds, filters.limit, filters.offset);
-    const countWhere = filters.academicSessionId
+    const countWhere = filters.unscoped
+      ? "a.academic_session_id IS NULL"
+      : filters.academicSessionId
       ? "a.academic_session_id = ?"
       : filters.leasePeriodId
         ? "EXISTS (SELECT 1 FROM bookings b WHERE b.id = a.booking_id AND b.lease_period_id = ?)"
         : "1 = 1";
-    const countBinds = filters.academicSessionId ? [filters.academicSessionId] : filters.leasePeriodId ? [filters.leasePeriodId] : [];
+    const countBinds = filters.unscoped ? [] : filters.academicSessionId ? [filters.academicSessionId] : filters.leasePeriodId ? [filters.leasePeriodId] : [];
     const count = async (extra: string) => {
       const row = await this.repo.first<{ total: number }>(`SELECT COUNT(*) AS total FROM allocations a WHERE ${countWhere} AND ${extra}`, ...countBinds);
       return Number(row?.total ?? 0);
@@ -294,7 +299,22 @@ export class CommandCentreService {
     const page = await this.page("receipts", where, binds, filters.limit, filters.offset);
     const issued = await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM receipts WHERE status = 'issued'");
     const voided = await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM receipts WHERE status = 'voided'");
-    return { ...page, counts: { issued: Number(issued?.total ?? 0), voided: Number(voided?.total ?? 0), total: page.total } };
+    const issuedValue = await this.repo.first<{ total: number }>(`
+      SELECT COALESCE(SUM(p.amount_minor), 0) AS total
+      FROM receipts r
+      JOIN payments p ON p.id = r.payment_id
+      WHERE r.status = 'issued'
+    `);
+    return {
+      ...page,
+      counts: {
+        issued: Number(issued?.total ?? 0),
+        voided: Number(voided?.total ?? 0),
+        total: Number((await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM receipts"))?.total ?? 0),
+        filtered: page.total,
+        issuedAmountMinor: Number(issuedValue?.total ?? 0)
+      }
+    };
   }
 
   async workflow(actor: AuthUser, subjectType: string, subjectId: number) {
@@ -612,6 +632,59 @@ export class CommandCentreService {
     if (!term) return;
     where.push(`(${columns.map((column) => `${column} LIKE ?`).join(" OR ")})`);
     for (const _column of columns) binds.push(`%${term}%`);
+  }
+
+  private async attachBookingPayments(rows: Record<string, unknown>[]) {
+    const ids = rows.map((row) => Number(row.id)).filter((id) => Number.isInteger(id) && id > 0);
+    if (!ids.length) return rows;
+    const marks = ids.map(() => "?").join(", ");
+    const payments = await this.repo.all<Record<string, unknown>>(
+      `SELECT id, booking_id, payment_reference, status, amount_minor, currency FROM payments WHERE booking_id IN (${marks}) ORDER BY id`,
+      ...ids
+    );
+    return rows.map((row) => ({
+      ...row,
+      nest: {
+        payments: (payments.results ?? []).filter((payment) => Number(payment.booking_id) === Number(row.id)).map((payment) => ({
+          id: Number(payment.id),
+          reference: String(payment.payment_reference ?? ""),
+          status: String(payment.status ?? ""),
+          amountMinor: Number(payment.amount_minor ?? 0),
+          currency: String(payment.currency ?? "GHS")
+        }))
+      }
+    }));
+  }
+
+  private async attachPaymentChildren(rows: Record<string, unknown>[]) {
+    const ids = rows.map((row) => Number(row.id)).filter((id) => Number.isInteger(id) && id > 0);
+    if (!ids.length) return rows;
+    const marks = ids.map(() => "?").join(", ");
+    const receipts = await this.repo.all<Record<string, unknown>>(
+      `SELECT id, payment_id, receipt_number, status FROM receipts WHERE payment_id IN (${marks}) ORDER BY id`,
+      ...ids
+    );
+    const refunds = await this.repo.all<Record<string, unknown>>(
+      `SELECT id, payment_id, refund_number, status, amount_minor, currency FROM refunds WHERE payment_id IN (${marks}) ORDER BY id`,
+      ...ids
+    );
+    return rows.map((row) => ({
+      ...row,
+      nest: {
+        receipts: (receipts.results ?? []).filter((item) => Number(item.payment_id) === Number(row.id)).map((item) => ({
+          id: Number(item.id),
+          number: String(item.receipt_number ?? ""),
+          status: String(item.status ?? "")
+        })),
+        refunds: (refunds.results ?? []).filter((item) => Number(item.payment_id) === Number(row.id)).map((item) => ({
+          id: Number(item.id),
+          number: String(item.refund_number ?? ""),
+          status: String(item.status ?? ""),
+          amountMinor: Number(item.amount_minor ?? 0),
+          currency: String(item.currency ?? "GHS")
+        }))
+      }
+    }));
   }
 
   private async page(table: string, where: string[], binds: unknown[], limit: number, offset: number) {

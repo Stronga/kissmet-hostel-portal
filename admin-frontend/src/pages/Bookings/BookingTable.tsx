@@ -1,7 +1,7 @@
 import { DataTable } from "../../components/common/DataTable";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import type { AcademicSession, Application, Booking, Institution, Resident, Room } from "../../types/api";
-import { formatCurrencyMinor, formatDateTime } from "../../utils/format";
+import { formatCurrencyMinor, formatDateTime, formatStatus } from "../../utils/format";
 
 function residentName(resident?: Resident) {
   return resident ? [resident.first_name, resident.middle_name, resident.last_name].filter(Boolean).join(" ") : "Resident loading";
@@ -19,6 +19,16 @@ export function BookingTable({ bookings, residentsById, applicationsById, instit
     <DataTable<Booking>
       rows={bookings}
       emptyMessage="No bookings match the current criteria."
+      getRowId={(booking) => String(booking.id)}
+      renderExpanded={(booking) => (
+        <div className="km-nest">
+          <h4>Agreement and payments</h4>
+          <div className="km-nest__row"><strong>Maintenance fee</strong><span>{booking.maintenance_fee_minor != null ? formatCurrencyMinor(booking.maintenance_fee_minor, booking.currency) : "Not set"}</span></div>
+          {(booking.nest?.payments ?? []).length ? booking.nest!.payments.map((payment) => (
+            <div key={payment.id} className="km-nest__row"><strong>{payment.reference}</strong><span>{formatStatus(payment.status)} · {formatCurrencyMinor(payment.amountMinor, payment.currency)}</span></div>
+          )) : <p className="text-sm text-text-secondary">No payments are linked on this list response.</p>}
+        </div>
+      )}
       columns={[
         { key: "number", header: "Booking Number", render: (booking) => booking.booking_number },
         { key: "resident", header: "Resident", render: (booking) => residentName(residentsById.get(booking.resident_id)) },

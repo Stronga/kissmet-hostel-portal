@@ -1,5 +1,5 @@
 import { MessageSquare, Plus, Search } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { archiveMessage, createMessage, getMessage, listMessages, previewMessageTarget, sendMessage, type CreateMessageInput } from "../../api/messages";
 import { listResidents } from "../../api/residents";
 import { listAllocations } from "../../api/allocations";
@@ -33,6 +33,7 @@ export function MessagesPage() {
     external: hasPermission(user?.role, "message:external_delivery")
   };
   const [messages, setMessages] = useState<Message[]>([]);
+  const [counts, setCounts] = useState<Record<string, number> | null>(null);
   const [residents, setResidents] = useState<Resident[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [allocations, setAllocations] = useState<Allocation[]>([]);
@@ -54,13 +55,14 @@ export function MessagesPage() {
     setLoading(true);
     setError(null);
     try {
-      const [{ messages: rows }, { residents: residentRows }, { allocations: allocationRows }, roomRows] = await Promise.all([
-        listMessages({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined }),
+      const [{ messages: rows, counts: nextCounts }, { residents: residentRows }, { allocations: allocationRows }, roomRows] = await Promise.all([
+        listMessages({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter }),
         listResidents({ limit: 100, offset: 0 }),
         listAllocations({ limit: 100, offset: 0 }),
         listRooms()
       ]);
       setMessages(rows);
+      setCounts(nextCounts ?? null);
       setResidents(residentRows);
       setAllocations(allocationRows);
       setRooms(roomRows);
@@ -71,10 +73,14 @@ export function MessagesPage() {
     }
   }
 
-  useEffect(() => { void load(0, ""); }, []);
+  useEffect(() => { void load(offset, submittedSearch); }, [statusFilter, submittedSearch, offset]);
 
-  const visible = useMemo(() => messages.filter((message) => statusFilter === "all" || message.status === statusFilter), [messages, statusFilter]);
-  const stats = useMemo(() => ({ drafts: messages.filter((m) => m.status === "draft").length, sent: messages.filter((m) => m.status === "sent").length, partial: messages.filter((m) => m.status === "partially_failed").length, failed: messages.filter((m) => m.status === "failed").length }), [messages]);
+  const stats = {
+    drafts: counts?.draft ?? messages.filter((m) => m.status === "draft").length,
+    sent: counts?.sent ?? messages.filter((m) => m.status === "sent").length,
+    partial: counts?.partially_failed ?? messages.filter((m) => m.status === "partially_failed").length,
+    failed: counts?.failed ?? messages.filter((m) => m.status === "failed").length
+  };
 
   async function submitSearch(event: FormEvent) {
     event.preventDefault();
@@ -125,9 +131,9 @@ export function MessagesPage() {
   return <div className="space-y-5">
     <div className="flex flex-wrap items-start justify-between gap-3"><PageHeader title="Messaging" eyebrow="Admin" description="Send targeted portal, SMS and email communications." />{permissions.write ? <button type="button" onClick={() => { setForm(blank()); setPreview(null); setCreateOpen(true); }} className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white"><Plus className="h-4 w-4" /> New Message</button> : null}</div>
     <div className="grid gap-3 sm:grid-cols-4"><StatCard label="Drafts" value={stats.drafts} /><StatCard label="Sent" value={stats.sent} tone="success" /><StatCard label="Partial Failures" value={stats.partial} tone="warning" /><StatCard label="Failed" value={stats.failed} tone="danger" /></div>
-    <section className="rounded-token border border-border bg-surface p-4"><form onSubmit={(event) => void submitSearch(event)} className="flex flex-col gap-3 xl:flex-row xl:items-end"><div className="flex-1"><label htmlFor="message-search" className="block text-sm font-medium">Search messages</label><div className="mt-1 flex rounded-md border border-border bg-white"><Search className="ml-3 mt-2.5 h-4 w-4 text-text-secondary" /><input id="message-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Subject, target, status, or type" className="min-w-0 flex-1 rounded-md px-3 py-2 text-sm outline-none" /></div></div><label className="text-sm font-medium">Status<select aria-label="Message status filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as MessageStatus | "all")} className="mt-1 rounded-md border border-border bg-white px-3 py-2"><option value="all">All statuses</option>{["draft", "queued", "sent", "partially_failed", "failed", "archived"].map((s) => <option key={s} value={s}>{formatStatus(s)}</option>)}</select></label><button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button></form><p className="mt-2 text-xs text-text-secondary">Server search covers subject, target label, status, and target type. Contact details are not exposed.</p></section>
+    <section className="rounded-token border border-border bg-surface p-4"><form onSubmit={(event) => void submitSearch(event)} className="flex flex-col gap-3 xl:flex-row xl:items-end"><div className="flex-1"><label htmlFor="message-search" className="block text-sm font-medium">Search messages</label><div className="mt-1 flex rounded-md border border-border bg-white"><Search className="ml-3 mt-2.5 h-4 w-4 text-text-secondary" /><input id="message-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Subject, target, status, or type" className="min-w-0 flex-1 rounded-md px-3 py-2 text-sm outline-none" /></div></div><label className="text-sm font-medium">Status<select aria-label="Message status filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as MessageStatus | "all")} className="mt-1 rounded-md border border-border bg-white px-3 py-2"><option value="all">All statuses</option>{["draft", "queued", "sent", "partially_failed", "failed", "archived"].map((s) => <option key={s} value={s}>{formatStatus(s)}</option>)}</select></label><button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button></form>        <p className="mt-2 text-xs text-text-secondary">Search and status run on the server. Counts cover every message, not this page. Contact details are not exposed.</p></section>
     {error ? <ErrorState message={error} /> : null}
-    {loading ? <LoadingState label="Loading messages..." /> : visible.length ? <div className="overflow-x-auto rounded-token border border-border bg-surface"><table className="min-w-full divide-y divide-border text-sm"><thead className="bg-muted"><tr>{["Subject", "Target", "Channels", "Recipients", "Sent By", "Status", "Sent", "Actions"].map((h) => <th key={h} className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{visible.map((message) => <tr key={message.id}><td className="px-4 py-3 font-medium">{message.subject}</td><td className="px-4 py-3">{message.target_label ?? formatStatus(message.target_type)}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-1">{message.channels.map((c) => <span key={c} className="rounded border border-border bg-muted px-2 py-1 text-xs">{channelLabels[c]}</span>)}</div></td><td className="px-4 py-3">{message.recipient_count ?? 0}</td><td className="px-4 py-3">{message.sent_by_name ?? "Not sent"}</td><td className="px-4 py-3"><StatusBadge status={message.status} /></td><td className="px-4 py-3">{formatDateTime(message.sent_at)}</td><td className="px-4 py-3"><button type="button" onClick={() => void openDetail(message)} className="rounded-md border border-border px-3 py-1.5 text-sm">View</button></td></tr>)}</tbody></table></div> : <EmptyState title={submittedSearch || statusFilter !== "all" ? "No matching messages" : "No messages"} message="Targeted communication history will appear here." />}
+    {loading ? <LoadingState label="Loading messages..." /> : messages.length ? <div className="km-table-scroll"><table className="km-table"><thead><tr>{["Subject", "Target", "Channels", "Recipients", "Sent By", "Status", "Sent", "Actions"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{messages.map((message) => <tr key={message.id}><td className="px-4 py-3 font-medium">{message.subject}</td><td className="px-4 py-3">{message.target_label ?? formatStatus(message.target_type)}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-1">{message.channels.map((c) => <span key={c} className="rounded border border-border bg-muted px-2 py-1 text-xs">{channelLabels[c]}</span>)}</div></td><td className="px-4 py-3">{message.recipient_count ?? 0}</td><td className="px-4 py-3">{message.sent_by_name ?? "Not sent"}</td><td className="px-4 py-3"><StatusBadge status={message.status} /></td><td className="px-4 py-3">{formatDateTime(message.sent_at)}</td><td className="px-4 py-3"><button type="button" onClick={() => void openDetail(message)} className="rounded-md border border-border px-3 py-1.5 text-sm">View</button></td></tr>)}</tbody></table></div> : <EmptyState title={submittedSearch || statusFilter !== "all" ? "No matching messages" : "No messages"} message="Targeted communication history will appear here." />}
     <ConfirmDialog open={createOpen} title="New Message" onClose={() => { if (!saving) setCreateOpen(false); }}>{createOpen ? <MessageForm form={form} setForm={(next) => { setForm(next); setPreview(null); }} residents={residents} rooms={rooms} allocations={allocations} preview={preview} canExternal={permissions.external} saving={saving} error={mutationError} onPreview={() => void runPreview()} onSubmit={(event) => void saveDraft(event)} /> : null}</ConfirmDialog>
     <ConfirmDialog open={Boolean(selected)} title="Message Details" onClose={() => { setSelected(null); setMutationError(null); }}>{selected ? <MessageDetail message={selected} canSend={permissions.send} saving={saving} error={mutationError} onSend={() => setConfirmSend(selected)} onArchive={() => void mutate(() => archiveMessage(selected.id))} /> : null}</ConfirmDialog>
     <ConfirmDialog open={Boolean(confirmSend)} title="Send Message?" onClose={() => { if (!saving) setConfirmSend(null); }}>{confirmSend ? <div className="space-y-4"><p className="text-sm text-text-secondary">Target: {confirmSend.target_label ?? formatStatus(confirmSend.target_type)}. Recipients: {confirmSend.recipient_count ?? 0}. SMS recipients: delivery count is based on the stored eligibility snapshot. Estimated cost: Not configured.</p>{mutationError ? <ErrorState message={mutationError} /> : null}<div className="flex justify-end gap-2"><button type="button" disabled={saving} onClick={() => setConfirmSend(null)} className="rounded-md border border-border px-3 py-2 text-sm">Cancel</button><button type="button" disabled={saving} onClick={() => void mutate(() => sendMessage(confirmSend.id))} className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white">Send Message</button></div></div> : null}</ConfirmDialog>

@@ -16,14 +16,14 @@ export interface CreateMessageInput extends MessageTargetInput {
   channels: MessageChannel[];
 }
 
-export async function listMessages(params: { limit?: number; offset?: number; search?: string; status?: string; targetType?: string; channel?: string } = {}): Promise<{ messages: Message[]; pagination: Pagination }> {
+export async function listMessages(params: { limit?: number; offset?: number; search?: string; status?: string; targetType?: string; channel?: string } = {}): Promise<{ messages: Message[]; pagination: Pagination; counts?: Record<string, number> }> {
   const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
   if (params.search) query.set("search", params.search);
-  if (params.status) query.set("status", params.status);
+  if (params.status && params.status !== "all") query.set("status", params.status);
   if (params.targetType) query.set("targetType", params.targetType);
   if (params.channel) query.set("channel", params.channel);
   const response = await apiRequest<ListEnvelope<Message>>(`/admin/messages?${query.toString()}`);
-  return { messages: response.data, pagination: response.pagination };
+  return { messages: response.data, pagination: response.pagination, counts: response.counts };
 }
 
 export async function previewMessageTarget(input: MessageTargetInput) {

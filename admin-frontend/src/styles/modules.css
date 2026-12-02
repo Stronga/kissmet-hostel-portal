@@ -1,0 +1,207 @@
+/* Admin module pages. Imported only by the admin app. */
+
+.km-module {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.km-page-head { margin: 0; }
+.km-page-head__eyebrow {
+  margin: 0;
+  color: #65736d;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.km-page-head h1 {
+  margin: 0.15rem 0 0;
+  color: #142526;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.km-page-head__description {
+  margin: 0.35rem 0 0;
+  max-width: 42rem;
+  color: #65736d;
+  font-size: 0.875rem;
+}
+
+.km-stat {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 37, 38, 0.04);
+}
+.km-stat__label {
+  margin: 0;
+  color: #65736d;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.km-stat__value {
+  margin: 0.35rem 0 0;
+  color: #142526;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.km-stat__helper {
+  margin: 0.3rem 0 0;
+  color: #65736d;
+  font-size: 0.75rem;
+}
+.km-stat--success .km-stat__value { color: #064b36; }
+.km-stat--warning .km-stat__value { color: #9a4a00; }
+.km-stat--danger .km-stat__value { color: #ce071b; }
+
+.km-module .km-table-scroll {
+  border: 0;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 37, 38, 0.04);
+}
+.km-module .km-table th { background: #f8fafb; }
+.km-module .rounded-token.border,
+.km-module section.border {
+  border-color: rgb(226 232 240 / 0.65);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 37, 38, 0.04);
+}
+.km-module input,
+.km-module select,
+.km-module textarea {
+  border-color: #c5d1cb;
+}
+.km-module input:focus,
+.km-module select:focus,
+.km-module textarea:focus,
+.km-module input:focus-visible,
+.km-module select:focus-visible,
+.km-module textarea:focus-visible {
+  outline: 2px solid #064b36;
+  outline-offset: 1px;
+}
+
+.km-tabs button[aria-selected="true"],
+.km-tabs button[aria-pressed="true"] {
+  color: #064b36;
+  border-bottom-color: #064b36;
+}
+
+.km-modal--wide .km-modal__panel {
+  width: min(68rem, calc(100vw - 1.5rem));
+  max-height: min(92vh, 54rem);
+}
+
+.km-detail { display: grid; gap: 0.9rem; }
+.km-detail__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+.km-detail__avatar {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #e7f3ee;
+  color: #064b36;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.km-detail__identity h3 { margin: 0; color: #142526; font-size: 1.05rem; }
+.km-detail__identity p { margin: 0.1rem 0 0; color: #65736d; font-size: 0.8rem; }
+.km-detail__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.km-detail__meta dt { color: #65736d; font-size: 0.75rem; }
+.km-detail__meta dd { margin: 0.15rem 0 0; color: #142526; font-size: 0.875rem; font-weight: 600; }
+.km-detail__grid {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 800px) {
+  .km-detail__grid { grid-template-columns: 1fr 1fr; }
+}
+.km-detail__card {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  background: #f8fafb;
+}
+.km-detail__card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+  color: #142526;
+  font-size: 0.9rem;
+}
+.km-detail__card dl { display: grid; gap: 0.65rem; margin: 0; }
+.km-detail__card dt { color: #65736d; font-size: 0.75rem; }
+.km-detail__card dd { margin: 0.1rem 0 0; color: #142526; font-size: 0.875rem; font-weight: 600; }
+.km-detail__note {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #3e524c;
+  font-size: 0.75rem;
+}
+.km-detail__docs {
+  display: grid;
+  gap: 0.65rem;
+}
+@media (min-width: 700px) {
+  .km-detail__docs { grid-template-columns: 1fr 1fr; }
+}
+.km-detail__doc {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+.km-detail__doc button {
+  justify-content: center;
+}
+
+.km-nest {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.35rem 0.2rem 0.2rem;
+}
+.km-nest h4 {
+  margin: 0;
+  color: #65736d;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.km-nest__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.km-nest__row strong { color: #142526; font-size: 0.8125rem; }
+.km-nest__row span { color: #65736d; font-size: 0.75rem; }

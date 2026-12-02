@@ -1,6 +1,7 @@
 import { Plus, Search } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { createBed, createRoom, createRoomRate, getRoom, listAcademicSessions, listAllocations, listRoomBeds, listRoomRates, listRooms, occupancyReport, updateBedStatus, updateRoomCapacity, updateRoomRateStatus, updateRoomStatus } from "../../api/rooms";
+import { getOccupancyRooms, type OccupancyRoomRow } from "../../api/dashboard";
+import { createBed, createRoom, createRoomRate, getRoom, listAcademicSessions, listAllocations, listRoomBeds, listRoomRates, listRoomsPage, occupancyReport, updateBedStatus, updateRoomCapacity, updateRoomRateStatus, updateRoomStatus } from "../../api/rooms";
 import { getResident } from "../../api/applications";
 import { useAuth } from "../../auth/AuthContext";
 import { hasPermission } from "../../auth/permissions";
@@ -29,6 +30,8 @@ export function RoomsPage() {
   const [rates, setRates] = useState<RoomRate[]>([]);
   const [sessions, setSessions] = useState<AcademicSession[]>([]);
   const [occupancy, setOccupancy] = useState<OccupancyRoom[]>([]);
+  const [nests, setNests] = useState<OccupancyRoomRow[]>([]);
+  const [roomCounts, setRoomCounts] = useState<Record<string, number> | null>(null);
   const [selected, setSelected] = useState<Room | null>(null);
   const [beds, setBeds] = useState<Bed[]>([]);
   const [allocations, setAllocations] = useState<Allocation[]>([]);
@@ -51,11 +54,23 @@ export function RoomsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [roomRows, rateRows, sessionRows, occupancyRows] = await Promise.all([listRooms(), listRoomRates(), listAcademicSessions(), occupancyReport()]);
-      setRooms(roomRows);
+      const [roomPage, rateRows, sessionRows, occupancyRows] = await Promise.all([
+        listRoomsPage({ search: submittedSearch || undefined, status: statusFilter, genderPolicy: genderFilter, limit: 100, offset: 0 }),
+        listRoomRates(),
+        listAcademicSessions(),
+        occupancyReport()
+      ]);
+      setRooms(roomPage.rooms);
+      setRoomCounts(roomPage.counts ?? null);
       setRates(rateRows);
       setSessions(sessionRows);
       setOccupancy(occupancyRows.rooms ?? []);
+      try {
+        const nest = await getOccupancyRooms();
+        setNests((nest.rooms ?? []).filter((room) => Array.isArray(room.beds)));
+      } catch {
+        setNests([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load rooms.");
     } finally {
@@ -63,18 +78,15 @@ export function RoomsPage() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [submittedSearch, statusFilter, genderFilter]);
 
   const occupancyByCode = useMemo(() => new Map(occupancy.map((item) => [item.room_code, item])), [occupancy]);
-  const visibleRooms = useMemo(() => rooms.filter((room) => {
-    const text = `${room.room_code} ${room.room_name ?? ""}`.toLowerCase();
-    return (!submittedSearch || text.includes(submittedSearch.toLowerCase())) && (statusFilter === "all" || room.status === statusFilter) && (genderFilter === "all" || room.gender_policy === genderFilter);
-  }), [genderFilter, rooms, statusFilter, submittedSearch]);
+  const nestsById = useMemo(() => new Map(nests.map((room) => [room.id, room])), [nests]);
   const totals = useMemo(() => ({
-    rooms: rooms.length,
-    usable: occupancy.reduce((sum, item) => sum + Number(item.active_bed_count ?? 0), 0),
-    occupied: occupancy.reduce((sum, item) => sum + Number(item.occupied_bed_count ?? 0), 0)
-  }), [occupancy, rooms.length]);
+    rooms: roomCounts?.total ?? rooms.length,
+    usable: roomCounts?.usableBeds ?? occupancy.reduce((sum, item) => sum + Number(item.active_bed_count ?? 0), 0),
+    occupied: roomCounts?.occupiedBeds ?? occupancy.reduce((sum, item) => sum + Number(item.occupied_bed_count ?? 0), 0)
+  }), [occupancy, roomCounts, rooms.length]);
 
   async function openRoom(room: Room) {
     setSelected(room);
@@ -123,10 +135,10 @@ export function RoomsPage() {
           <label className="text-sm font-medium">Gender<select aria-label="Gender policy filter" value={genderFilter} onChange={(event) => setGenderFilter(event.target.value)} className="mt-1 rounded-md border border-border bg-white px-3 py-2">{genders.map((gender) => <option key={gender} value={gender}>{gender === "all" ? "All policies" : formatStatus(gender)}</option>)}</select></label>
           <button type="submit" className="rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold">Search</button>
         </form>
-        <p className="mt-2 text-xs text-text-secondary">Filters apply to the loaded room set. Operational availability uses active bed inventory minus active allocations.</p>
+        <p className="mt-2 text-xs text-text-secondary">Search, status, and gender policy run on the server. Bed totals come from the full inventory, not this page.</p>
       </section>
       {error ? <ErrorState message={error} /> : null}
-      {loading ? <LoadingState label="Loading rooms..." /> : visibleRooms.length ? <RoomsTable rooms={visibleRooms} occupancyByCode={occupancyByCode} rates={rates} onView={(room) => void openRoom(room)} /> : <EmptyState title="No matching rooms" message="No rooms match the current filters." />}
+      {loading ? <LoadingState label="Loading rooms..." /> : rooms.length ? <RoomsTable rooms={rooms} occupancyByCode={occupancyByCode} nestsById={nestsById} rates={rates} onView={(room) => void openRoom(room)} /> : <EmptyState title="No matching rooms" message="No rooms match the current filters." />}
       <ConfirmDialog open={Boolean(selected)} title="Room Management" onClose={() => setSelected(null)}>{selected ? <RoomDetail room={selected} occupancy={selectedOccupancy} beds={beds} allocations={allocations} residentsById={residentsById} rates={selectedRates} sessions={sessions} canWrite={canWrite} onAddBed={() => setBedFormOpen(true)} onBedStatus={(bed, status) => setConfirm({ title: status === "maintenance" ? `Take ${bed.bed_code} out of service?` : `Return ${bed.bed_code} to service?`, description: status === "maintenance" ? "This bed will no longer be available for new allocations." : undefined, action: () => withSave(async () => { await updateBedStatus(bed.id, status); await refreshSelected(); setConfirm(null); }) })} onAddRate={() => setRateFormOpen(true)} onRateStatus={(rate, status) => setConfirm({ title: `Mark ${rate.rate_code} ${formatStatus(status)}?`, action: () => withSave(async () => { await updateRoomRateStatus(rate.id, status); await refreshSelected(); setConfirm(null); }) })} onRoomStatus={(status) => setConfirm({ title: status === "maintenance" ? "Take room out of service?" : "Return room to service?", description: status === "maintenance" ? "This room will no longer be available for new allocations." : undefined, action: () => withSave(async () => { await updateRoomStatus(selected.id, status); await refreshSelected(); setConfirm(null); }) })} onChangeCapacity={() => { setFormError(null); setCapacityFormOpen(true); }} /> : null}</ConfirmDialog>
       <RoomFormDialog open={roomFormOpen} saving={saving} error={formError} onClose={() => setRoomFormOpen(false)} onCreate={(input) => void withSave(async () => { await createRoom(input); setRoomFormOpen(false); await load(); })} />
       <BedFormDialog open={bedFormOpen} saving={saving} error={formError} disabledReason={bedCapacityReason} onClose={() => setBedFormOpen(false)} onCreate={(input) => selected ? void withSave(async () => { await createBed({ roomId: selected.id, ...input }); setBedFormOpen(false); await refreshSelected(); }) : undefined} />

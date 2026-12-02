@@ -91,7 +91,7 @@ export function ReportsPage() {
       </form>
       <p className="mt-2 text-xs text-text-secondary">Date boundaries are sent as UTC-stored ISO/date strings and applied only to finance and maintenance reports where timestamp fields exist.</p>
     </section>
-    <div className="flex flex-wrap gap-2 print:hidden">{tabs.map((tab) => <button key={tab} type="button" onClick={() => setActive(tab)} className={`rounded-md border px-3 py-2 text-sm font-semibold ${active === tab ? "border-primary bg-primary text-white" : "border-border bg-surface"}`}>{tab === "applications" ? "Applications & Bookings" : formatStatus(tab)}</button>)}</div>
+    <div className="km-tabs print:hidden" aria-label="Report sections">{tabs.map((tab) => <button key={tab} type="button" aria-pressed={active === tab} className={active === tab ? "is-selected" : undefined} onClick={() => setActive(tab)}>{tab === "applications" ? "Applications & Bookings" : formatStatus(tab)}</button>)}</div>
     {error ? <ErrorState message={error} /> : loading ? <LoadingState label="Loading reports..." /> : <section className="space-y-5 print:block">
       <FilterContext sessions={sessions} filters={applied} />
       {active === "overview" && overview ? <OverviewReport data={overview} /> : null}

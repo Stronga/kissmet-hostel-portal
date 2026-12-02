@@ -329,6 +329,15 @@ export function InternetAccessPage() {
         <DataTable<InternetAccount>
           rows={accounts}
           emptyMessage="No internet accounts match the current criteria."
+          getRowId={(row) => String(row.id)}
+          renderExpanded={(row) => (
+            <div className="km-nest">
+              <h4>Account and provisioning</h4>
+              <div className="km-nest__row"><strong>Profile</strong><span>{row.router_profile}</span></div>
+              <div className="km-nest__row"><strong>Sync</strong><span>{formatStatus(row.sync_status)}</span></div>
+              <div className="km-nest__row"><strong>Last error</strong><span>{row.last_sync_error || "None recorded"}</span></div>
+            </div>
+          )}
           columns={[
             { key: "code", header: "Resident", render: (row) => (
               <div>

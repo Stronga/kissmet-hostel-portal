@@ -170,7 +170,7 @@ export function SetupPage() {
         ) : null}
       </div>
 
-      <div role="tablist" aria-label="Setup sections" className="flex flex-wrap gap-2 border-b border-border pb-2">
+      <div role="tablist" aria-label="Setup sections" className="km-tabs">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -178,7 +178,7 @@ export function SetupPage() {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`rounded-md px-3 py-2 text-sm font-semibold ${tab === item.id ? "bg-primary text-white" : "border border-border bg-surface text-text-primary"}`}
+            className={tab === item.id ? "is-selected" : undefined}
           >
             {item.label}
           </button>

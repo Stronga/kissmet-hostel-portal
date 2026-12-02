@@ -28,16 +28,20 @@ export function ApplicationReviewActions({
   application,
   canManage,
   pending,
-  onAction
+  onAction,
+  omit = []
 }: {
   application: Application;
   canManage: boolean;
   pending: boolean;
   onAction: (status: ApplicationStatus) => void;
+  omit?: ApplicationStatus[];
 }) {
   if (!canManage) return <p className="text-sm text-text-secondary">You can review application details, but this role cannot change application status.</p>;
 
-  const actions = availableApplicationActions(application.status);
+  const available = availableApplicationActions(application.status);
+  const actions = available.filter((status) => !omit.includes(status));
+  if (!actions.length && available.length) return null;
   if (!actions.length) return <p className="text-sm text-text-secondary">No further status actions are available for this application.</p>;
 
   return (

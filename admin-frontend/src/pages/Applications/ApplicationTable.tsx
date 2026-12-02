@@ -1,6 +1,6 @@
 import { DataTable } from "../../components/common/DataTable";
 import { StatusBadge } from "../../components/common/StatusBadge";
-import type { AcademicSession, Application, Institution, Resident } from "../../types/api";
+import type { AcademicSession, Application, IdentityDocument, Institution, Resident } from "../../types/api";
 import { formatDateTime } from "../../utils/format";
 
 function residentName(resident?: Resident) {
@@ -39,18 +39,35 @@ export function ApplicationTable({
   residentsById,
   institutions,
   sessions,
+  documents,
   onView
 }: {
   applications: Application[];
   residentsById: Map<number, Resident>;
   institutions: Institution[];
   sessions: AcademicSession[];
+  documents: IdentityDocument[];
   onView: (application: Application) => void;
 }) {
   return (
     <DataTable<Application>
       rows={applications}
       emptyMessage="No applications match the current criteria."
+      getRowId={(application) => String(application.id)}
+      renderExpanded={(application) => {
+        const rows = documents.filter((document) => document.resident_id === application.resident_id);
+        return (
+          <div className="km-nest">
+            <h4>Documents and progress</h4>
+            {rows.length ? rows.map((document) => (
+              <div key={document.id} className="km-nest__row">
+                <strong>{document.original_filename || document.document_type}</strong>
+                <span>{document.status}</span>
+              </div>
+            )) : <p className="text-sm text-text-secondary">No supporting documents are on file for this applicant.</p>}
+          </div>
+        );
+      }}
       columns={[
         { key: "number", header: "Application Number", render: (application) => application.application_number },
         { key: "resident", header: "Resident", render: (application) => residentName(residentsById.get(application.resident_id)) },
