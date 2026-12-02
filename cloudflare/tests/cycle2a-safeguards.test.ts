@@ -37,6 +37,7 @@ const resident: AuthUser = {
   sessionId: 2,
 };
 function seed(db: Database) {
+
   run(
     db,
     `INSERT INTO roles(id,code,name) VALUES(1,'super_admin','Super Admin')`,
@@ -77,6 +78,7 @@ function seed(db: Database) {
 async function setup() {
   const raw = await openMigratedDatabase();
   seed(raw);
+  run(raw,`INSERT INTO payment_instructions(method,title,instructions,enabled) VALUES('bank_transfer','Synthetic local bank','Synthetic instructions only',1)`);
   const db = createSqlJsD1(raw);
   const repo = new AdminRepository(db);
   return {
@@ -124,6 +126,34 @@ describe("STR2-027,056–059 agreement-dependent payment safeguards", () => {
       get<{ n: number }>(raw, "SELECT COUNT(*) n FROM allocations")?.n,
     ).toBe(0);
     raw.close();
+  });
+  it("rejects missing, disabled and blank instructions, including after draft creation",async()=>{
+    const {raw,residents}=await setup();
+    run(raw,"DELETE FROM payment_instructions");
+    await expect(residents.createPayment(resident,payment)).rejects.toThrow(/method is unavailable/);
+    run(raw,"INSERT INTO payment_instructions(method,title,instructions,enabled) VALUES('bank_transfer','Synthetic','Synthetic',0)");
+    await expect(residents.createPayment(resident,payment)).rejects.toThrow(/method is unavailable/);
+    run(raw,"UPDATE payment_instructions SET enabled=1,instructions=' '");
+    await expect(residents.createPayment(resident,payment)).rejects.toThrow(/method is unavailable/);
+    run(raw,"UPDATE payment_instructions SET instructions='Synthetic'");
+    const draft=await residents.createPayment(resident,payment) as {id:number};
+    run(raw,"UPDATE payment_instructions SET enabled=0");
+    await expect(residents.submitPayment(resident,draft.id)).rejects.toThrow(/method is unavailable/);
+    await expect(residents.uploadPaymentSlip(resident,draft.id,new File(["synthetic"],"slip.pdf",{type:"application/pdf"}))).rejects.toThrow(/method is unavailable/);
+    expect(get(raw,"SELECT status FROM payments WHERE id=?",[draft.id])).toEqual({status:"pending"});raw.close();
+  });
+  it("deduplicates durable event retries while retaining legitimate recurring decisions",async()=>{
+    const {raw,admin}=await setup();
+    await admin.updateIdentityDocumentStatus(manager,1,"verified");
+    await admin.updateIdentityDocumentStatus(manager,1,"rejected","Synthetic replacement reason");
+    await admin.updateIdentityDocumentStatus(manager,1,"verified");
+    const events=all(raw,"SELECT event_key FROM resident_notification_events WHERE subject_type='document' AND subject_id=1");
+    expect(events).toHaveLength(3);
+    run(raw,"INSERT OR IGNORE INTO resident_notification_events SELECT * FROM resident_notification_events");
+    run(raw,`INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href,created_at) SELECT resident_id,event_key,subject_type,subject_id,title,detail,action_label,href,created_at FROM resident_notification_events WHERE 1 ON CONFLICT(event_key) DO NOTHING`);
+    expect(all(raw,"SELECT event_key FROM resident_notifications WHERE subject_type='document' AND subject_id=1")).toHaveLength(3);
+    await admin.updateIdentityDocumentStatus(manager,1,"verified");
+    expect(all(raw,"SELECT event_key FROM resident_notification_events WHERE subject_type='document' AND subject_id=1")).toHaveLength(3);raw.close();
   });
   it("STR2-055 blocks self-service verified identity changes while allowing unchanged identity and email", async()=>{
     const {raw,residents}=await setup();

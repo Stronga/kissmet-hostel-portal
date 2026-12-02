@@ -93,6 +93,7 @@ class Repo {
     return { results: [] as T[] };
   }
   async first<T>(sql: string, ...binds: unknown[]): Promise<T | null> {
+    if(sql.includes("FROM payment_instructions")) return {method:binds[0]} as T;
     if (sql.includes("FROM institutions")) return (this.rows.institutions.find((i) => String(i.code).toLowerCase() === String(binds[0]).toLowerCase() && i.status === "active") ?? null) as T;
     if (sql.includes("FROM academic_sessions WHERE status = 'active'")) return (this.rows.academic_sessions.find((s) => s.status === "active") ?? null) as T;
     if (sql.includes("FROM academic_sessions WHERE id")) return (this.rows.academic_sessions.find((s) => s.id === binds[0] && s.status === "active") ?? null) as T;

@@ -188,7 +188,7 @@ residentRoutes.post("/me/applications/:id/submit", async (c) => {
 });
 residentRoutes.get("/me/bookings", async (c) => c.json(ok((await service(c).bookings(c.get("authUser"))).results ?? [])));
 residentRoutes.get("/me/payment-instructions",async(c)=>{
- try{return c.json(ok((await new AdminRepository(c.env.DB).all("SELECT method,title,instructions FROM payment_instructions WHERE enabled=1 ORDER BY method")).results??[]));}
+ try{return c.json(ok((await new AdminRepository(c.env.DB).all("SELECT method,title,instructions FROM payment_instructions WHERE enabled=1 AND length(trim(title))>0 AND length(trim(instructions))>0 ORDER BY method")).results??[]));}
  catch(e){const h=handle(e);return c.json(h.body,h.status);}
 });
 residentRoutes.get("/me/payments", async (c) => c.json(ok((await service(c).payments(c.get("authUser"))).results ?? [])));

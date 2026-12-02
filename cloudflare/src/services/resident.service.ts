@@ -763,9 +763,15 @@ export class ResidentService {
     return total;
   }
 
+  private async requireResidentPaymentMethod(method:string) {
+    const configured=await this.repo.first("SELECT method FROM payment_instructions WHERE method=? AND enabled=1 AND length(trim(title))>0 AND length(trim(instructions))>0",method);
+    if(!configured) throw new Error("This payment method is unavailable; contact management");
+  }
+
   async createPayment(actor: AuthUser, data: { bookingId: number; amountMinor: number; currency: string; method: string; paidAt?: string | null; notes?: string | null }) {
     if (!actor.residentId) throw new Error("Resident session required");
     if (!paymentMethods.has(data.method)) throw new Error("Invalid payment method");
+    await this.requireResidentPaymentMethod(data.method);
     if (!Number.isInteger(data.amountMinor) || data.amountMinor <= 0) throw new Error("Payment amount must be positive");
     const booking = await this.repo.first<Record<string, unknown>>("SELECT * FROM bookings WHERE id = ? AND resident_id = ? AND status IN ('pending', 'confirmed')", data.bookingId, actor.residentId);
     if (!booking) throw new Error("Booking not found");
@@ -795,7 +801,7 @@ export class ResidentService {
       const paymentReference = await this.repo.allocatePaymentReference();
       try {
         const res = await this.repo.run(
-          GUARDED_PAYMENT_INSERT,
+          GUARDED_PAYMENT_INSERT + " AND EXISTS (SELECT 1 FROM payment_instructions i WHERE i.method=? AND i.enabled=1 AND length(trim(i.title))>0 AND length(trim(i.instructions))>0)",
           data.bookingId,
           actor.residentId,
           paymentReference,
@@ -805,7 +811,7 @@ export class ResidentService {
           data.paidAt ?? null,
           data.notes ?? null,
           data.bookingId, actor.residentId, 0, data.currency.toUpperCase(), data.amountMinor,
-          data.amountMinor,data.method,data.paidAt??null,data.notes??null
+          data.amountMinor,data.method,data.paidAt??null,data.notes??null,data.method
         );
         if (Number(res.meta.changes) !== 1) throw new Error("Payment is ineligible, already pending, or would exceed the remaining obligation");
         await this.repo.audit(actor.id, null, "resident.payment.created", "payment", res.meta.last_row_id, { bookingId: data.bookingId, amountMinor: data.amountMinor });
@@ -823,12 +829,14 @@ export class ResidentService {
     const payment = await this.repo.first<Record<string, unknown>>("SELECT * FROM payments WHERE id = ? AND resident_id = ?", paymentId, actor.residentId);
     if (!payment) throw new Error("Payment not found");
     if (payment.status !== "pending") throw new Error("Invalid workflow transition");
+    await this.requireResidentPaymentMethod(String(payment.method));
     const booking = await this.repo.first<Record<string, unknown>>("SELECT * FROM bookings WHERE id = ? AND resident_id = ?", payment.booking_id, actor.residentId);
     if (!booking) throw new Error("Booking not found");
     const eligibilityError = paymentEligibility(booking);
     if (eligibilityError) throw new Error(eligibilityError);
     const result = await this.repo.run(`UPDATE payments SET status = 'submitted', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
       WHERE id = ? AND resident_id = ? AND status = 'pending'
+      AND EXISTS (SELECT 1 FROM payment_instructions i WHERE i.method=payments.method AND i.enabled=1 AND length(trim(i.title))>0 AND length(trim(i.instructions))>0)
       AND EXISTS (SELECT 1 FROM bookings b WHERE b.id = payments.booking_id AND b.resident_id = payments.resident_id
         AND b.status IN ('pending', 'confirmed') AND (b.application_id IS NOT NULL OR b.prior_booking_id IS NOT NULL)
         AND (b.status <> 'pending' OR b.expires_at IS NULL OR julianday(b.expires_at) > julianday('now'))
@@ -841,10 +849,11 @@ export class ResidentService {
 
   async uploadPaymentSlip(actor: AuthUser, paymentId: number, file: File) {
     if (!actor.residentId) throw new Error("Resident session required");
-    if (!this.documents) throw new Error("Document storage is not configured");
     const payment = await this.repo.first<Record<string, unknown>>("SELECT * FROM payments WHERE id = ? AND resident_id = ?", paymentId, actor.residentId);
     if (!payment) throw new Error("Payment not found");
     if (!["pending", "submitted"].includes(String(payment.status))) throw new Error("Invalid workflow transition");
+    await this.requireResidentPaymentMethod(String(payment.method));
+    if (!this.documents) throw new Error("Document storage is not configured");
     const validated = validateUploadFile(file, "Payment slip");
     await assertUploadMagicBytes(file, "Payment slip");
     const key = opaqueObjectKey();
@@ -911,9 +920,15 @@ export class ResidentService {
     if (!actor.residentId) throw new Error("Resident session required");
     const receipt = await this.repo.first(`
       SELECT rec.id, rec.receipt_number, rec.status, rec.issued_at, rec.voided_at,
-             p.payment_reference, p.amount_minor, p.currency, p.method, p.verified_at
+             p.payment_reference, p.amount_minor, p.currency, p.method, p.verified_at,
+             b.booking_number, r.first_name, r.middle_name, r.last_name,
+             u.display_name AS issuing_staff_name
       FROM receipts rec
       JOIN payments p ON p.id = rec.payment_id
+      JOIN bookings b ON b.id=p.booking_id
+      JOIN residents r ON r.id=p.resident_id
+      LEFT JOIN staff st ON st.id=rec.issued_by_staff_id
+      LEFT JOIN users u ON u.id=st.user_id
       WHERE rec.id = ? AND p.resident_id = ?
     `, id, actor.residentId);
     if (!receipt) throw new Error("Receipt not found");

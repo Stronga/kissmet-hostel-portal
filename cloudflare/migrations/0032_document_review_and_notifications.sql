@@ -21,6 +21,26 @@ CREATE TABLE resident_notifications (
  title TEXT NOT NULL, detail TEXT, action_label TEXT NOT NULL, href TEXT NOT NULL,
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), read_at TEXT
 );
+-- Durable source events: retries reuse event_key; notification delivery is replayable.
+CREATE TABLE resident_notification_events (
+ event_key TEXT PRIMARY KEY, resident_id INTEGER NOT NULL REFERENCES residents(id),
+ subject_type TEXT NOT NULL, subject_id INTEGER NOT NULL,title TEXT NOT NULL,detail TEXT,
+ action_label TEXT NOT NULL,href TEXT NOT NULL,
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE TRIGGER deliver_resident_notification AFTER INSERT ON resident_notification_events
+BEGIN
+ INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href,created_at)
+ VALUES(NEW.resident_id,NEW.event_key,NEW.subject_type,NEW.subject_id,NEW.title,NEW.detail,NEW.action_label,NEW.href,NEW.created_at)
+ ON CONFLICT(event_key) DO NOTHING;
+END;
+ALTER TABLE documents ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE applications ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE bookings ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE payments ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE allocations ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE maintenance_requests ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE refunds ADD COLUMN notification_version INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX idx_resident_notifications_feed ON resident_notifications(resident_id, id DESC);
 CREATE TRIGGER document_decision_history AFTER UPDATE OF status ON documents
  WHEN NEW.status IN ('verified','rejected') AND OLD.status <> NEW.status
@@ -42,8 +62,9 @@ CREATE TRIGGER application_verified_documents BEFORE UPDATE OF status ON applica
 CREATE TRIGGER notify_document_decision AFTER UPDATE OF status ON documents
  WHEN NEW.document_type IN ('student_card','ghana_card') AND NEW.status IN ('verified','rejected') AND OLD.status<>NEW.status
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'document_decision:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE documents SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'document_decision:' || NEW.id || ':' || (SELECT notification_version FROM documents WHERE id=NEW.id),
  'document', NEW.id, CASE WHEN NEW.status='rejected' THEN 'Document replacement required' ELSE 'Document verified' END, NEW.rejection_reason, 'View document', '/documents?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -51,8 +72,9 @@ CREATE TRIGGER notify_document_decision AFTER UPDATE OF status ON documents
 CREATE TRIGGER notify_application_decision AFTER UPDATE OF status ON applications
  WHEN OLD.status<>NEW.status AND NEW.status IN ('approved','rejected','corrections_required')
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'application_decision:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE applications SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'application_decision:' || NEW.id || ':' || (SELECT notification_version FROM applications WHERE id=NEW.id),
  'application', NEW.id, CASE NEW.status WHEN 'approved' THEN 'Your application has been approved' WHEN 'corrections_required' THEN 'Your application needs corrections' ELSE 'Your application decision is ready' END, NEW.decision_notes, 'View application', '/application?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -60,8 +82,8 @@ CREATE TRIGGER notify_application_decision AFTER UPDATE OF status ON application
 CREATE TRIGGER notify_agreement_ready AFTER INSERT ON bookings
  WHEN NEW.status IN ('pending','confirmed')
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'agreement_ready:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'agreement_ready:' || NEW.id,
  'booking', NEW.id, 'Your accommodation agreement is ready', NULL, 'Review agreement', '/booking?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -69,8 +91,9 @@ CREATE TRIGGER notify_agreement_ready AFTER INSERT ON bookings
 CREATE TRIGGER notify_booking_confirmation AFTER UPDATE OF status ON bookings
  WHEN NEW.status='confirmed' AND OLD.status<>NEW.status
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'booking_confirmation:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE bookings SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'booking_confirmation:' || NEW.id || ':' || (SELECT notification_version FROM bookings WHERE id=NEW.id),
  'booking', NEW.id, 'Your booking is confirmed', NULL, 'View booking', '/booking?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -78,8 +101,9 @@ CREATE TRIGGER notify_booking_confirmation AFTER UPDATE OF status ON bookings
 CREATE TRIGGER notify_payment_verified AFTER UPDATE OF status ON payments
  WHEN NEW.status='verified' AND OLD.status<>NEW.status
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'payment_verified:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE payments SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'payment_verified:' || NEW.id || ':' || (SELECT notification_version FROM payments WHERE id=NEW.id),
  'payment', NEW.id, 'Your payment has been verified', NULL, 'View payment', '/payments?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -87,8 +111,8 @@ CREATE TRIGGER notify_payment_verified AFTER UPDATE OF status ON payments
 CREATE TRIGGER notify_receipt_issued AFTER INSERT ON receipts
  WHEN NEW.status='issued'
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT (SELECT resident_id FROM payments WHERE id=NEW.payment_id), 'receipt_issued:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT (SELECT resident_id FROM payments WHERE id=NEW.payment_id), 'receipt_issued:' || NEW.id,
  'receipt', NEW.id, 'Your receipt is ready', NULL, 'View receipt', '/payments?receipt=' || NEW.id
  WHERE (SELECT resident_id FROM payments WHERE id=NEW.payment_id) IS NOT NULL;
  END;
@@ -96,8 +120,8 @@ CREATE TRIGGER notify_receipt_issued AFTER INSERT ON receipts
 CREATE TRIGGER notify_room_allocated AFTER INSERT ON allocations
  WHEN NEW.status='active'
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'room_allocated:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'room_allocated:' || NEW.id,
  'allocation', NEW.id, 'Your room has been assigned', NULL, 'View room', '/room?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -105,8 +129,9 @@ CREATE TRIGGER notify_room_allocated AFTER INSERT ON allocations
 CREATE TRIGGER notify_allocation_expired AFTER UPDATE OF expired_at ON allocations
  WHEN NEW.expired_at IS NOT NULL AND OLD.expired_at IS NULL
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'allocation_expired:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE allocations SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'allocation_expired:' || NEW.id || ':' || (SELECT notification_version FROM allocations WHERE id=NEW.id),
  'allocation', NEW.id, 'Your accommodation period has ended', 'Please contact management to arrange departure.', 'View stay', '/room?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -114,8 +139,9 @@ CREATE TRIGGER notify_allocation_expired AFTER UPDATE OF expired_at ON allocatio
 CREATE TRIGGER notify_maintenance_updated AFTER UPDATE OF status ON maintenance_requests
  WHEN NEW.status<>OLD.status
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT NEW.resident_id, 'maintenance_updated:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE maintenance_requests SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT NEW.resident_id, 'maintenance_updated:' || NEW.id || ':' || (SELECT notification_version FROM maintenance_requests WHERE id=NEW.id),
  'maintenance', NEW.id, 'Your maintenance request has been updated', NEW.status, 'View request', '/maintenance?record=' || NEW.id
  WHERE NEW.resident_id IS NOT NULL;
  END;
@@ -123,8 +149,9 @@ CREATE TRIGGER notify_maintenance_updated AFTER UPDATE OF status ON maintenance_
 CREATE TRIGGER notify_refund_updated AFTER UPDATE OF status ON refunds
  WHEN NEW.status<>OLD.status AND NEW.status IN ('approved','rejected','paid')
  BEGIN
- INSERT INTO resident_notifications(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
- SELECT (SELECT resident_id FROM payments WHERE id=NEW.payment_id), 'refund_updated:' || NEW.id || ':' || (SELECT COALESCE(MAX(id),0)+1 FROM resident_notifications),
+ UPDATE refunds SET notification_version=notification_version+1 WHERE id=NEW.id;
+ INSERT OR IGNORE INTO resident_notification_events(resident_id,event_key,subject_type,subject_id,title,detail,action_label,href)
+ SELECT (SELECT resident_id FROM payments WHERE id=NEW.payment_id), 'refund_updated:' || NEW.id || ':' || (SELECT notification_version FROM refunds WHERE id=NEW.id),
  'refund', NEW.id, 'Your refund has been updated', NEW.status, 'View refund', '/payments?refund=' || NEW.id
  WHERE (SELECT resident_id FROM payments WHERE id=NEW.payment_id) IS NOT NULL;
  END;
