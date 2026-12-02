@@ -9,6 +9,8 @@ import { connectorRoutes } from "./routes/connector.routes";
 import { stagingRoutes } from "./routes/staging.routes";
 import { corsMiddleware } from "./middleware/cors.middleware";
 import { securityHeadersMiddleware } from "./middleware/security-headers.middleware";
+import { AdminRepository } from "./repositories/admin.repository";
+import { runAllocationExpiry } from "./services/allocation-expiry";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -31,5 +33,12 @@ app.route("/admin", adminRoutes);
 app.route("/resident", residentRoutes);
 app.route("/connector", connectorRoutes);
 app.route("/staging", stagingRoutes);
+
+export async function scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+  const repo = new AdminRepository(env.DB);
+  ctx.waitUntil(runAllocationExpiry(repo));
+}
+
+Object.assign(app, { scheduled });
 
 export default app;

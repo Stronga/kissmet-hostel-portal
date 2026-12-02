@@ -252,6 +252,8 @@ export interface Allocation {
   status: string;
   starts_on?: string | null;
   ends_on?: string | null;
+  expired_at?: string | null;
+  departure_confirmed_at?: string | null;
   released_at?: string | null;
   assigned_by_staff_id?: number | null;
   notes?: string | null;
@@ -679,6 +681,7 @@ export interface SettingsOverview {
   academic: { activeSession?: AcademicSession | null };
   paymentConfirmation: PaymentConfirmationSetting | null;
   applicationAvailability?: { status: "open" | "closed" | "upcoming" | string; note?: string | null; opensOn?: string | null; canStart?: boolean };
+  allocationNoticeDays?: number;
   communications: { smsProvider: string; emailProvider: string; secretsManagedIn: string };
   system: { runtime: string; framework: string; database: string; documentStorage: string; authentication: string; auditLogging: string };
 }

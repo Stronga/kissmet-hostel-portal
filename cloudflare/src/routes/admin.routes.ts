@@ -271,6 +271,12 @@ routes.patch("/settings/application-availability", requireRole("super_admin"), a
     })));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
+routes.patch("/settings/allocation-notice", requireRole("super_admin"), async (c) => {
+  try {
+    const input = await body(c);
+    return c.json(ok(await service(c).updateAllocationNoticeDays(c.get("authUser"), intField(input, "days")!)));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
 routes.patch("/settings/payment-confirmation", requireRole("super_admin"), async (c) => {
   try {
     const input = await body(c);
@@ -810,6 +816,14 @@ routes.post("/allocations/:id/cross-room-transfer", requirePermission("admin:wri
         ? intField(input, "maintenanceFeeMinor", false)
         : undefined
     })), 201);
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
+routes.post("/allocations/:id/confirm-departure", requirePermission("allocation:write"), async (c) => {
+  try {
+    const id = Number(c.req.param("id"));
+    const updated = await service(c).confirmAllocationDeparture(c.get("authUser"), id);
+    await touch(c, [{ type: "allocation", id }]);
+    return c.json(ok(updated));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.patch("/allocations/:id/status", requirePermission("allocation:write"), async (c) => {
