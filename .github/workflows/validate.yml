@@ -1,0 +1,31 @@
+name: Validate Kissmet portals and API
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [cloudflare, admin-frontend, resident-frontend, mikrotik-connector]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build:staging
+        if: matrix.package == 'admin-frontend' || matrix.package == 'resident-frontend'
+      - run: npm audit
+      - run: npm audit --omit=dev
