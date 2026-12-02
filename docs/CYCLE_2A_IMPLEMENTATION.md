@@ -1,5 +1,7 @@
 # Correction Cycle 2A — implementation and review evidence
 
+**Review corrections:** see [Cycle 2A review follow-up](CYCLE_2A_REVIEW_FOLLOWUP.md) for the eight review points, updated evidence and unresolved infrastructure blockers.
+
 Baseline: `5260998`. Review only: nothing merged, migrated remotely or deployed.
 The supplied register, specification and HTML remain the requirement sources.
 The owner waived HTML browser interaction after source review. Actual application
@@ -16,19 +18,19 @@ They are not staging screenshots or approved design replacements.
 | STR2-011,012 | Existing staff registration/account routes and permission boundaries retained; backend integration regressions run | Regression checked; live authenticated acceptance pending |
 | STR2-015,017–022,024,025 | Connected workflow states; actual blockers/responsible roles; session names; agreement editor replaces details surface; save refreshes application/tasks and exposes exact View Agreement link | Implemented; local browser creation walkthrough passed |
 | STR2-023,026–028,034,035 | GHS decimal editor with safe integer minor units; occupancy rate snapshot separate from physical room/bed; fee-inclusive full threshold; approved partial policy retained; real pending totals; booking metrics, tabs and fixed contextual footer | Implemented; financial/concurrency regressions passed |
-| STR2-029–032 | Independent Admin scroll containers, navigation scroll reset, fixed dialog headers/footers, responsive layouts | Implemented; desktop and Resident mobile observed; exhaustive Admin mobile/keyboard matrix remains pending |
+| STR2-029–032 | Independent Admin scroll containers, navigation scroll reset, fixed dialog headers/footers, responsive layouts | Implemented; desktop and Resident mobile observed; primary Admin mobile/keyboard checks are recorded in the review follow-up |
 | STR2-033,036–039 | Resident-scoped persisted event/read state; transactional lifecycle triggers; exact owned application/booking/document/payment/receipt/refund/maintenance/allocation links; shared bell count | Implemented; agreement notification opened exact booking, unread 5 to 4 without completing work |
 | STR2-040–044 | Full obligation on dashboard, active record selection ahead of archived records, agreement-ready next action and approved-application review link; application history and operational empty states | Implemented; desktop/mobile walkthrough and automated regressions |
 | STR2-045,046,056–059 | Booking-scoped current/history finance; backend ownership/status/agreement checks; atomic outstanding capacity including reserved evidence; identical pending evidence protection; explicit audited historical staff settlement reason; historical reads remain | Implemented; staging relationship investigated read-only, no transfer |
-| STR2-047–051 | Management-configurable external instructions, evidence-specific actions, owned slip/document previews, authorized receipt view and text download | Implemented; no invented payment destination; local receipt download inspected |
+| STR2-047–051 | Management-configurable external instructions, evidence-specific actions, owned slip/document previews, authorized receipt view and printable HTML download | Implemented; no invented payment destination; local receipt download inspected |
 | STR2-054,055 | Profile removes internal codes; server protects changes to verified names and existing gender, retaining initial gender capture; active allocation gender corrections remain staff-only | Implemented; regression coverage added |
 
 ## Verification
 
-- Backend: 620 tests passed; suite includes migration,
+- Backend: 622 tests passed; suite includes migration,
   payment concurrency/eligibility, permission, ownership, event/read-state and
   verified identity regressions in `cloudflare/tests/cycle2a-safeguards.test.ts`.
-- Admin: 276 tests passed. Resident: 194 tests passed. Connector: 349 passed,
+- Admin: 278 tests passed. Resident: 196 tests passed. Connector: 349 passed,
   20 hardware-dependent tests skipped. No hardware was contacted.
 - All application typechecks passed; both `build:staging` bundles built locally.
 - Full and production-only dependency audits: zero vulnerabilities in API,
@@ -36,8 +38,7 @@ They are not staging screenshots or approved design replacements.
 - Windows build-guard tests now invoke Vite's JavaScript entry with Node.
 - CI validates all four packages on Node 22; no deploy step is included.
 - Synthetic migration regression exercises 0024 in a transaction with foreign
-  keys enabled and proves booking/document application links survive. This is
-  not a new restore rehearsal from the actual staging backup.
+  keys enabled and proves booking/document application links survive. The fresh actual-backup rehearsal is now recorded separately in the review follow-up.
 
 ## Actual interface evidence
 
@@ -76,10 +77,7 @@ was changed.
   is closed by this ledger; reserved STR2-001–009 must be reconciled separately.
 - Review the additive 0032 migration and the documented 0024 strategy. Never
   replay 0024 on staging or guess previously lost relationships.
-- Rehearse a fresh ordered backup restore and migration in an isolated D1,
-  comparing row counts, core content and `foreign_key_check`. The prior operator
-  backup is not present in this checkout. Do not describe the synthetic test as
-  that rehearsal.
+- Fresh backup restore and 0032 rehearsal are now completed locally; see the follow-up and sanitized comparison evidence. No remote migration is authorized.
 - Verify a real deployment write freeze, including cron, before any future
   approved migration. This branch does not provide or activate a maintenance mode.
 - Protect staging pages.dev and preview hosts, prepare a separate staging public
@@ -87,7 +85,6 @@ was changed.
   approval. These infrastructure changes remain unapplied.
 - Reconcile the pre-existing SYN-SMOKE-0001 and unaudited period toggle from the
   earlier staging report. No records were deleted or settings changed here.
-- Complete the full Admin mobile and keyboard/state acceptance matrix. Formal
-  agreement acceptance remains undecided and is not a payment gate.
+- Primary Cycle 2A Admin mobile, keyboard, modal and focus checks are recorded in the follow-up. Formal agreement acceptance remains undecided and is not a payment gate.
 
 No production, live SMS/gateway, Pi or MikroTik changes; no staging reset or seed.
