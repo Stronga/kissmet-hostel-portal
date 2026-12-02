@@ -152,6 +152,10 @@ describe("Phase 2 command centre and staff tasks", () => {
     const other = await tasks.list(user("reception", 2), "action_required", 50, 0);
     expect(other.results.find((row) => row.id === target!.id)?.unread).toBe(true);
 
+    run(raw,`INSERT INTO documents(owner_user_id,resident_id,document_type,status,r2_bucket,r2_key)
+      SELECT r.user_id,r.id,t.kind,'verified','DOCUMENTS','synthetic-task-'||r.id||'-'||t.kind
+      FROM residents r JOIN applications a ON a.resident_id=r.id
+      CROSS JOIN (SELECT 'ghana_card' kind UNION ALL SELECT 'student_card') t WHERE a.id=1`);
     run(raw, `UPDATE applications SET status = 'approved' WHERE id = 1`);
     await tasks.syncSubject("application", 1);
     const managerDone = await tasks.list(user("manager", 1), "completed", 100, 0);

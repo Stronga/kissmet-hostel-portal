@@ -216,9 +216,10 @@ export class CommandCentreService {
     return { ...page, counts };
   }
 
-  async listPayments(filters: PeriodScope & { status?: string | null; queue?: string | null; method?: string | null; search?: string | null; limit: number; offset: number }) {
+  async listPayments(filters: PeriodScope & { status?: string | null; queue?: string | null; method?: string | null; bookingId?: number; search?: string | null; limit: number; offset: number }) {
     const where = ["1 = 1"];
     const binds: unknown[] = [];
+    if(filters.bookingId){where.push("booking_id = ?");binds.push(filters.bookingId);}
     if (filters.academicSessionId) {
       where.push("EXISTS (SELECT 1 FROM bookings b WHERE b.id = payments.booking_id AND b.academic_session_id = ?)");
       binds.push(filters.academicSessionId);
@@ -362,7 +363,18 @@ export class CommandCentreService {
     if (status === "approved") {
       steps.push(step("agreement", "Agreement", booking ? "complete" : "current", booking ? "Booking exists" : "No booking yet"));
     }
-    const next = nextApplicationAction(status, Boolean(booking));
+    const missing=await this.repo.first<{missing:number}>(`SELECT COUNT(*) AS missing FROM
+      (SELECT 'ghana_card' kind UNION ALL SELECT 'student_card' WHERE EXISTS(SELECT 1 FROM residents WHERE id=? AND resident_kind='student')) required
+      WHERE NOT EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=? AND d.document_type=required.kind AND d.status='verified')`,row.resident_id,row.resident_id);
+    const documentsMissing=Number(missing?.missing??0)>0;
+    if(status==='under_review'){
+      const review=steps.find(s=>s.id==='under_review');if(review)review.state='upcoming';
+      const decision=steps.find(s=>s.id==='decision');if(decision)decision.state=documentsMissing?'blocked':'current';
+      steps.splice(2,0,step('documents','Documents',documentsMissing?'current':'complete',documentsMissing?'Verify required documents':'Required documents verified'));
+    }
+    const next = status==='under_review'&&documentsMissing
+      ? {label:'Verify required documents',permission:'document:write',responsibleRole:'Authorized document reviewer',blockedReason:'Required documents must be verified before approval'}
+      : nextApplicationAction(status, Boolean(booking));
     return {
       subjectType: "application",
       subjectId: id,
@@ -391,13 +403,13 @@ export class CommandCentreService {
     }
     const allocation = await this.repo.first("SELECT id FROM allocations WHERE booking_id = ? AND status = 'active' LIMIT 1", id);
     const steps = [
-      step("pending", "Agreement pending", status === "pending" ? "current" : pastBooking(status) ? "complete" : "blocked"),
+      step("pending", "Agreement", status === "pending" || pastBooking(status) ? "complete" : "blocked"),
       step("payment", "Payment threshold", confirmationMet ? "complete" : status === "pending" ? "current" : "upcoming", blocker ?? undefined),
       step("confirmed", "Confirmed", status === "confirmed" || status === "completed" ? "complete" : status === "pending" ? "upcoming" : "blocked"),
       step("allocated", "Bed allocated", allocation ? "complete" : status === "confirmed" ? "current" : "upcoming")
     ];
     const next = status === "pending"
-      ? { label: "Confirm booking", permission: "booking:confirm", responsibleRole: "Accounts or Manager", blockedReason: blocker }
+      ? confirmationMet ? { label: "Confirm booking", permission: "booking:confirm", responsibleRole: "Accounts or Manager", blockedReason: blocker } : { label: "Await applicant payment and verification", permission: "booking:read", responsibleRole: "Applicant, then Accounts", blockedReason: blocker }
       : status === "confirmed" && !allocation
         ? { label: "Allocate a bed", permission: "allocation:write", responsibleRole: "Reception or Manager", blockedReason: null }
         : null;
@@ -558,14 +570,14 @@ export class CommandCentreService {
     return { sql: `SELECT COUNT(*) AS total FROM bookings b WHERE ${scopeSql} AND ${extra}`, binds: bind == null ? [] : [bind] };
   }
 
-  private paymentCountSql(scope: PeriodScope, extra: string) {
+  private paymentCountSql(scope: PeriodScope & { bookingId?: number }, extra: string) {
     const scopeSql = scope.academicSessionId
       ? "EXISTS (SELECT 1 FROM bookings b WHERE b.id = p.booking_id AND b.academic_session_id = ?)"
       : scope.leasePeriodId
         ? "EXISTS (SELECT 1 FROM bookings b WHERE b.id = p.booking_id AND b.lease_period_id = ?)"
         : "1 = 1";
     const bind = scope.academicSessionId ?? scope.leasePeriodId;
-    return { sql: `SELECT COUNT(*) AS total FROM payments p WHERE ${scopeSql} AND ${extra}`, binds: bind == null ? [] : [bind] };
+    return { sql: `SELECT COUNT(*) AS total FROM payments p WHERE ${scopeSql} AND ${extra}${scope.bookingId ? " AND p.booking_id = ?" : ""}`, binds: [...(bind == null ? [] : [bind]), ...(scope.bookingId ? [scope.bookingId] : [])] };
   }
 
   private refundCountSql(scope: PeriodScope, extra: string) {

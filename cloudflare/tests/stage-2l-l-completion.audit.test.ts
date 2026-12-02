@@ -58,6 +58,7 @@ const EXPECTED_MIGRATIONS = [
   "0029_application_availability.sql",
   "0030_exceptional_maintenance_fee_refund.sql",
   "0031_allocation_expiry.sql",
+  "0032_document_review_and_notifications.sql",
 ];
 
 const BOOKING_REQUIRED_COLS = [
@@ -108,6 +109,7 @@ async function approveApplication(admin: AdminService, actor: AuthUser, applicat
 }
 
 async function createApprovedApp(
+  db: Database,
   admin: AdminService,
   actor: AuthUser,
   opts: { residentId: number; leasePeriodId?: number | null; academicSessionId?: number | null }
@@ -117,6 +119,12 @@ async function createApprovedApp(
     leasePeriodId: opts.leasePeriodId ?? null,
     academicSessionId: opts.academicSessionId ?? null,
   }) as Record<string, unknown>;
+  for(const type of ["ghana_card","student_card"]){
+    run(db,`INSERT INTO documents(owner_user_id,resident_id,document_type,status,r2_bucket,r2_key,verified_by_staff_id)
+      SELECT r.user_id,r.id,?,'verified','DOCUMENTS',?,? FROM residents r WHERE r.id=?
+      AND NOT EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=r.id AND d.document_type=? AND d.status='verified')`,
+      [type,`synthetic-verified-${app.id}-${type}`,actor.staffId!,opts.residentId,type]);
+  }
   await approveApplication(admin, actor, Number(app.id));
   return app;
 }
@@ -198,7 +206,7 @@ describe("Stage 2L-L migration chain & schema consistency", () => {
     expect(files).toEqual(EXPECTED_MIGRATIONS);
     // After the 2L-L chain: the pre-Pi additive heartbeat table, the additive password-rotation columns,
     // the additive refund-records/credit-notes tables, and the staff task tables (Phase 2).
-    expect(files.filter((f) => f > "0019_agreement_aware_allocations.sql")).toEqual(["0020_connector_heartbeats.sql", "0021_staff_password_rotation.sql", "0022_refund_records_credit_notes.sql", "0023_staff_tasks.sql", "0024_application_lifecycle.sql", "0025_room_type_catalog.sql", "0027_accommodation_enquiries.sql", "0028_stage_announcements_and_refund_fee.sql", "0029_application_availability.sql", "0030_exceptional_maintenance_fee_refund.sql", "0031_allocation_expiry.sql"]);
+    expect(files.filter((f) => f > "0019_agreement_aware_allocations.sql")).toEqual(["0020_connector_heartbeats.sql", "0021_staff_password_rotation.sql", "0022_refund_records_credit_notes.sql", "0023_staff_tasks.sql", "0024_application_lifecycle.sql", "0025_room_type_catalog.sql", "0027_accommodation_enquiries.sql", "0028_stage_announcements_and_refund_fee.sql", "0029_application_availability.sql", "0030_exceptional_maintenance_fee_refund.sql", "0031_allocation_expiry.sql", "0032_document_review_and_notifications.sql"]);
 
     const db = await openMigratedDatabase();
     const bookingCols = all<{ name: string }>(db, `PRAGMA table_info(bookings)`).map((c) => String(c.name));
@@ -488,7 +496,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       institutionId: inst.id, studentId: "UG-AC-99", phone: "+233200000101", status: "resident",
     }) as Record<string, unknown>;
 
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       academicSessionId: sessionId,
       leasePeriodId: acPeriodId,
@@ -539,7 +547,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       phone: "+233200000202", status: "resident",
     }) as Record<string, unknown>;
 
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: stPeriodId,
     });
@@ -599,7 +607,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       phone: "+233200000303", status: "resident",
     }) as Record<string, unknown>;
 
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: cyPeriodId,
     });
@@ -647,7 +655,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       phone: "+233200000404", status: "resident",
     }) as Record<string, unknown>;
 
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: stPeriodId,
     });
@@ -694,7 +702,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       studentId: "UG-REN-1", phone: "+233200000505", status: "resident",
     }) as Record<string, unknown>;
 
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: stPeriodId,
     });
@@ -713,7 +721,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
     });
     run(db, `UPDATE payment_confirmation_settings SET requirement_type = 'fixed', fixed_amount_minor = 50000 WHERE id = 1`);
     await paySubmitVerify(admin, manager, {
-      bookingId: Number(prior.id), residentId: Number(resident.id), amountMinor: 50000,
+      bookingId: Number(prior.id), residentId: Number(resident.id), amountMinor: 79000,
     });
     await admin.updateBookingStatus(manager, Number(prior.id), "confirmed");
 
@@ -750,7 +758,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       institutionId: null, studentId: null, ghanaCardNumber: "GHA-333444555-6",
       phone: "+233200000606", status: "resident",
     }) as Record<string, unknown>;
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: stPeriodId,
     });
@@ -772,7 +780,7 @@ describe("Stage 2L-L E2E scenarios A–E (real schema through 0019)", () => {
       institutionId: null, studentId: null, ghanaCardNumber: "GHA-444555666-7",
       phone: "+233200000707", status: "resident",
     }) as Record<string, unknown>;
-    const app = await createApprovedApp(admin, manager, {
+    const app = await createApprovedApp(db, admin, manager, {
       residentId: Number(resident.id),
       leasePeriodId: cyPeriodId,
     });

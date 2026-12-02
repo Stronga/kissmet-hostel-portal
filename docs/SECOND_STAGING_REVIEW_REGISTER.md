@@ -1,0 +1,75 @@
+# Kissmet Hostel — Second staging review register
+Correction cycle 2A · 1 December 2026 · Review baseline, not deployment approval.
+
+IDs 001–009 are reserved: original wording could not be recovered. Reconcile with the reviewer before closing the register. Known stabilization findings are recorded separately below; do not assign guessed IDs.
+
+| ID | Finding | Acceptance / status |
+|---|---|---|
+| STR2-001 | Original wording unavailable | Pending reconciliation |
+| STR2-002 | Original wording unavailable | Pending reconciliation |
+| STR2-003 | Original wording unavailable | Pending reconciliation |
+| STR2-004 | Original wording unavailable | Pending reconciliation |
+| STR2-005 | Original wording unavailable | Pending reconciliation |
+| STR2-006 | Original wording unavailable | Pending reconciliation |
+| STR2-007 | Original wording unavailable | Pending reconciliation |
+| STR2-008 | Original wording unavailable | Pending reconciliation |
+| STR2-009 | Original wording unavailable | Pending reconciliation |
+| STR2-010 | Individual document verification | Authorized staff can verify or reject each document; design approved |
+| STR2-011 | Admin-assisted resident registration | Verify existing functionality and permissions |
+| STR2-012 | Staff account creation | Confirmed working; regression only |
+| STR2-013 | Secure document previews | Private authorized preview and download; design approved |
+| STR2-014 | Document verification before approval | Server blocks new approvals until required documents verified |
+| STR2-015 | Accurate workflow and next actions | Derive next action and blocker from actual state |
+| STR2-016 | Display staff names instead of IDs | Resolve authorized display names |
+| STR2-017 | Clean workflow stepper | Connected completed/current/blocked/upcoming states; design approved |
+| STR2-018 | Application modal redesign | Compact sections, document cards, sticky actions |
+| STR2-019 | Remove technical explanations | Use operational language |
+| STR2-020 | Agreement status and action inconsistency | Confirmed defect; existing booking means view, not create |
+| STR2-021 | Refresh application after agreement creation | Refresh details and task state after success |
+| STR2-022 | Replace Create Agreement with View Agreement | Navigate to exact linked booking |
+| STR2-023 | Display and enter all financial amounts in GHS | High; integer pesewas internally, decimal GHS UI |
+| STR2-024 | Replace internal session IDs with names | Show session name |
+| STR2-025 | Avoid unnecessary nested modals | Single focused surface |
+| STR2-026 | Booking Details redesign | Financial summary, stepper, contextual actions and tabs |
+| STR2-027 | Verify full-payment confirmation threshold | High; full obligation unless approved policy differs |
+| STR2-028 | Contextual booking lifecycle actions | Only authorized eligible actions |
+| STR2-029 | Independent sidebar and content scrolling | Separate scroll containers |
+| STR2-030 | Reset content scroll on module navigation | Main content returns to top |
+| STR2-031 | Fixed modal headers and footers | Only modal body scrolls |
+| STR2-032 | Eliminate horizontal page overflow | Responsive desktop/mobile |
+| STR2-033 | Applicant notification after agreement creation | Verify and implement persistent event |
+| STR2-034 | Separate agreement pricing from physical allocation | Investigate rate model; no premature assignment |
+| STR2-035 | Expose accurate pending payment totals | Actual booking-scoped amounts |
+| STR2-036 | Resident notification centre and unread indicator | High; persistent per-resident read state |
+| STR2-037 | Automatic lifecycle event notifications | High; deduplicated real events |
+| STR2-038 | Actionable notification links to exact records | High; authorized deep links |
+| STR2-039 | Agreement-ready notification and review action | High; explicit next action |
+| STR2-040 | Accurate resident dashboard financial summary | High; show full outstanding obligation |
+| STR2-041 | Correct accommodation journey stepper states | Medium; no false completion |
+| STR2-042 | Contextual application page after approval | Medium; agreement and next action prominent |
+| STR2-043 | Verify complete application history functionality | High; previous applications accessible |
+| STR2-044 | Remove developer-facing backend explanations | Medium; meaningful empty states |
+| STR2-045 | Separate current and historical booking payments | High; booking-scoped history |
+| STR2-046 | Investigate previous verified payment relationship | High; trace KSM-PAY-0001 and KSM-BKG-0002; no automatic transfer |
+| STR2-047 | Management-configurable payment instructions | High; no invented bank details |
+| STR2-048 | Simplify payment evidence submission | High; external transfer distinct from evidence |
+| STR2-049 | Secure resident payment slip preview | Medium; ownership checks |
+| STR2-050 | Receipt viewing and downloading | High; authorized receipt access |
+| STR2-051 | Resident document card previews | Medium; private preview |
+| STR2-052 | Document rejection reasons and replacement workflow | High; version and audit history |
+| STR2-053 | Legacy document verification handling | High; no silent invalidation |
+| STR2-054 | Simplify resident profile information | Low; remove internal codes and excess text |
+| STR2-055 | Verify identity and gender modification safeguards | High; review verified identity and allocation conflicts |
+| STR2-056 | Backend enforcement of agreement-dependent accommodation payment eligibility | No new payment without valid agreement and eligible booking |
+| STR2-057 | Mandatory booking association for new accommodation payments | Server validates ownership and association |
+| STR2-058 | Preserve historical financial access independently of new-payment eligibility | Read-only history remains available |
+| STR2-059 | Prevent unauthorized, duplicate or excessive accommodation payment submissions | Server-side validation and concurrency protection |
+
+## Known stabilization findings (unmapped IDs)
+- Migration 0024 lost a booking application link; staging repaired from backup. Regression-test relationship preservation before production. Do not rewrite applied migration history without a documented strategy.
+- Protect staging pages.dev and preview deployments; isolate staging public website and Apply Now link.
+- Add automated CI; rehearse ordered backup restore and enforce deployment write freeze.
+- Complete outstanding authenticated smoke tests, expiry/bed hold/internet pending checks. Reconcile isolated SYN-SMOKE-0001 and unaudited period toggle without deleting data silently.
+
+## Release gate
+Focused PRs, tests, typechecks, builds, audits, migration rehearsal, actual screenshots and reviewer approval before merge/redeploy. No production, live SMS/payment gateway, Pi or MikroTik changes. No staging reset or synthetic seed. Formal agreement acceptance before payment remains undecided.

@@ -1,4 +1,5 @@
 import type { AuthUser } from "../auth/context";
+import { GUARDED_PAYMENT_INSERT, paymentEligibility } from "./payment-eligibility";
 import { hashPassword, randomOtp, randomToken, sha256Hex, verifyPassword } from "../auth/crypto";
 import { checkRateLimit } from "../auth/rate-limit";
 import type { Env } from "../types/bindings";
@@ -365,7 +366,14 @@ export class ResidentService {
   async updateMe(actor: AuthUser, data: { firstName?: string | null; middleName?: string | null; lastName?: string | null; email?: string | null; gender?: string | null }) {
     if (!actor.residentId) throw new Error("Resident session required");
     if (data.gender != null && !["female", "male", "other", "not_specified"].includes(data.gender)) throw new Error("Invalid gender");
-    if (data.gender != null) {
+    const current = await this.repo.first<Record<string, unknown>>("SELECT first_name,middle_name,last_name,gender FROM residents WHERE id = ?", actor.residentId);
+    const nameChanged = [["firstName","first_name"],["middleName","middle_name"],["lastName","last_name"]].some(([input,column]) => data[input as keyof typeof data] != null && data[input as keyof typeof data] !== current?.[column]);
+    const genderChanged = data.gender != null && data.gender !== current?.gender;
+    if (nameChanged || (genderChanged && current?.gender)) {
+      const verified = await this.repo.first("SELECT id FROM documents WHERE resident_id = ? AND document_type IN ('ghana_card','student_card') AND status = 'verified' LIMIT 1", actor.residentId);
+      if(verified) throw new Error("Verified identity changes require management review");
+    }
+    if (genderChanged) {
       const allocated = await this.repo.first("SELECT id FROM allocations WHERE resident_id = ? AND status = 'active' LIMIT 1", actor.residentId);
       if (allocated) throw new Error("Invalid gender change: an active allocation uses the staff correction route");
     }
@@ -398,6 +406,8 @@ export class ResidentService {
     if (existing && existing.status === "uploaded") {
       throw new Error("An identity document of this type is already on file and cannot be replaced until it is rejected");
     }
+    const key = opaqueObjectKey();
+    await this.documents.put(key, file.stream(), { httpMetadata: { contentType: validated.contentType } });
     if (existing && existing.status === "rejected") {
       await this.repo.run(
         "UPDATE documents SET status = 'archived', archived_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND resident_id = ? AND status = 'rejected'",
@@ -405,21 +415,19 @@ export class ResidentService {
         actor.residentId
       );
     }
-    const key = opaqueObjectKey();
-    await this.documents.put(key, file.stream(), { httpMetadata: { contentType: validated.contentType } });
-    const res = await this.repo.run("INSERT INTO documents (owner_user_id, resident_id, document_type, status, r2_bucket, r2_key, original_filename, content_type, size_bytes, uploaded_by_user_id) VALUES (?, ?, ?, 'uploaded', 'DOCUMENTS', ?, ?, ?, ?, ?)", actor.id, actor.residentId, type, key, validated.safeFilename, validated.contentType, validated.size, actor.id);
+    const res = await this.repo.run("INSERT INTO documents (owner_user_id, resident_id, document_type, status, r2_bucket, r2_key, original_filename, content_type, size_bytes, uploaded_by_user_id, replaces_document_id) VALUES (?, ?, ?, 'uploaded', 'DOCUMENTS', ?, ?, ?, ?, ?, ?)", actor.id, actor.residentId, type, key, validated.safeFilename, validated.contentType, validated.size, actor.id, existing?.id ?? null);
     await this.repo.audit(actor.id, null, `resident.document.${type}_uploaded`, "document", res.meta.last_row_id, { replacedRejected: Boolean(existing) });
     return this.ownDocument(actor, Number(res.meta.last_row_id));
   }
 
   documentsFor(actor: AuthUser) {
     if (!actor.residentId) throw new Error("Resident session required");
-    return this.repo.all("SELECT id, document_type, status, original_filename, content_type, size_bytes, created_at FROM documents WHERE resident_id = ? AND status NOT IN ('deleted', 'archived') ORDER BY id DESC", actor.residentId);
+    return this.repo.all("SELECT id, document_type, status, rejection_reason, verified_at, original_filename, content_type, size_bytes, created_at FROM documents WHERE resident_id = ? AND status NOT IN ('deleted', 'archived') ORDER BY id DESC", actor.residentId);
   }
 
   async ownDocument(actor: AuthUser, id: number) {
     if (!actor.residentId) throw new Error("Resident session required");
-    const doc = await this.repo.first<Record<string, unknown>>("SELECT id, document_type, status, original_filename, content_type, size_bytes, created_at FROM documents WHERE id = ? AND resident_id = ? AND status NOT IN ('deleted')", id, actor.residentId);
+    const doc = await this.repo.first<Record<string, unknown>>("SELECT id, document_type, status, rejection_reason, verified_at, original_filename, content_type, size_bytes, created_at FROM documents WHERE id = ? AND resident_id = ? AND status NOT IN ('deleted')", id, actor.residentId);
     if (!doc) throw new Error("Document not found");
     return doc;
   }
@@ -644,7 +652,7 @@ export class ResidentService {
         messages: true,
         announcements: true,
         booking: admitted,
-        payments: admitted,
+        payments: true,
         room: resident,
         maintenance: resident,
         internet: resident
@@ -717,12 +725,16 @@ export class ResidentService {
     const financial = computeAgreementFinancial(booking, Number(totals?.verified_minor ?? 0));
     const accommodation = financial.agreed_accommodation_amount_minor;
     const verified = financial.verified_paid_minor;
-    const required = this.requiredConfirmationAmount(accommodation, setting ?? { requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null });
+    const required = isPartialPaymentAuthorized(booking)
+      ? arrangementMinimumMinor(financial.total_obligation_minor, booking)
+      : this.requiredConfirmationAmount(financial.total_obligation_minor, setting ?? { requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null });
     const partial = isPartialPaymentAuthorized(booking);
     return {
       bookingId: booking.id,
       bookingNumber: booking.booking_number,
       bookingStatus: booking.status,
+      newPaymentEligible: paymentEligibility(booking) === null && financial.balance_minor > 0 && Number(totals?.pending_minor ?? 0) + Number(totals?.submitted_minor ?? 0) < financial.balance_minor,
+      paymentEligibilityReason: paymentEligibility(booking),
       bookingTotalMinor: accommodation,
       maintenanceFeeMinor: financial.maintenance_fee_minor,
       agreementObligationMinor: financial.total_obligation_minor,
@@ -757,6 +769,9 @@ export class ResidentService {
     if (!Number.isInteger(data.amountMinor) || data.amountMinor <= 0) throw new Error("Payment amount must be positive");
     const booking = await this.repo.first<Record<string, unknown>>("SELECT * FROM bookings WHERE id = ? AND resident_id = ? AND status IN ('pending', 'confirmed')", data.bookingId, actor.residentId);
     if (!booking) throw new Error("Booking not found");
+    const eligibilityError = paymentEligibility(booking);
+    if (eligibilityError) throw new Error(eligibilityError);
+    if (!Number.isSafeInteger(data.amountMinor)) throw new Error("Payment amount must be a safe integer");
     if (String(data.currency).toUpperCase() !== String(booking.currency).toUpperCase()) throw new Error("Payment currency must match booking currency");
     const totals = await this.repo.first<{ verified_minor: number }>("SELECT COALESCE(SUM(amount_minor), 0) - COALESCE(SUM(refunded_amount_minor), 0) AS verified_minor FROM payments WHERE booking_id = ? AND resident_id = ? AND status = 'verified'", data.bookingId, actor.residentId);
     const verified = Number(totals?.verified_minor ?? 0);
@@ -780,7 +795,7 @@ export class ResidentService {
       const paymentReference = await this.repo.allocatePaymentReference();
       try {
         const res = await this.repo.run(
-          "INSERT INTO payments (booking_id, resident_id, payment_reference, status, amount_minor, currency, method, paid_at, notes) VALUES (?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
+          GUARDED_PAYMENT_INSERT,
           data.bookingId,
           actor.residentId,
           paymentReference,
@@ -788,8 +803,11 @@ export class ResidentService {
           data.currency,
           data.method,
           data.paidAt ?? null,
-          data.notes ?? null
+          data.notes ?? null,
+          data.bookingId, actor.residentId, 0, data.currency.toUpperCase(), data.amountMinor,
+          data.amountMinor,data.method,data.paidAt??null,data.notes??null
         );
+        if (Number(res.meta.changes) !== 1) throw new Error("Payment is ineligible, already pending, or would exceed the remaining obligation");
         await this.repo.audit(actor.id, null, "resident.payment.created", "payment", res.meta.last_row_id, { bookingId: data.bookingId, amountMinor: data.amountMinor });
         return this.repo.get("payments", Number(res.meta.last_row_id));
       } catch (error) {
@@ -805,7 +823,18 @@ export class ResidentService {
     const payment = await this.repo.first<Record<string, unknown>>("SELECT * FROM payments WHERE id = ? AND resident_id = ?", paymentId, actor.residentId);
     if (!payment) throw new Error("Payment not found");
     if (payment.status !== "pending") throw new Error("Invalid workflow transition");
-    await this.repo.run("UPDATE payments SET status = 'submitted', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", paymentId);
+    const booking = await this.repo.first<Record<string, unknown>>("SELECT * FROM bookings WHERE id = ? AND resident_id = ?", payment.booking_id, actor.residentId);
+    if (!booking) throw new Error("Booking not found");
+    const eligibilityError = paymentEligibility(booking);
+    if (eligibilityError) throw new Error(eligibilityError);
+    const result = await this.repo.run(`UPDATE payments SET status = 'submitted', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+      WHERE id = ? AND resident_id = ? AND status = 'pending'
+      AND EXISTS (SELECT 1 FROM bookings b WHERE b.id = payments.booking_id AND b.resident_id = payments.resident_id
+        AND b.status IN ('pending', 'confirmed') AND (b.application_id IS NOT NULL OR b.prior_booking_id IS NOT NULL)
+        AND (b.status <> 'pending' OR b.expires_at IS NULL OR julianday(b.expires_at) > julianday('now'))
+        AND (SELECT COALESCE(SUM(CASE WHEN p.status = 'verified' THEN p.amount_minor - p.refunded_amount_minor ELSE p.amount_minor END), 0)
+          FROM payments p WHERE p.booking_id = b.id AND p.status IN ('pending', 'submitted', 'verified')) <= b.total_amount_minor + COALESCE(b.maintenance_fee_minor, 0))`, paymentId, actor.residentId);
+    if (Number(result.meta.changes) !== 1) throw new Error("Payment is no longer eligible for submission");
     await this.repo.audit(actor.id, null, "resident.payment.submitted", "payment", paymentId);
     return this.repo.get("payments", paymentId);
   }

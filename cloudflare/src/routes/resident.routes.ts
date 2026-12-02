@@ -1,3 +1,4 @@
+import { ResidentNotifications } from "../services/resident-notifications";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import type { Env } from "../types/bindings";
@@ -101,6 +102,18 @@ residentRoutes.get("/me/internet-access/sessions", async (c) => {
   }
 });
 
+residentRoutes.get("/me/notifications", async (c) => {
+ try { const before=Number(c.req.query("before")); return c.json(ok(await new ResidentNotifications(new AdminRepository(c.env.DB)).list(c.get("authUser"), Number.isSafeInteger(before) && before>0 ? before : undefined))); }
+ catch(e){const h=handle(e); return c.json(h.body,h.status);}
+});
+residentRoutes.post("/me/notifications/read-all", async (c) => {
+ try { return c.json(ok(await new ResidentNotifications(new AdminRepository(c.env.DB)).markAllRead(c.get("authUser")))); }
+ catch(e){const h=handle(e); return c.json(h.body,h.status);}
+});
+residentRoutes.post("/me/notifications/:id/read", async (c) => {
+ try { return c.json(ok(await new ResidentNotifications(new AdminRepository(c.env.DB)).markRead(c.get("authUser"),Number(c.req.param("id"))))); }
+ catch(e){const h=handle(e); return c.json(h.body,h.status);}
+});
 residentRoutes.get("/me/documents", async (c) => c.json(ok((await service(c).documentsFor(c.get("authUser"))).results ?? [])));
 residentRoutes.post("/me/documents/student-card", async (c) => upload(c, "student_card"));
 residentRoutes.post("/me/documents/ghana-card", async (c) => upload(c, "ghana_card"));
@@ -174,6 +187,10 @@ residentRoutes.post("/me/applications/:id/submit", async (c) => {
   catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 residentRoutes.get("/me/bookings", async (c) => c.json(ok((await service(c).bookings(c.get("authUser"))).results ?? [])));
+residentRoutes.get("/me/payment-instructions",async(c)=>{
+ try{return c.json(ok((await new AdminRepository(c.env.DB).all("SELECT method,title,instructions FROM payment_instructions WHERE enabled=1 ORDER BY method")).results??[]));}
+ catch(e){const h=handle(e);return c.json(h.body,h.status);}
+});
 residentRoutes.get("/me/payments", async (c) => c.json(ok((await service(c).payments(c.get("authUser"))).results ?? [])));
 residentRoutes.get("/me/payments/summary", async (c) => c.json(ok(await service(c).paymentSummary(c.get("authUser")))));
 residentRoutes.post("/me/payments", async (c) => {

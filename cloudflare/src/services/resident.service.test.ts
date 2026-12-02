@@ -36,7 +36,7 @@ class Repo {
     sessions: [],
     documents: [],
     applications: [],
-    bookings: [{ id: 1, resident_id: 1, academic_session_id: 1, application_id: 1, booking_number: "KSM-BKG-0001", status: "pending", total_amount_minor: 250000, currency: "GHS", priced_room_id: 1, payment_attention_required: 0, maintenance_fee_minor: null, partial_payment_authorized: 0, payment_requirement_type: "full" }],
+    bookings: [{ id: 1, resident_id: 1, academic_session_id: 1, application_id: 1, booking_number: "KSM-BKG-0001", status: "pending", total_amount_minor: 250000, currency: "GHS", priced_room_id: 1, priced_room_rate_id: 1, payment_attention_required: 0, maintenance_fee_minor: null, partial_payment_authorized: 0, payment_requirement_type: "full" }],
     payments: [],
     receipts: [],
     payment_confirmation_settings: [{ id: 1, requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null, status: "active" }],

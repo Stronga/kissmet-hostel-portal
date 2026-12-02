@@ -89,7 +89,7 @@ describe("integration E2E — auth, booking, payment, refund, allocation, gender
 
   it("migration chain is exactly 0001–0023 and includes the shared rate-limit table", () => {
     const files = listMigrationFiles();
-    expect(files).toHaveLength(30);
+    expect(files).toHaveLength(31);
     expect(files[20]).toBe("0021_staff_password_rotation.sql");
     expect(files[22]).toBe("0023_staff_tasks.sql");
     expect(files[23]).toBe("0024_application_lifecycle.sql");
@@ -99,6 +99,7 @@ describe("integration E2E — auth, booking, payment, refund, allocation, gender
     expect(files[27]).toBe("0029_application_availability.sql");
     expect(files[28]).toBe("0030_exceptional_maintenance_fee_refund.sql");
     expect(files[29]).toBe("0031_allocation_expiry.sql");
+    expect(files[30]).toBe("0032_document_review_and_notifications.sql");
     expect(files.some((name) => name.startsWith("0026_"))).toBe(false);
     expect(one("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'auth_rate_limits'").n).toBe(1);
   });
@@ -151,6 +152,10 @@ describe("integration E2E — auth, booking, payment, refund, allocation, gender
     const appRes = await call("POST", "/admin/applications", S.manager, { residentId: S.resident, academicSessionId: S.session, leasePeriodId: S.period });
     expect(appRes.status).toBe(201);
     S.application = appRes.json!.data.id;
+    for(const type of ["student_card","ghana_card"]){
+      run(db,`INSERT INTO documents(owner_user_id,resident_id,document_type,status,r2_bucket,r2_key)
+        SELECT user_id,id,?,'verified','DOCUMENTS',? FROM residents WHERE id=?`,[type,`synthetic-e2e-${S.resident}-${type}`,S.resident]);
+    }
     for (const status of ["submitted", "under_review", "approved"]) expect((await call("PATCH", `/admin/applications/${S.application}/status`, S.manager, { status })).status).toBe(200);
     const blocked = await call("POST", "/admin/bookings/from-rate-card", S.manager, { applicationId: S.application, roomId: S.fem, leasePeriodId: S.period });
     expect(blocked.status).toBe(400);
@@ -247,6 +252,10 @@ describe("integration E2E — auth, booking, payment, refund, allocation, gender
     const fake = new FormData();
     fake.append("file", new File(["not really a pdf"], "card.pdf", { type: "application/pdf" }));
     expect((await call("POST", "/resident/me/documents/ghana-card", RESIDENT_TOKEN, fake)).status).toBe(400);
+    // Replacing a previously verified fixture requires a real staff rejection.
+    for(const doc of all<{id:number}>(db,"SELECT id FROM documents WHERE resident_id=? AND status='verified'",[S.resident])){
+      expect((await call("POST",`/admin/documents/${doc.id}/reject`,S.manager,{reason:"Synthetic replacement test: upload the actual fixture file"})).status).toBe(200);
+    }
     const good = new FormData();
     good.append("file", samplePngFile("card.png"));
     const up = await call("POST", "/resident/me/documents/ghana-card", RESIDENT_TOKEN, good);
