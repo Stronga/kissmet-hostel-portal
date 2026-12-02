@@ -272,3 +272,75 @@ Checked after the lockfile updates on this branch. `npm audit` and `npm audit --
 | D12 | `tests/phase7-exceptional-refund.test.ts` passed. |
 | D13 | `tests/phase7-allocation-expiry.test.ts` passed. A second cron pass does not duplicate the revocation. Confirm departure ends the row and completes the task. |
 | Recovery | `tests/phase7-recovery.test.ts` passed. |
+
+## Second-round staging deployment record (2 Dec 2026 UTC, owner authorization t192u)
+
+Staging only. Nothing in production was deployed, migrated, or read.
+
+### Merge
+
+The repository has no GitHub Actions workflows and no required status checks, so no CI check runs exist on any PR. The equivalent gates were run on the #45 head (`abde53f`) and again on a fresh clone of the merged main (`9a2da4b`): Worker 602 passed, admin 275 passed, resident 194 passed, all typechecks passed, both `build:staging` builds passed, and `npm audit` plus `npm audit --omit=dev` reported 0 vulnerabilities in all three packages. The stack was linear on `810e389`. #45 changes styling only in the resident app and adds the staging cron and the unused room-type fixture script; the resident test count is unchanged at 194.
+
+PRs were squash-merged bottom-up with GitHub's stacked merge API. After each merge, the tree of `main` was compared with the tree of the reviewed PR head and matched every time.
+
+| PR | Merge commit |
+| --- | --- |
+| #35 | `ddc0033a1d2a042b2110fed03e6fdfb5789ef342` |
+| #36 | `22f4f7a10022b72182c5c1b6d82d0808fe4ff6cf` |
+| #38 | `4f37dcf20b11b2455a442d59acd81463bc9c0989` |
+| #39 | `d53642ac52a45d19a5e3d90db59f18fbb3a1cfed` |
+| #40 | `3751fdac915d4f2de97941ae29b145ef78cfa706` |
+| #41 | `b3fc153d4ce5364f1a7749d1373a7da40d5d0f83` |
+| #42 | `acc419b75a1585b70cdf863040e8b0b3bf6b9b32` |
+| #43 | `4237c48727ef41e17a172275670790e80d8444fe` |
+| #44 | `da1afa1c4c974d581907a46b662752f8bd2790a0` |
+| #45 | `9a2da4b980f6dbd857125f13dd3b5f42b478357f` (deployed main) |
+
+### Before migration
+
+- Target confirmed as `kissmet-hostel-staging` `958f10b6-a7a6-4943-8c20-afe9b97e6388`. Production `b8eeb20d-…` was not used.
+- Previously deployed: Worker version `a928fdc3-d1f3-4ac0-a8c4-2f10f982a3a2` (23 Nov); admin Pages `e0c8d93f-d3ec-4336-ba56-27185f51c97d` and portal Pages `b3bfd3d1-c500-40f0-bbd4-30bd5157f89b` (both source `7e3acf6`).
+- Write window: the app has no maintenance or read-only mode. Admin and portal hosts are behind Cloudflare Access for the owner only, and the old staging Worker had no cron. Row counts were taken before the export and again just before migrating, and were identical, so no writes happened in the window.
+- Backup: `wrangler d1 export --remote` to `/workspace/backups/kissmet-hostel-staging-pre-second-round-20261201-192728.sql` on the operator box (92,097 bytes, sha256 `61982ae4…37c6`). A restore-ordered copy sits beside it (`.restore-ordered.sql`).
+- Recovery verified: the raw export does not import into D1 as-is, because a row insert reaches a table with a foreign key to `bookings` before `bookings` is created. The restore-ordered copy puts every CREATE TABLE before the inserts. It imported into a fresh local D1 with no errors. All 46 tables, all row counts, 116 indexes and 8 triggers match staging, and the content hashes of 11 core tables match. **Use the `.restore-ordered.sql` file for any restore.**
+- The pending migrations were rehearsed against the restored copy before the remote apply.
+
+### Migrations applied to staging
+
+`0023`, `0024`, `0025`, `0027`, `0028`, `0029`, `0030`, `0031` all applied (`d1_migrations` 22 → 30). There is no `0026`. `PRAGMA foreign_key_check` is clean. Row counts of all 45 pre-existing tables are unchanged.
+
+**Defect found and repaired:** `0024_application_lifecycle.sql` rebuilds `applications` with `DROP TABLE`. D1 runs migrations inside a transaction, so `PRAGMA foreign_keys = OFF` has no effect, and the drop fired `ON DELETE SET NULL` on `bookings.application_id`. On staging this cleared one value (booking `KSM-BKG-0001`, application 2). It was restored from the verified backup with a single guarded update. `bookings` now matches the backup exactly, and every other pre-existing table matches the backup on its original columns. **0024 must be fixed before any production run.** For example, save `bookings.id → application_id` (and the same for any other `applications` FK) into a temp table before the drop and restore it after the rename, or rebuild without dropping the parent.
+
+### Deployments
+
+| Component | Result |
+| --- | --- |
+| Worker `kissmet-hostel-api-staging` | version `c316834b-b1f6-4483-a62e-7714ea403806`, route `staging-api.kissmetgroup.org/*`, cron `15 0 * * *`, `SMS_PROVIDER=mock`, no `MIKROTIK_CONNECTOR_URL`, only secret `STAGING_OTP_TEST_KEY`; `/health` 200 `environment: staging` |
+| Admin Pages `kissmet-admin-staging` | deployment `47de7baa-7d9b-4491-b856-29d4c467fb70` (branch `main`, source `9a2da4b`), bundle points only at `staging-api` |
+| Resident Pages `kissmet-portal-staging` | deployment `400f55ed-8380-433a-855c-aa85683f3b13` (branch `main`, source `9a2da4b`), bundle points only at `staging-api` |
+| Public coming-soon site | **Not deployed.** There is no staging Pages project for `www/`. `kissmet-www` serves the production `kissmetgroup.org` and was not touched. To test Apply Now on staging, a separate staging project (e.g. `kissmet-www-staging` on `staging.kissmetgroup.org`, which is already in the Worker's allowed origins, behind Access) needs to be created and approved. |
+
+Cloudflare Access was not changed. Admin and portal custom domains still redirect to the Access login. The API keeps its bypass policy.
+
+### Smoke tests
+
+| Check | Result |
+| --- | --- |
+| Worker health, staging env | Pass |
+| Existing records intact | Pass (counts and content compared against the backup) |
+| Existing resident sign-in (KSM-RES-0002, OTP via mock SMS + staging lookup) | Pass. `/auth/me`, `/resident/me`, applications, bookings, and payments all return 200 |
+| Existing application still accessible | Pass. Application 2 `approved` is readable |
+| Service eligibility boundary | Pass. No current allocation, so room, maintenance, and internet modules are false |
+| Closed period blocks new applications | Pass. With the setting closed, a new SYN-SMOKE applicant got 400 on `POST /resident/me/applications` and the public endpoint showed `canStart: false`. The setting was restored to `open` |
+| Existing staff sign-in | **Needs owner.** The box's temporary `staging.admin` password is no longer valid (it was rotated after first login). Two failed attempts were logged; there were no further retries |
+| Admin dashboard, Activity Centre, Room Types setup | Needs an admin browser session |
+| Ordinary refund vs protected fee; exceptional refund needs a second approver | Needs an admin session. Schema is present on staging (`refunds_protect_maintenance_fee` trigger, `refunds.exceptional/approved_by_staff_id/approved_at`), and the integration tests pass |
+| Expired allocations / beds held / revocation pending | Cron scheduled for 00:15 UTC daily. Staging has 0 allocations, so the first run has nothing to expire. Columns `allocations.expired_at/departure_confirmed_at`, `resident_internet_accounts.revocation_requested_at` are present. A live check needs an admin-created SYN-SMOKE allocation |
+| Public Apply Now → staging portal | Blocked: no staging www target (see above). `www/portal-links.js` maps any `*staging*` host to `staging-portal.kissmetgroup.org` |
+| Resident visual restoration, desktop and mobile | Pass (screenshots) |
+
+Isolated record created: SYN-SMOKE applicant resident (student id `SYN-SMOKE-0001`, phone `0209900901`, email `syn-smoke-applicant@staging.kissmet.test`), with sessions and OTP rows. It has no application. The SYN-SHARED fixture and the synthetic seed were not run.
+
+### Finding
+
+The `*.pages.dev` hostnames of `kissmet-admin-staging` and `kissmet-portal-staging` return 200 without Access. Only the custom domains are protected. The bundles cannot call the API from those origins because of CORS, but the static app is public. Adding the `pages.dev` hostnames to the Access apps would close this. It was not changed.
