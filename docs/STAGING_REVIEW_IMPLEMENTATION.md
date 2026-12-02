@@ -600,7 +600,8 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P1 | `cursor/phase1-design-foundation-5ab8` | open | AUX-13, AUX-14, AUX-22 shell | none | https://github.com/Stronga/kissmet-hostel-portal/pull/33 |
 | P1.1–P1.3 | — | combined into P1 | AUX-13, AUX-14 | none | |
 | P2.1–P2.5, workflow read model | `cursor/phase-2-admin-command-centre-b147` | merged | AUX-15, AUX-16, AUX-17, AUX-18, AUX-19 read model, AUX-22 route gates | **0023** | https://github.com/Stronga/kissmet-hostel-portal/pull/34 at `810e389e`. Not applied to a remote D1 from this work |
-| P3a | `cursor/phase-3a-admin-modules-9f92` | opened | AUX-32; AUX-16 and AUX-20 and AUX-21 on the screens named in the Phase 3a section. Not D8 | none | Phase 3a pull request. Not merged |
+| P3a | `cursor/phase-3a-admin-modules-9f92` | opened | AUX-32; AUX-16 and AUX-20 and AUX-21 on the screens named in the Phase 3a section. Not D8 | none | https://github.com/Stronga/kissmet-hostel-portal/pull/35 Not merged |
+| P3b | `cursor/phase-3b-public-enquiries-9f92` | opened | D8 / the enquiry part of AUX-17, plus the receipt issue search from AUX-16 | **0027** | https://github.com/Stronga/kissmet-hostel-portal/pull/36 Stacked on #35. Not merged |
 | P3.1 | | not started | AUX-21 | none | |
 | P3.2 | | not started | AUX-21 | none | |
 | P3.3 | | not started | AUX-20 | none | |
@@ -676,7 +677,7 @@ Append captures here. Do not treat files already under `docs/ui-qa/` as evidence
 | K4 | List status filters do not survive pagination | Cleared for the queues the command centre opens: status, queue, session, and offset are in the URL and applied in SQL |
 | K5 | Resident UI blocks reapply after reject/cancel | P4.3 |
 | K6 | Maintenance fee is non-refundable in the obligation model and still refundable in full at payment level until P6.1 | D1 is recorded; P6.1 changes the maths |
-| K7 | No check-in, no corrections status, no withdrawal, no room-type catalog, no public enquiry | Staff tasks are migration 0023. `corrections_required`, `withdrawn`, and the room-type catalog stay in later phases. Public enquiries (D8) are deferred |
+| K7 | No check-in, no corrections status, no withdrawal, no room-type catalog. Public enquiries are in the Phase 3b pull request, not on `main` | Staff tasks are migration 0023. `corrections_required`, `withdrawn`, and the room-type catalog stay in later phases. D8 is migration 0027 on the Phase 3b branch only |
 | K8 | Capture script does not exercise auth, admin, or modals, and Puppeteer is undeclared | P6.2 |
 | K9 | `www` is a coming-soon page with a third colour palette | P5.1 after D4 and D6 |
 | K10 | Admin route table does not repeat sidebar role gates | Phase 2 gates finance, internet, announcements, messages, reports, staff, setup, audit, and settings on the same permissions as the API |
@@ -876,3 +877,68 @@ Resident login still shows the existing institution and student-ID form. No resi
 ## Phase 3a non-actions
 
 This pull request did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, payments, or the connector, and did not change Cloudflare, the Pi, or MikroTik. It is not merged. Public enquiries (D8) are not in this pull request.
+
+## Phase 3b — public enquiries and receipt search
+
+Branched from Phase 3a. Local migration head is `0027_accommodation_enquiries.sql`. 0001–0023 are unchanged. 0024–0026 stay reserved and are not created. This migration is not applied to staging or production.
+
+### Enquiry workflow (D8)
+
+| Piece | Behaviour |
+|---|---|
+| `accommodation_enquiries` | Stores the question, contact, preferred term (`academic_calendar`, `calendar_year`, or `short_term`), status, the recorded response, and the resolution. A task row is not enough for that history. |
+| Public form | `POST /public/enquiries`. No account. Name plus email or phone, message 10–2000 characters. A filled honeypot is accepted and stored nowhere. Five submissions an hour per hashed IP, in both the isolate limiter and `auth_rate_limits`. No SMS and no email. |
+| Where the form lives | Resident host `/enquire`, outside the signed-in shell, because that origin is already allowed to call the API. Login, register, and the signed-in resident screens are unchanged. The coming-soon page is unchanged; it does not guess a production public-site origin. |
+| Activity Centre | One open `staff_tasks` row, dedupe key `enquiry:{id}:followup`, category `enquiry`, for `new`, `in_review`, and `responded`. Resolve or spam completes it. Review does not insert a second task. Reception, Manager, and Super Admin see it. Accounts and Maintenance do not. The task title is the enquiry number, not the email, phone, or message. |
+| Admin module | `/enquiries`, same visual language as Phase 3a. Counts are the full set. Search and status are server-side. The dialog records the reply and does not send it. |
+
+### Receipt issue search
+
+`GET /admin/payments?queue=needs_receipt` returns verified payments that do not already have an issued receipt. A voided receipt does not block a new one. The issue dialog searches that queue. It no longer chooses from the first 100 payments loaded with the receipt list.
+
+### API
+
+| Method | Path | Behaviour |
+|---|---|---|
+| POST | `/public/enquiries` | Creates the enquiry and the reception task. Returns `{ received, reference }`. Honeypot returns `reference: null` and writes nothing. |
+| GET | `/admin/enquiries` | `application:read`. `status`, `search`, `pagination.total`, and `counts`. |
+| GET | `/admin/enquiries/:id` | Full staff record, including contact and the question. |
+| POST | `/admin/enquiries/:id/status` | `application:write`. `in_review`, `responded` (note required), `resolved`, `spam` (note required). |
+| GET | `/admin/workflows/enquiry/:id` | Stage strip from the enquiry status. |
+| GET | `/admin/payments?queue=needs_receipt` | Verified payments with no issued receipt. Optional `search`. |
+
+Audit rows for these actions store the status only. They do not store the name, email, phone, or message.
+
+### Tests and checks (local only)
+
+| Check | Result |
+|---|---|
+| `cloudflare` vitest | 43 files, 580 tests passed |
+| `admin-frontend` vitest | 34 files, 275 tests passed |
+| `resident-frontend` vitest | 25 files, 194 tests passed |
+| `tsc --noEmit` | passed in cloudflare, admin, and resident |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | passed for admin and resident. Not a deploy. |
+| `npm audit` | Lockfiles unchanged. Same advisories as Phase 3a: Worker 3 high (`miniflare`, `wrangler`, `ws`); admin and resident each 2 high and 1 moderate. |
+
+### Screenshots
+
+Local Vite, synthetic fixtures.
+
+| Date | Surface | Viewport | File |
+|---|---|---|---|
+| 2026-12-01 | Enquiries | 1440×900 | `/opt/cursor/artifacts/phase3b/enquiries-1440.png` |
+| 2026-12-01 | Enquiries | 390×844 | `/opt/cursor/artifacts/phase3b/enquiries-390.png` |
+| 2026-12-01 | Enquiry dialog | 1440×900 | `/opt/cursor/artifacts/phase3b/enquiries-modal-1440.png` |
+| 2026-12-01 | Enquiry dialog | 390×844 | `/opt/cursor/artifacts/phase3b/enquiries-modal-390.png` |
+| 2026-12-01 | Enquiry question expanded | 1440 | `/opt/cursor/artifacts/phase3b/enquiries-expanded-1440.png` |
+| 2026-12-01 | Issue receipt search | 1440×900 | `/opt/cursor/artifacts/phase3b/receipts-issue-1440.png` |
+| 2026-12-01 | Issue receipt search | 390×844 | `/opt/cursor/artifacts/phase3b/receipts-issue-390.png` |
+| 2026-12-01 | Public enquiry form | 1440×900 | `/opt/cursor/artifacts/phase3b/enquire-1440.png` |
+| 2026-12-01 | Public enquiry form | 390×844 | `/opt/cursor/artifacts/phase3b/enquire-390.png` |
+| 2026-12-01 | Public enquiry received | 1440×900 | `/opt/cursor/artifacts/phase3b/enquire-submitted-1440.png` |
+| 2026-12-01 | Resident login | 1440×900 | `/opt/cursor/artifacts/phase3b/resident-login-1440.png` |
+| 2026-12-01 | Resident login | 390×844 | `/opt/cursor/artifacts/phase3b/resident-login-390.png` |
+
+## Phase 3b non-actions
+
+This pull request did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, payments, or the connector, and did not change Cloudflare, the Pi, or MikroTik. It is not merged. PR #35 is not merged.

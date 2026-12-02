@@ -14,6 +14,7 @@ const ApplicationsPage = lazy(() => import("../pages/Applications/ApplicationsPa
 const AuditLogsPage = lazy(() => import("../pages/AuditLogs/AuditLogsPage").then((m) => ({ default: m.AuditLogsPage })));
 const BookingsPage = lazy(() => import("../pages/Bookings/BookingsPage").then((m) => ({ default: m.BookingsPage })));
 const DashboardPage = lazy(() => import("../pages/Dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const EnquiriesPage = lazy(() => import("../pages/Enquiries/EnquiriesPage").then((m) => ({ default: m.EnquiriesPage })));
 const InternetAccessPage = lazy(() => import("../pages/InternetAccess/InternetAccessPage").then((m) => ({ default: m.InternetAccessPage })));
 const MaintenancePage = lazy(() => import("../pages/Maintenance/MaintenancePage").then((m) => ({ default: m.MaintenancePage })));
 const MessagesPage = lazy(() => import("../pages/Messages/MessagesPage").then((m) => ({ default: m.MessagesPage })));
@@ -39,6 +40,7 @@ export function AppRoutes() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/residents" element={<ResidentsPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/enquiries" element={<RequirePermission permission="application:read"><EnquiriesPage /></RequirePermission>} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/allocations" element={<AllocationsPage />} />

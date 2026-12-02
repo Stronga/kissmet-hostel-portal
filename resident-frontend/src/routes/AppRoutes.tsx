@@ -4,6 +4,7 @@ import { BookingPage } from "../pages/Booking/BookingPage";
 import { ResidentShell } from "../components/layout/ResidentShell";
 import { DocumentsPage } from "../pages/Documents/DocumentsPage";
 import { HomePage } from "../pages/Home/HomePage";
+import { EnquiryPage } from "../pages/Enquiry/EnquiryPage";
 import { LoginPage } from "../pages/Login/LoginPage";
 import { MaintenancePage } from "../pages/Maintenance/MaintenancePage";
 import { AnnouncementsPage } from "../pages/Announcements/AnnouncementsPage";
@@ -21,6 +22,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/enquire" element={<EnquiryPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-otp" element={<VerifyOtpPage />} />
       <Route element={<ProtectedRoute />}>

@@ -7,6 +7,7 @@ const routes = [
   "Dashboard",
   "Residents",
   "Applications",
+  "Enquiries",
   "Bookings",
   "Rooms & Beds",
   "Allocations",
@@ -47,6 +48,7 @@ describe("admin sidebar", () => {
       </MemoryRouter>
     );
     expect(screen.getByRole("link", { name: "Applications" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Enquiries" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Bookings" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Announcements" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Reports" })).toBeInTheDocument();
