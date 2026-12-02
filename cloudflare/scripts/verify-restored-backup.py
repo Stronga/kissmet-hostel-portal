@@ -52,5 +52,5 @@ old_names = {row[0] for row in baseline.execute("SELECT name FROM d1_migrations"
 new_names = {row[0] for row in restored.execute("SELECT name FROM d1_migrations")}
 assert new_names - old_names == {args.migration}, "Unexpected migration ledger changes"
 result = {"backup_sha256": hashlib.sha256(args.backup.read_bytes()).hexdigest(), "original_table_data_equal": comparisons, "existing_schema_objects_preserved": True, "foreign_key_check": [], "integrity_check": "ok", "new_migration_entries": sorted(new_names - old_names), "remote_operations": False}
-args.report.write_text(json.dumps(result, indent=2), encoding="utf-8")
+args.report.write_text(json.dumps(result, indent=2), encoding="utf-8", newline="\n")
 print(json.dumps({"tables_compared": len(comparisons), "all_equal": True, "new_migration_entries": sorted(new_names - old_names), "integrity_check": "ok"}))
