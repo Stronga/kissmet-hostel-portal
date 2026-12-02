@@ -195,6 +195,7 @@ export function PaymentsPage() {
   }
 
   async function uploadSlip(payment: ResidentPayment, file: File | null) {
+    if(!instructions.some(i=>i.method===payment.method)){setActionError("This payment method is currently unavailable. Contact management.");return;}
     const slipError = validatePaymentSlip(file);
     if (slipError) {
       setActionError(slipError);
@@ -295,6 +296,7 @@ export function PaymentsPage() {
             <input
               className="sr-only"
               type="file"
+              disabled={!instructions.some(i=>i.method===payment.method)}
               accept="application/pdf,image/jpeg,image/png,image/webp"
               onChange={(event) =>
                 void uploadSlip(payment, event.currentTarget.files?.[0] ?? null)
