@@ -883,7 +883,7 @@ routes.post("/payments/:id/refund", requirePermission("refund:request"), async (
     // `reason` is preferred; `notes` is accepted for backward compatibility with existing clients.
     const reason = stringField(input, "reason", false, 2000) ?? stringField(input, "notes", false, 2000);
     const paymentId = Number(c.req.param("id"));
-    const refund = await refunds(c).requestRefund(c.get("authUser"), paymentId, { amountMinor: intField(input, "amountMinor", false), reason }) as { id?: number };
+    const refund = await refunds(c).requestRefund(c.get("authUser"), paymentId, { amountMinor: intField(input, "amountMinor", false), reason, exceptional: input.exceptional === true }) as { id?: number };
     await touch(c, [{ type: "payment", id: paymentId }, ...(refund?.id ? [{ type: "refund" as const, id: Number(refund.id) }] : [])]);
     return c.json(ok(refund), 201);
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }

@@ -162,40 +162,45 @@ export class RefundService {
       refundedMinor: refunded,
       openRefundMinor: openMinor,
       maintenanceFeeMinor,
-      refundableMinor: Math.min(paymentCap, bookingCap)
+      refundableMinor: Math.min(paymentCap, bookingCap),
+      exceptionalRefundableMinor: payment.status === "verified" ? Math.min(paymentCap, bookingCap + maintenanceFeeMinor) : 0
     };
   }
 
-  async requestRefund(actor: AuthUser, paymentId: number, input: { amountMinor?: number | null; reason?: string | null }) {
+  async requestRefund(actor: AuthUser, paymentId: number, input: { amountMinor?: number | null; reason?: string | null; exceptional?: boolean }) {
     const staffId = requireStaffId(actor);
+    const exceptional = input.exceptional === true;
+    if (exceptional && !hasPermission(actor.role, "refund:exception")) throw new Error("Forbidden");
     const reason = cleanText(input.reason, 2000);
     if (!reason) throw new Error("Refund reason required");
     const state = await this.refundable(paymentId);
     if (state.paymentStatus !== "verified") throw new Error("Invalid workflow transition");
+    const cap = exceptional ? state.exceptionalRefundableMinor : state.refundableMinor;
     // Nothing left (fully reserved by open requests or already paid out) is a conflict, not bad input.
-    if (input.amountMinor == null && state.refundableMinor <= 0) throw new Error(REFUND_EXCEEDS_ERROR);
-    const amount = input.amountMinor == null ? state.refundableMinor : Number(input.amountMinor);
+    if (input.amountMinor == null && cap <= 0) throw new Error(REFUND_EXCEEDS_ERROR);
+    const amount = input.amountMinor == null ? cap : Number(input.amountMinor);
     if (!Number.isInteger(amount) || amount <= 0) throw new Error("Invalid refund amount");
-    if (amount > state.refundableMinor) throw new Error(REFUND_EXCEEDS_ERROR);
+    if (amount > cap) throw new Error(REFUND_EXCEEDS_ERROR);
+    if (exceptional && amount <= state.refundableMinor) throw new Error("Exceptional refund must include the protected maintenance fee");
     const token = this.token();
     try {
       await this.repo.batch([
         {
-          sql: `INSERT INTO refunds (refund_number, payment_id, booking_id, resident_id, amount_minor, currency, status, reason, requested_by_staff_id, op_token)
-                SELECT seq.prefix || '-' || printf('%0' || seq.padding || 'd', seq.next_value), p.id, p.booking_id, p.resident_id, ?, p.currency, 'requested', ?, ?, ?
+          sql: `INSERT INTO refunds (refund_number, payment_id, booking_id, resident_id, amount_minor, currency, status, reason, requested_by_staff_id, op_token, exceptional)
+                SELECT seq.prefix || '-' || printf('%0' || seq.padding || 'd', seq.next_value), p.id, p.booking_id, p.resident_id, ?, p.currency, 'requested', ?, ?, ?, ?
                 FROM payments p JOIN refund_number_sequence seq ON seq.id = 1
                 WHERE p.id = ? AND p.status = 'verified'
                   AND ? + p.refunded_amount_minor + COALESCE((SELECT SUM(r.amount_minor) FROM refunds r WHERE r.payment_id = p.id AND r.status IN ('requested', 'approved')), 0) <= p.amount_minor
                   AND (
                     p.booking_id IS NULL
                     OR ? + COALESCE((SELECT SUM(r.amount_minor) FROM refunds r WHERE r.booking_id = p.booking_id AND r.status IN ('requested', 'approved', 'paid')), 0)
-                       + COALESCE((SELECT b.maintenance_fee_minor FROM bookings b WHERE b.id = p.booking_id), 0)
+                       + CASE WHEN ? = 1 THEN 0 ELSE COALESCE((SELECT b.maintenance_fee_minor FROM bookings b WHERE b.id = p.booking_id), 0) END
                        <= COALESCE((SELECT SUM(p2.amount_minor) FROM payments p2 WHERE p2.booking_id = p.booking_id AND p2.status = 'verified'), 0)
                   )`,
-          binds: [amount, reason, staffId, token, paymentId, amount, amount]
+          binds: [amount, reason, staffId, token, exceptional ? 1 : 0, paymentId, amount, amount, exceptional ? 1 : 0]
         },
         { sql: `UPDATE refund_number_sequence SET next_value = next_value + 1, updated_at = ${NOW_SQL} WHERE id = 1 AND EXISTS (SELECT 1 FROM refunds WHERE op_token = ?)`, binds: [token] },
-        auditFromRefund(actor, "admin.refund.requested", token, "json_object('paymentId', r.payment_id, 'bookingId', r.booking_id, 'refundNumber', r.refund_number, 'amountMinor', r.amount_minor, 'partial', CASE WHEN r.amount_minor < (SELECT amount_minor FROM payments WHERE id = r.payment_id) THEN json('true') ELSE json('false') END)")
+        auditFromRefund(actor, "admin.refund.requested", token, "json_object('paymentId', r.payment_id, 'bookingId', r.booking_id, 'refundNumber', r.refund_number, 'amountMinor', r.amount_minor, 'exceptional', CASE WHEN r.exceptional = 1 THEN json('true') ELSE json('false') END, 'maintenanceFeeMinor', COALESCE((SELECT maintenance_fee_minor FROM bookings WHERE id = r.booking_id), 0), 'partial', CASE WHEN r.amount_minor < (SELECT amount_minor FROM payments WHERE id = r.payment_id) THEN json('true') ELSE json('false') END)")
       ]);
     } catch (error) {
       if (/refund exceeds/i.test(String((error as Error).message))) throw new Error(REFUND_EXCEEDS_ERROR);

@@ -2,7 +2,7 @@ import { apiRequest } from "./client";
 import type { CreditNote, DataEnvelope, Refund, RefundPayoutMethod, RefundReport, RefundStatus } from "../types/api";
 
 /** Creates a refund REQUEST (partial when amountMinor is set, otherwise the full refundable remainder). */
-export async function requestRefund(paymentId: number, input: { amountMinor?: number; reason: string }) {
+export async function requestRefund(paymentId: number, input: { amountMinor?: number; reason: string; exceptional?: boolean }) {
   return (await apiRequest<DataEnvelope<Refund>>(`/admin/payments/${paymentId}/refund`, { method: "POST", body: JSON.stringify(input) })).data;
 }
 

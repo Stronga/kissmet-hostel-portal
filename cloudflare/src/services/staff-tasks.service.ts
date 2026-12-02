@@ -486,20 +486,21 @@ export class StaffTaskService {
   }
 
   private async refundTasks(id: number): Promise<TaskDraft[] | null> {
-    const row = await this.repo.first<{ id: number; refund_number: string; status: string }>(
-      "SELECT id, refund_number, status FROM refunds WHERE id = ?",
+    const row = await this.repo.first<{ id: number; refund_number: string; status: string; exceptional?: number }>(
+      "SELECT id, refund_number, status, exceptional FROM refunds WHERE id = ?",
       id
     );
     if (!row) return null;
     if (row.status !== "requested") return [];
+    const exceptional = Number(row.exceptional) === 1;
     return [{
       dedupeKey: `refund:${row.id}:approval`,
       category: "refund",
       kind: "refund_approval",
       subjectType: "refund",
       subjectId: row.id,
-      title: `Refund ${row.refund_number} awaiting approval`,
-      detail: "Requested",
+      title: exceptional ? `Exceptional refund ${row.refund_number} awaiting approval` : `Refund ${row.refund_number} awaiting approval`,
+      detail: exceptional ? "Includes the protected maintenance fee" : "Requested",
       priority: "high",
       status: "open",
       href: `/refunds?status=requested&record=${row.id}`
@@ -664,8 +665,8 @@ function refundApprovalSql() {
   return `SELECT
     'refund:' || r.id || ':approval',
     'refund', 'refund_approval', 'refund', r.id,
-    'Refund ' || r.refund_number || ' awaiting approval',
-    'Requested',
+    'Refund ' || r.refund_number || CASE WHEN r.exceptional = 1 THEN ' exceptional maintenance fee' ELSE '' END || ' awaiting approval',
+    CASE WHEN r.exceptional = 1 THEN 'Includes the protected maintenance fee' ELSE 'Requested' END,
     'high', 'open',
     '/refunds?status=requested&record=' || r.id,
     ${NOW}, ${NOW}, NULL, NULL
