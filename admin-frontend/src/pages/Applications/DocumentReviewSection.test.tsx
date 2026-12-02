@@ -1,3 +1,5 @@
+import { MemoryRouter } from "react-router-dom";
+import { AuthProvider } from "../../auth/AuthContext";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,13 +27,13 @@ describe("DocumentReviewSection", () => {
 
   it("shows a restricted-document notice without Ghana Card metadata", () => {
     render(<DocumentReviewSection documents={[]} hasRestrictedDocuments />);
-    expect(screen.getByText(/restricted identity document is on file/i)).toBeInTheDocument();
+    expect(screen.getByText(/restricted identity document/i)).toBeInTheDocument();
     expect(screen.queryByText(/Ghana Card/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/filename|\.png|r2_key/i)).not.toBeInTheDocument();
   });
 
   it("downloads through the staff API and surfaces a 403 without exposing file bytes", async () => {
-    render(<DocumentReviewSection documents={[student]} />);
+    render(<MemoryRouter><AuthProvider><DocumentReviewSection documents={[student]} /></AuthProvider></MemoryRouter>);
     expect(screen.getByText("student-card.pdf")).toBeInTheDocument();
     expect(screen.getByText(/Last accessed/)).toBeInTheDocument();
     expect(screen.getByText(/Manager Staff/)).toBeInTheDocument();

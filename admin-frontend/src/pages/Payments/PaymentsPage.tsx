@@ -61,7 +61,7 @@ export function PaymentsPage() {
     setError(null);
     try {
       const [{ payments: paymentRows, counts: nextCounts }, { bookings: bookingRows }, institutionRows, roomRows] = await Promise.all([
-        listPayments({ limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter, queue: queue || undefined, method: methodFilter, academicSessionId: searchParams.get("academicSessionId") ?? undefined, leasePeriodId: searchParams.get("leasePeriodId") ?? undefined }),
+        listPayments({ bookingId:searchParams.get("bookingId")??undefined, limit: pageSize, offset: nextOffset, search: nextSearch || undefined, status: statusFilter, queue: queue || undefined, method: methodFilter, academicSessionId: searchParams.get("academicSessionId") ?? undefined, leasePeriodId: searchParams.get("leasePeriodId") ?? undefined }),
         listBookings({ limit: 100, offset: 0 }),
         listInstitutions(),
         listRooms()

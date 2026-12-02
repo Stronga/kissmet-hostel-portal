@@ -68,14 +68,14 @@ export function BookingFinancialSummary({
         </div>
         <div>
           <dt className="text-xs text-text-secondary">Priced room</dt>
-          <dd className="font-medium">{room ? `${room.room_code}${room.room_name ? ` - ${room.room_name}` : ""} (capacity ${room.capacity})` : `Room #${booking.priced_room_id ?? "unknown"}`}</dd>
+          <dd className="font-medium">{room ? `${room.room_code}${room.room_name ? ` - ${room.room_name}` : ""} (capacity ${room.capacity})` : "Not selected — allocation happens later"}</dd>
         </div>
         <div>
           <dt className="text-xs text-text-secondary">Rate source</dt>
           <dd className="font-medium">
             {booking.lease_period_id != null
               ? "Lease rate card (snapshot)"
-              : (rate?.rate_code ?? `Rate #${booking.priced_room_rate_id ?? "unknown"}`)}
+              : (rate?.rate_code ?? "Previously agreed rate")}
           </dd>
         </div>
         <div>
@@ -129,10 +129,7 @@ export function BookingFinancialSummary({
           ) : null}
         </div>
       </div>
-      <p className="mt-2 text-xs text-text-secondary">
-        Captured agreement amounts are shown from the booking snapshot. Future rate-card edits do not rewrite agreed accommodation.
-        Verified Paid counts only payments with status verified.
-      </p>
+
     </section>
   );
 }

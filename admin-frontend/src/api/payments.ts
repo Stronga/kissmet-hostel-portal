@@ -1,8 +1,9 @@
 import { apiRequest } from "./client";
 import type { Booking, BookingPaymentSummary, DataEnvelope, ListEnvelope, Pagination, Payment, PaymentMethod, PaymentStatus } from "../types/api";
 
-export async function listPayments(params: { limit?: number; offset?: number; search?: string; status?: string; queue?: string; method?: string; academicSessionId?: string; leasePeriodId?: string } = {}): Promise<{ payments: Payment[]; pagination: Pagination; counts?: Record<string, number> }> {
+export async function listPayments(params: { bookingId?:string; limit?: number; offset?: number; search?: string; status?: string; queue?: string; method?: string; academicSessionId?: string; leasePeriodId?: string } = {}): Promise<{ payments: Payment[]; pagination: Pagination; counts?: Record<string, number> }> {
   const query = new URLSearchParams({ limit: String(params.limit ?? 25), offset: String(params.offset ?? 0) });
+  if(params.bookingId)query.set("bookingId",params.bookingId);
   if (params.search) query.set("search", params.search);
   if (params.status && params.status !== "all") query.set("status", params.status);
   if (params.queue) query.set("queue", params.queue);

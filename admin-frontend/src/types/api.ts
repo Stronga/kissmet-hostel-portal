@@ -90,6 +90,10 @@ export interface AcademicSession {
 }
 
 export interface Application {
+  mandatory_documents_verified?: number | boolean;
+  reviewer_name?: string | null;
+  linked_booking_id?: number | null;
+  legacy_document_review_status?: string | null;
   id: number;
   resident_id: number;
   academic_session_id: number | null;
@@ -106,6 +110,9 @@ export interface Application {
 }
 
 export interface IdentityDocument {
+  reviewer_name?: string | null;
+  verified_at?: string | null;
+  rejection_reason?: string | null;
   id: number;
   resident_id: number;
   document_type: "student_card" | "ghana_card" | "profile_photo" | "application_support" | "payment_slip" | "receipt_pdf" | "other";
@@ -275,6 +282,8 @@ export interface AvailabilityBed {
 }
 
 export interface BookingPaymentSummary {
+  pendingMinor?: number;
+  submittedMinor?: number;
   bookingId: number;
   bookingTotalMinor: number;
   maintenanceFeeMinor?: number | null;

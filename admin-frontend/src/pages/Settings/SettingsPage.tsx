@@ -1,3 +1,4 @@
+import { PaymentInstructions } from "./PaymentInstructions";
 import { FormEvent, useEffect, useState } from "react";
 import { getSettings, updateAllocationNoticeDays, updateApplicationAvailability, updateGeneralSettings, updatePaymentConfirmation } from "../../api/settings";
 import { useAuth } from "../../auth/AuthContext";
@@ -127,6 +128,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Settings" eyebrow="Administration" description="Manage global Kissmet Hostel configuration and review externally configured services." />
+      <PaymentInstructions canWrite={canWrite}/>
       {success ? <p className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success">{success}</p> : null}
       {formError ? <ErrorState message={formError} /> : null}
 

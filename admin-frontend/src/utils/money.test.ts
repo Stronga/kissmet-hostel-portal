@@ -11,5 +11,14 @@ describe("money input utilities", () => {
   it("rejects invalid money values", () => {
     expect(() => parseMoneyToMinorUnits("12.345")).toThrow("valid amount");
     expect(() => parseMoneyToMinorUnits("abc")).toThrow("valid amount");
+    expect(() => parseMoneyToMinorUnits("1,2")).toThrow("valid amount");
   });
+});
+
+describe("STR2-023 financial input safety",()=>{
+ it("rejects rounding ambiguity and unsafe integer amounts",()=>{
+  expect(()=>parseMoneyToMinorUnits("1.005")).toThrow();
+  expect(()=>parseMoneyToMinorUnits("900719925474099.99")).toThrow();
+  expect(parseMoneyToMinorUnits("1010.01")).toBe(101001);
+ });
 });

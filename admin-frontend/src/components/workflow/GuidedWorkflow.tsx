@@ -27,9 +27,9 @@ export function GuidedWorkflow({ subjectType, subjectId }: { subjectType: string
   }
 
   return (
-    <section className="rounded border border-border p-3" aria-label="Workflow guidance">
+    <section className="rounded-xl bg-white p-4" aria-label="Workflow guidance">
       <h3 className="text-sm font-semibold text-text-primary">Workflow</h3>
-      <p className="mt-1 text-xs text-text-secondary">Current status: {workflow.status}. The next step stays an explicit confirmed action.</p>
+
       <div className="mt-3">
         <WorkflowSteps steps={workflow.steps.map((step) => ({ id: step.id, label: step.label, state: step.state, detail: step.detail ?? undefined }))} />
       </div>
@@ -41,7 +41,7 @@ export function GuidedWorkflow({ subjectType, subjectId }: { subjectType: string
         </p>
       ) : <p className="mt-3 text-sm text-text-secondary">No further action is required for this status.</p>}
       {workflow.blockers.length ? <ul className="mt-2 list-disc pl-5 text-sm text-text-primary">{workflow.blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}</ul> : null}
-      {workflow.dependencies?.length ? <p className="mt-2 text-xs text-text-secondary">{workflow.dependencies.join(" ")}</p> : null}
+
     </section>
   );
 }

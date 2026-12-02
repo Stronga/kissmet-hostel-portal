@@ -58,7 +58,8 @@ export async function listRoomRates() {
 
 export async function createBookingFromRateCard(input: {
   applicationId: number;
-  roomId: number;
+  roomId?: number | null;
+  roomTypeId?: number | null;
   leasePeriodId: number;
   occupancyCapacity?: number;
   maintenanceFeeMinor?: number;
