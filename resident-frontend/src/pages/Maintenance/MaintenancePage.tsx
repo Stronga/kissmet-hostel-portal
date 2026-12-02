@@ -108,7 +108,7 @@ export function MaintenancePage() {
 
   return (
     <>
-      <PageHeader title="Maintenance" description="Report an issue once you have a current room allocation. The server checks that before the request is stored." />
+      <PageHeader title="Maintenance" description="Report and track hostel maintenance issues." />
       {actionError ? <div className="mb-5"><ErrorState title="Request not submitted" message={actionError} /></div> : null}
       {actionSuccess ? <div className="mb-5 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm font-semibold text-success">{actionSuccess}</div> : null}
 

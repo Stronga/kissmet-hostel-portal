@@ -50,7 +50,7 @@ export function AnnouncementsPage() {
 
   return (
     <>
-      <PageHeader title="Announcements" description="Notices for your stage. Applicants, approved applicants, and residents each see their own notices, plus notices sent to everyone." />
+      <PageHeader title="Announcements" description="Published hostel notices for residents." />
       {error ? (
         <ErrorState message={error} onRetry={() => void load()} />
       ) : announcements.length === 0 ? (
