@@ -135,6 +135,11 @@ binding = "DOCUMENTS"
 # Private bucket — no public access / public bucket URL / custom domain. Worker binding only.
 bucket_name = "kissmet-hostel-staging-documents"
 
+# Named environments do not inherit the top-level [triggers] block.
+# 00:15 UTC is 00:15 in Africa/Accra. This schedules allocation expiry on the staging Worker only.
+[env.staging.triggers]
+crons = ["15 0 * * *"]
+
 # --- production ---
 [env.production]
 name = "kissmet-hostel-api-production"

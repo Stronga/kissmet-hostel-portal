@@ -1145,7 +1145,7 @@ The readiness note is `docs/SECOND_ROUND_READINESS_REPORT.md`.
 
 ## Phase 7a — resident visual parity with `main` at `810e389e`
 
-The resident shell, home, journey, next action, and need-help card are the components already on `main` at `810e389e`. Phase 4 and 5 kept those components and added lifecycle behaviour inside them. Announcement and maintenance page descriptions are the `810e389e` sentences again. Stage filtering and the allocation check stay on the server. New controls (gender, room type, withdraw, resubmit, corrections) use the existing resident `Button`, `FormField`, and `Card` styles.
+That comparison used the wrong baseline. `810e389e` already contains the Phase 1 resident layout. The owner’s marked-up screen matches that layout. Phase 7e restores the resident portal to the parent of Phase 1 instead. The Phase 7a copy changes are superseded by that restoration.
 
 ## Phase 6 non-actions
 
@@ -1168,5 +1168,17 @@ Branched from Phase 7c. Migration `0031_allocation_expiry.sql`. A daily cron at 
 `react-router-dom` is `7.18.7` in both frontends. `ws` is overridden to `8.23.1` in the Worker, admin, and resident packages. The readiness note is `docs/SECOND_ROUND_READINESS_REPORT.md`.
 
 ## Phase 7d non-actions
+
+This pull request did not merge the stack. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
+
+## Phase 7e — resident visual restoration to `557b7d48^`
+
+Branched from Phase 7d. Visual only. The resident portal again uses the pre-Phase-1 shell, Poppins, logo images, local button, and the earlier palette. It does not import the admin design system. Admin is unchanged. Phase 2–6 and D11–D13 behaviour stays: stage navigation, next action, application lifecycle, corrections, resubmit, withdraw, room type, booking, payment, eligibility, history, gender, availability messaging, and the enquiry page. Those controls use the restored components.
+
+The staging Worker cron is configured on `[env.staging.triggers]`, because a named environment does not inherit the top-level cron. The full lifecycle seed is not for the existing staging database. `cloudflare/scripts/staging-room-type-fixture.mjs` can insert one `SYN-SHARED` room type, id `9001`, and aborts if that id or code exists. It refuses a remote apply. The same catalog can be added from Admin Setup, Room Types.
+
+Worker tests: 602 passed. Admin: 275 passed. Resident: 194 passed. Typechecks, both builds, and dependency audits passed.
+
+## Phase 7e non-actions
 
 This pull request did not merge the stack. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
