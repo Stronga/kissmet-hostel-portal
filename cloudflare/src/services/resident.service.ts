@@ -612,10 +612,9 @@ export class ResidentService {
       { key: "phone", label: "Verify your phone", ready: Boolean(profile.phone_verified_at), href: "/profile" },
       { key: "name", label: "Complete your name", ready: Boolean(profile.first_name && profile.last_name), href: "/profile" },
       { key: "gender", label: "Record accommodation gender", ready: Boolean(profile.gender), href: "/profile" },
-      student
-        ? { key: "student_card", label: "Upload a Student Card", ready: has("student_card"), href: "/documents" }
-        : { key: "ghana_card", label: "Upload a Ghana Card", ready: has("ghana_card") || Boolean(profile.has_ghana_card_number), href: "/documents" }
+      { key: "ghana_card", label: "Upload a Ghana Card", ready: has("ghana_card") || Boolean(profile.has_ghana_card_number), href: "/documents" }
     ];
+    if (student) items.push({ key: "student_card", label: "Upload a Student Card", ready: has("student_card"), href: "/documents" });
     const types = await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM room_types WHERE status = 'active'");
     if (Number(types?.total ?? 0) > 0) {
       items.push({ key: "room_type", label: "Choose a preferred room type", ready: Boolean(app.preferred_room_type_id), href: "/application" });

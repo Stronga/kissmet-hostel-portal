@@ -131,22 +131,28 @@ export function createSqlJsD1(db: Database): D1Database {
     };
     return stmt;
   };
+  let queue: Promise<unknown> = Promise.resolve();
   return {
     prepare(sql: string) {
       return wrap(sql) as unknown as D1PreparedStatement;
     },
-    // D1 runs a batch as one SQL transaction: all statements commit together or none do.
-    batch: async (statements: Array<{ run(): Promise<unknown> }>) => {
-      db.run("BEGIN");
-      try {
-        const results = [];
-        for (const statement of statements) results.push(await statement.run());
-        db.run("COMMIT");
-        return results;
-      } catch (error) {
-        db.run("ROLLBACK");
-        throw error;
-      }
+    // D1 serialises writes and runs each batch as one transaction. Mirror both so two
+    // overlapping refunds cannot both pass the refundable check.
+    batch: (statements: Array<{ run(): Promise<unknown> }>) => {
+      const next = queue.then(async () => {
+        db.run("BEGIN");
+        try {
+          const results = [];
+          for (const statement of statements) results.push(await statement.run());
+          db.run("COMMIT");
+          return results;
+        } catch (error) {
+          try { db.run("ROLLBACK"); } catch { /* the failed statement already aborted the transaction */ }
+          throw error;
+        }
+      });
+      queue = next.then(() => undefined, () => undefined);
+      return next;
     },
     exec: async () => ({ count: 0, duration: 0 }),
   } as unknown as D1Database;
