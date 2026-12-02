@@ -12,11 +12,12 @@ Local validation only. Nothing in this report was deployed, merged, or applied t
 | D8 enquiry part of AUX-17, receipt issue search | Delivered on the open stack | PR #36. Not merged. |
 | AUX-24, AUX-25, AUX-26, AUX-27, AUX-28, AUX-29 navigation, room-type catalog | Delivered on the open stack | PR #38. Not merged. |
 | AUX-29 service enforcement, AUX-30, AUX-31, stage announcements | Delivered on the open stack | PR #39. Not merged. |
-| AUX-23 public Apply Now | Outstanding | Coming-soon page is unchanged. Owner decision still pending. |
-| AUX-31 exception | Protection is in place. An audited way to refund the protected fee was not added. | Recorded under D1. Not built. |
+| D11 / AUX-23 public Apply Now | Delivered on the open stack | PR #42. Coming-soon Apply Now and Make an Enquiry use environment-specific portal URLs. New applications obey open, closed, and upcoming. Existing applications and enquiries stay independent. |
+| D12 / AUX-31 exception | Delivered on the open stack | PR #43. Ordinary refunds still stop at the maintenance fee. An exceptional refund needs `refund:exception`, a reason, and a different approver. |
+| D13 allocation expiry | Delivered on this pull request | Migration `0031`. Daily cron queues internet revocation and a departure task. The bed stays assigned until staff confirm departure. |
 | §16 capture tool as an npm script | Outstanding | Screenshots for this round were taken with a local script. Puppeteer is not a project dependency. |
 
-Phase 6 did not mark an ID complete because a shared component exists. The only product change in this pull request is the student requirements checklist, which now names the Ghana Card that submit already required.
+Phase 6 added the Ghana Card line to the student requirements checklist. Submit already required it. D11, D12, and D13 are the later rows in the table above.
 
 ## 2. Pull requests
 
@@ -26,24 +27,33 @@ Phase 6 did not mark an ID complete because a shared component exists. The only 
 | #36 | `cursor/phase-3b-public-enquiries-9f92` | On #35 | Open. Not merged. |
 | #38 | `cursor/phase-4-resident-lifecycle-9f92` | On #36 | Open. Not merged. |
 | #39 | `cursor/phase-5-resident-services-9f92` | On #38 | Open. Not merged. |
-| This Phase 6 PR | `cursor/phase-6-integration-validation-2069` | On #39 | Open. Not merged. |
+| #40 | `cursor/phase-6-integration-validation-2069` | On #39 | Open. Not merged. |
+| #41 | `cursor/phase-7a-resident-visual-2069` | On #40 | Open. Not merged. |
+| #42 | `cursor/phase-7b-apply-now-2069` | On #41 | Open. Not merged. |
+| #43 | `cursor/phase-7c-exceptional-refunds-2069` | On #42 | Open. Not merged. |
+| This Phase 7d PR | `cursor/phase-7d-allocation-expiry-2069` | On #43 | Open. Not merged. |
 
-#34 is the only programme PR already on `main`. Do not merge these five from this work.
+`origin/main` is still `810e389e`, the Phase 2 merge. The stack is linear: #35 is based on `main`, and each later pull request is based on the previous head. Nothing on `main` has landed after `810e389e`, so the stack does not need a rebase. Merge from the bottom: #35, #36, #38, #39, #40, #41, #42, #43, then this pull request. Do not merge out of order. Do not merge from this work.
 
 ## 3. Migration inventory
 
-Local files only. `0026` does not exist. The fee is read from `bookings.maintenance_fee_minor`.
+`0026` was never created. That is intentional. The protected fee is read from `bookings.maintenance_fee_minor`, which already exists. There is no missing or failed `0026` row.
 
-| File | On `main` | On this stack | Remote |
-|---|---|---|---|
-| 0001–0022 | Yes | Yes | Not touched from this programme |
-| `0023_staff_tasks.sql` | Yes, PR #34 | Yes | Not applied from this programme |
-| `0024_application_lifecycle.sql` | No | Yes | Not applied |
-| `0025_room_type_catalog.sql` | No | Yes | Not applied. No seed rows. |
-| `0027_accommodation_enquiries.sql` | No | Yes | Not applied |
-| `0028_stage_announcements_and_refund_fee.sql` | No | Yes | Not applied |
+Staging D1 `kissmet-hostel-staging` (`958f10b6-a7a6-4943-8c20-afe9b97e6388`) was read by the owner on 1 December 2026. `d1_migrations` contains ids 1–22, `0001_canonical_schema.sql` through `0022_refund_records_credit_notes.sql`. The last applied timestamp is 2026-11-23 07:26:14 UTC. This programme did not query or change that database. `0023` and everything after it are pending.
 
-Filename order applies 0024, then 0025, then 0027, then 0028. There is no 0026 to skip other than its absence.
+| File | On `main` | Pending on staging |
+|---|---|---|
+| 0001–0022 | Yes | Applied. Ids 1–22. Leave these rows in place. |
+| `0023_staff_tasks.sql` | Yes | Pending |
+| `0024_application_lifecycle.sql` | No | Pending |
+| `0025_room_type_catalog.sql` | No | Pending. Adds an empty catalog. |
+| `0027_accommodation_enquiries.sql` | No | Pending |
+| `0028_stage_announcements_and_refund_fee.sql` | No | Pending |
+| `0029_application_availability.sql` | No | Pending. D11. |
+| `0030_exceptional_maintenance_fee_refund.sql` | No | Pending. D12. |
+| `0031_allocation_expiry.sql` | No | Pending. D13. |
+
+Apply that list in filename order. The absent `0026` is not a step.
 
 ## 4. API and config changes in this pull request
 
@@ -132,30 +142,69 @@ Staff password for every role, local fixture only: `Synthetic-Phase6-Staff-01`. 
 
 ## 10. Proposed staging deployment
 
-Do this only after the owner accepts the open decisions in section 12. This report does not perform it.
+Do not run this until the owner gives a separate authorization. This report does not merge, deploy, apply a remote migration, send SMS, or contact the Pi or MikroTik.
 
-1. Export the staging D1 database before any migration. Keep that export until the new Worker has been checked.
-2. Merge the stack from the bottom: #35, then #36, then #38, then #39, then this pull request. Do not merge out of order.
-3. Apply staging D1 migrations in filename order, and only the ones not already applied: `0023` if staging does not have it yet, then `0024`, `0025`, `0027`, `0028`. There is no `0026`.
-4. Deploy the Worker, then the admin Pages project, then the resident Pages project. Do not point them at production.
-5. Load `cloudflare/seeds/lifecycle-synthetic.sql` only into the staging database, and only with an explicit local-or-staging decision. Do not load it into production. Do not run `install.sh`, `upgrade.sh`, or `d1 migrations list --remote` from this programme.
-6. Sign in as `syn.manager` and as the current-resident fixture. Confirm one activity task, one protected-fee refund refusal, and that a future allocation cannot open maintenance.
+Staging already has accounts. Keep them. Do not load `cloudflare/seeds/lifecycle-synthetic.sql` into this staging database. The file is a synthetic fixture with fixed primary keys, labelled SYNTHETIC, and it refuses `--remote`. It would collide with the accounts already there. Use it only against an empty local database, or a new empty database created for that purpose.
+
+1. Export staging D1 `958f10b6-a7a6-4943-8c20-afe9b97e6388` and keep that file until the new Worker has been checked. The export includes `d1_migrations` ids 1–22 and the existing accounts.
+2. Merge from the bottom: #35, #36, #38, #39, #40, #41, #42, #43, then this pull request.
+3. Apply only the pending files, in filename order: `0023_staff_tasks.sql`, `0024_application_lifecycle.sql`, `0025_room_type_catalog.sql`, `0027_accommodation_enquiries.sql`, `0028_stage_announcements_and_refund_fee.sql`, `0029_application_availability.sql`, `0030_exceptional_maintenance_fee_refund.sql`, `0031_allocation_expiry.sql`. There is no `0026`.
+4. Deploy the Worker to the staging environment only. The daily cron is `15 0 * * *`. Africa/Accra is UTC year-round, so that is 00:15 hostel time. The cron sets `expired_at`, reconciles resident status, opens a departure task, and sets an internet account to `sync_status = pending`. It does not call MikroTik and it does not mark the account suspended.
+5. Deploy the admin Pages project, then the resident Pages project, both to their staging projects. Staging portal is `https://staging-portal.kissmetgroup.org` and staging API is `https://staging-api.kissmetgroup.org`. Production stays `https://portal.kissmetgroup.org` and `https://api.kissmetgroup.org`.
+6. Publish the coming-soon site only to the staging host. `www/portal-links.js` sends a host containing `staging` to the staging portal, and the production hostnames to the production portal. Any other host, including local preview, uses `http://localhost:5174`. Apply Now goes to `/register`. Make an Enquiry stays `/enquire`.
+7. Check an existing staging account can still sign in. Check a closed application period rejects a new application and still accepts a correction on an existing one. Check an ordinary refund still stops at the maintenance fee. Check a date-expired allocation remains `active` until Confirm departure.
 
 ## 11. Migration safety and recovery
 
-Take a D1 export before 0024. 0024 rebuilds `applications`. 0025 adds an empty catalog and one nullable column. 0027 adds `accommodation_enquiries`. 0028 rebuilds the announcement audience check and adds `refunds_protect_maintenance_fee`. None of them delete payments, bookings, receipts, refunds, or credit notes.
+`cloudflare/tests/phase7-recovery.test.ts` exports a database that has only `0001`–`0022`, restores those bytes, and checks the inserted user is still there and `staff_tasks` does not exist yet. The same test then applies the full local chain and checks the head is `0031` and the refund trigger exists. That is a local sql.js copy, not the staging database.
 
-If a migration fails, stop. Do not continue to the next file. Restore the export taken in step 1 of section 10, then deploy the previous Worker build. Do not hand-edit a half-applied table. 0028’s trigger will reject a new refund that spends the protected fee. Refund rows that already exist are not rewritten.
+If a staging migration fails, stop. Do not apply the next file. Restore the export from step 1. Restoring that export returns `d1_migrations` to ids 1–22 and returns the existing accounts. Deploy the Worker that is already on staging today, which matches that schema. Do not hand-edit a half-applied table.
 
-Rolling back the code without rolling back 0028 leaves the trigger in place, which is the stricter rule. Rolling back 0028 without rolling back the code lets the service and the database disagree. Restore both together.
+`0024` rebuilds `applications`. Take the export before it, not after. `0025` adds an empty catalog and a nullable column. `0027` adds `accommodation_enquiries`. `0028` rebuilds the announcement audience check and adds the fee trigger. `0029` adds application-availability columns with defaults. `0030` adds `refunds.exceptional` with default 0 and replaces the fee trigger so only an exceptional row may include the fee. `0031` adds `allocations.expired_at`, `allocations.departure_confirmed_at`, `resident_internet_accounts.revocation_requested_at`, and `system_settings.allocation_notice_days` default 14. None of these delete users, staff, payments, bookings, receipts, refunds, or credit notes.
 
-## 12. Known limitations and unresolved decisions
+Compatibility:
 
-1. Public Apply Now on the coming-soon site is still out. The owner has not chosen that entry.
-2. There is no audited way to refund the protected maintenance fee. D1 allows a separate exception. This stack does not invent the approver or the route.
-3. An allocation whose end date has passed stays `active` until staff end it. The person becomes `past_resident` and loses room, maintenance, and internet. The bed stays occupied in the active-allocation count until staff end the row.
-4. Occupied beds count every `active` allocation, including future-dated and date-expired rows. Active Residents counts people whose stay covers today. Those two numbers are meant to differ.
-5. A past resident who still has a completed booking is `past_resident` in the database and `approved_applicant` in `GET /resident/me/portal-access`. Booking and payment modules stay available. A cancelled booking does not, although `GET /resident/me/payments` still returns that resident’s rows.
-6. Reception has `payment:read` and `payment:write` in the existing permission list. The sidebar does not show Payments to reception. This pull request does not change that permission.
-7. The requirements checklist and submit both require a Ghana Card for students. That was already the submit rule. The API checklist omitted it until this pull request.
-8. Screenshot capture is a local script, not an npm dependency, and the pages were filled from a fixture API. It does not replace the Worker integration test.
+| Rollback | What still works |
+|---|---|
+| New schema, previous Worker | A Worker from before `0029` does not select the new settings columns, so the extra columns are unused. Refund inserts that omit `exceptional` use default 0 and stay fee-protected. The cron is absent, so expiry does not run. |
+| New Worker, schema still at 0022 | Settings, activity, applications, enquiries, refunds, and the cron fail because `0023`–`0031` are missing. Apply the pending migrations before deploying this Worker. |
+| New admin or resident frontend, previous Worker | Application availability, exceptional refund, allocation notice, and confirm-departure return 404. Deploy the Worker before the frontends. |
+| Previous frontends, new Worker | Existing screens ignore the new fields. Apply Now appears only after the coming-soon site is published. |
+
+Rolling the Worker back without restoring the database leaves the stricter refund trigger in place. Rolling the database back without rolling the Worker back makes the new routes fail. Restore both together.
+
+## 12. Known limitations
+
+1. Apply Now, the exceptional refund, and allocation expiry are on the open stack. They are not on staging until the deployment above is authorized.
+2. A passed end date does not free the bed. Confirm departure, or the existing End allocation action, is what sets the row to `ended`.
+3. Internet revocation stays `pending` until the connector confirms it. This cron does not call the connector and does not report success.
+4. Occupied beds count every `active` allocation, including future-dated and date-expired rows. Active Residents counts people whose stay covers today.
+5. A past resident who still has a completed booking is `past_resident` in the database and `approved_applicant` in `GET /resident/me/portal-access`.
+6. Reception has `payment:read` and `payment:write`. The sidebar does not show Payments to reception. That permission is unchanged.
+7. The notice period defaults to 14 days and is editable by Super Admin at Settings. `0` means a notice opens only on the end date.
+8. Screenshot capture is a local script, not an npm dependency.
+
+## 13. Dependency and package audit
+
+Checked after the lockfile updates on this branch. `npm audit` and `npm audit --omit=dev` are clean in the Worker, admin, and resident packages.
+
+| Advisory | Severity | Affected | Where it was | Runtime | Action |
+|---|---|---|---|---|---|
+| GHSA-2rq8-3rm6-2w8f React Router unbounded route-manifest path expansion during SSR | High | `react-router` `>=7.0.0 <7.18.5` | Admin and resident, through `react-router-dom` | Shipped in the browser bundle. These apps are Vite SPAs and do not run the SSR document path. | `react-router-dom` is now `7.18.7`, which depends on a patched `react-router`. |
+| GHSA-qhgm-jj2j-75wj React Router prototype pollution via the vendored turbo-stream deserializer | High | `react-router` `>=7.0.0 <7.18.5` | Same packages | Shipped in the browser bundle. | Closed by the same `7.18.7` bump. |
+| GHSA-mjj8-rxh9-q8f5 React Router XSS in meta-refresh HTML attributes | Moderate | `react-router` `>=7.11.0 <7.18.4` | Same packages | Shipped in the browser bundle. | Closed by the same `7.18.7` bump. |
+| GHSA-37g9-w4hg-h9qr `ws` memory exhaustion from unbounded automatic pong responses | High | `ws` `8.0.0`–`8.22.2`. Patched in `8.23.0`. | Admin and resident through `jsdom`. Worker through `wrangler` / `miniflare`. | Not in the deployed Worker isolate and not in the Pages bundles. It runs in Vitest and in local Wrangler. | Each package.json overrides `ws` to `8.23.1`. Wrangler was not downgraded. |
+
+## 14. Checks on this branch
+
+| Check | Result |
+|---|---|
+| Worker `vitest run` | 601 passed, 50 files. |
+| `tsc --noEmit` | Passed in the Worker, admin, and resident packages. |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | Passed for admin and resident. Not a deploy. |
+| `npm audit` and `npm audit --omit=dev` | 0 in the Worker, admin, and resident packages. |
+| Admin `vitest run` | 275 passed, 34 files, including `react-router-dom` 7.18.7. |
+| Resident `vitest run` | 194 passed, 25 files, including `react-router-dom` 7.18.7. |
+| D12 | `tests/phase7-exceptional-refund.test.ts` passed. |
+| D13 | `tests/phase7-allocation-expiry.test.ts` passed. A second cron pass does not duplicate the revocation. Confirm departure ends the row and completes the task. |
+| Recovery | `tests/phase7-recovery.test.ts` passed. |

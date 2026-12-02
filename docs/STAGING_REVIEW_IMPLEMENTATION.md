@@ -1150,3 +1150,23 @@ The resident shell, home, journey, next action, and need-help card are the compo
 ## Phase 6 non-actions
 
 This pull request did not merge #35, #36, #38, #39, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.
+
+## Phase 7b — D11 Apply Now
+
+Branched from Phase 7a. Migration `0029_application_availability.sql`. Public Apply Now on `www/` keeps Make an Enquiry. The link script sends a staging host to the staging portal and the production hostnames to the production portal. New applications are refused while availability is closed or upcoming. Submit, corrections, and enquiries are unchanged. PR #42. Not merged. Not applied remotely.
+
+## Phase 7c — D12 exceptional maintenance-fee refund
+
+Branched from Phase 7b. Migration `0030_exceptional_maintenance_fee_refund.sql`. Ordinary refunds still stop at `bookings.maintenance_fee_minor`. `refund:exception` is required to include that fee, the reason is mandatory, and the approver must be a different person, including when the requester is Super Admin. The amount still cannot exceed verified funds. Payout still writes a reference and a credit note. PR #43. Not merged. Not applied remotely.
+
+## Phase 7d — D13 allocation expiry
+
+Branched from Phase 7c. Migration `0031_allocation_expiry.sql`. A daily cron at 00:15 UTC, which is 00:15 in Africa/Accra, marks `expired_at`, reconciles resident status, opens a departure task, and queues internet revocation as `pending`. It does not end the allocation, free the bed, call MikroTik, or report the revocation as complete. Staff confirm departure with `POST /admin/allocations/:id/confirm-departure`. Super Admin can set the notice window from 0 to 90 days. The default is 14.
+
+`0026` remains unused. Staging D1 `958f10b6-a7a6-4943-8c20-afe9b97e6388` has applied ids 1–22 only. Pending work starts at `0023` and includes `0029`, `0030`, and `0031`. The synthetic seed is not for that database.
+
+`react-router-dom` is `7.18.7` in both frontends. `ws` is overridden to `8.23.1` in the Worker, admin, and resident packages. The readiness note is `docs/SECOND_ROUND_READINESS_REPORT.md`.
+
+## Phase 7d non-actions
+
+This pull request did not merge the stack. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik.

@@ -55,6 +55,9 @@ const EXPECTED_MIGRATIONS = [
   "0025_room_type_catalog.sql",
   "0027_accommodation_enquiries.sql",
   "0028_stage_announcements_and_refund_fee.sql",
+  "0029_application_availability.sql",
+  "0030_exceptional_maintenance_fee_refund.sql",
+  "0031_allocation_expiry.sql",
 ];
 
 const BOOKING_REQUIRED_COLS = [
@@ -195,7 +198,7 @@ describe("Stage 2L-L migration chain & schema consistency", () => {
     expect(files).toEqual(EXPECTED_MIGRATIONS);
     // After the 2L-L chain: the pre-Pi additive heartbeat table, the additive password-rotation columns,
     // the additive refund-records/credit-notes tables, and the staff task tables (Phase 2).
-    expect(files.filter((f) => f > "0019_agreement_aware_allocations.sql")).toEqual(["0020_connector_heartbeats.sql", "0021_staff_password_rotation.sql", "0022_refund_records_credit_notes.sql", "0023_staff_tasks.sql", "0024_application_lifecycle.sql", "0025_room_type_catalog.sql", "0027_accommodation_enquiries.sql", "0028_stage_announcements_and_refund_fee.sql"]);
+    expect(files.filter((f) => f > "0019_agreement_aware_allocations.sql")).toEqual(["0020_connector_heartbeats.sql", "0021_staff_password_rotation.sql", "0022_refund_records_credit_notes.sql", "0023_staff_tasks.sql", "0024_application_lifecycle.sql", "0025_room_type_catalog.sql", "0027_accommodation_enquiries.sql", "0028_stage_announcements_and_refund_fee.sql", "0029_application_availability.sql", "0030_exceptional_maintenance_fee_refund.sql", "0031_allocation_expiry.sql"]);
 
     const db = await openMigratedDatabase();
     const bookingCols = all<{ name: string }>(db, `PRAGMA table_info(bookings)`).map((c) => String(c.name));

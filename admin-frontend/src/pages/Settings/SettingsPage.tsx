@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { getSettings, updateApplicationAvailability, updateGeneralSettings, updatePaymentConfirmation } from "../../api/settings";
+import { getSettings, updateAllocationNoticeDays, updateApplicationAvailability, updateGeneralSettings, updatePaymentConfirmation } from "../../api/settings";
 import { useAuth } from "../../auth/AuthContext";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { ErrorState } from "../../components/common/ErrorState";
@@ -148,6 +148,7 @@ export function SettingsPage() {
       </section>
 
       <ApplicationAvailabilitySection initial={settings.applicationAvailability} canWrite={canWrite} onSaved={() => void load()} onError={setFormError} />
+      <AllocationNoticeSection initial={settings.allocationNoticeDays ?? 14} canWrite={canWrite} onSaved={() => void load()} onError={setFormError} />
 
       <section className="rounded-token border border-border bg-surface p-4">
         <h2 className="text-lg font-semibold text-text-primary">Academic</h2>
@@ -196,7 +197,7 @@ export function SettingsPage() {
 }
 
 function ApplicationAvailabilitySection({ initial, canWrite, onSaved, onError }: { initial?: { status?: string; note?: string | null; opensOn?: string | null }; canWrite: boolean; onSaved: () => void; onError: (message: string | null) => void }) {
-  const [status, setStatus] = useState(initial?.status === "closed" || initial?.status === "upcoming" ? initial.status : "open");
+  const [status, setStatus] = useState<"open" | "closed" | "upcoming">(initial?.status === "closed" || initial?.status === "upcoming" ? initial.status : "open");
   const [note, setNote] = useState(initial?.note ?? "");
   const [opensOn, setOpensOn] = useState(initial?.opensOn ?? "");
   const [saving, setSaving] = useState(false);
@@ -206,7 +207,7 @@ function ApplicationAvailabilitySection({ initial, canWrite, onSaved, onError }:
       <p className="mt-1 text-sm text-text-secondary">Closed and upcoming periods stop new applications. People who already have an application can still correct and resubmit it. Enquiries stay open.</p>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         <label className="block text-sm font-medium text-text-primary">Status
-          <select aria-label="Application availability" value={status} disabled={!canWrite} onChange={(event) => setStatus(event.target.value)} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted">
+          <select aria-label="Application availability" value={status} disabled={!canWrite} onChange={(event) => setStatus(event.target.value as "open" | "closed" | "upcoming")} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted">
             <option value="open">Open</option>
             <option value="closed">Closed</option>
             <option value="upcoming">Upcoming</option>
@@ -224,6 +225,25 @@ function ApplicationAvailabilitySection({ initial, canWrite, onSaved, onError }:
         onError(null);
         void updateApplicationAvailability({ status, note: note || null, opensOn: status === "upcoming" ? opensOn : null }).then(() => onSaved()).catch((err: unknown) => onError(err instanceof Error ? err.message : "Unable to save application availability.")).finally(() => setSaving(false));
       }} className="mt-4 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Save application availability</button> : <ReadOnlyNote />}
+    </section>
+  );
+}
+
+function AllocationNoticeSection({ initial, canWrite, onSaved, onError }: { initial: number; canWrite: boolean; onSaved: () => void; onError: (message: string | null) => void }) {
+  const [days, setDays] = useState(String(initial));
+  const [saving, setSaving] = useState(false);
+  return (
+    <section className="rounded-token border border-border bg-surface p-4">
+      <h2 className="text-lg font-semibold text-text-primary">Allocation expiry notice</h2>
+      <p className="mt-1 text-sm text-text-secondary">Open a follow-up this many days before an allocation end date. Passing the end date does not free the bed. Staff confirm departure after the person leaves.</p>
+      <label className="mt-4 block text-sm font-medium text-text-primary">Days
+        <input aria-label="Allocation notice days" type="number" min={0} max={90} value={days} disabled={!canWrite} onChange={(event) => setDays(event.target.value)} className="mt-1 w-32 rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted" />
+      </label>
+      {canWrite ? <button type="button" disabled={saving} onClick={() => {
+        setSaving(true);
+        onError(null);
+        void updateAllocationNoticeDays(Number(days)).then(() => onSaved()).catch((err: unknown) => onError(err instanceof Error ? err.message : "Unable to save the allocation notice.")).finally(() => setSaving(false));
+      }} className="mt-4 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Save allocation notice</button> : <ReadOnlyNote />}
     </section>
   );
 }

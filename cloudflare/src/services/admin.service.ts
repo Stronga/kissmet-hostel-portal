@@ -4,6 +4,7 @@ import type { AuthUser } from "../auth/context";
 import { AdminRepository } from "../repositories/admin.repository";
 import { assertGenderEligible, evaluateGenderEligibility, genderEligibleRoomSql, isGenderCorrectionReason, isResidentGender, restrictedRoomGender, type GenderCorrectionReason, type ResidentGender } from "./gender-eligibility";
 import { CURRENT_STAY_SQL, reconcileStayStatuses, syncResidentStay } from "./resident-stay";
+import { StaffTaskService } from "./staff-tasks.service";
 import { readApplicationAvailability } from "./application-availability";
 import { MockAnnouncementDeliveryProvider, type AnnouncementDeliveryProvider, type ExternalAnnouncementChannel } from "./announcement-delivery.service";
 import { MockMessageDeliveryProvider, type MessageDeliveryProvider, type MessageExternalChannel } from "./message-delivery.service";
@@ -2421,6 +2422,36 @@ export class AdminService {
     return this.get("allocations", id);
   }
 
+  /** Staff confirmation that the person has left. This ends the allocation and frees the bed. */
+  async confirmAllocationDeparture(actor: AuthUser, id: number) {
+    const allocation = await this.get("allocations", id) as Record<string, unknown> | null;
+    if (!allocation) throw new Error("Allocation not found");
+    if (allocation.status !== "active") throw new Error("Invalid workflow transition");
+    const endsOn = allocation.ends_on == null ? "" : String(allocation.ends_on).slice(0, 10);
+    const today = new Date().toISOString().slice(0, 10);
+    if (!allocation.expired_at && (!endsOn || endsOn >= today)) throw new Error("Allocation has not expired");
+    const updated = await this.repo.run(
+      "UPDATE allocations SET status = 'ended', departure_confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ends_on = COALESCE(ends_on, date('now')), released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'active'",
+      id
+    );
+    if (Number(updated.meta?.changes ?? 0) !== 1) throw new Error("Invalid workflow transition");
+    await syncResidentStay(this.repo, Number(allocation.resident_id), { id: actor.id, staffId: actor.staffId ?? null });
+    await new StaffTaskService(this.repo).upsert({
+      dedupeKey: `allocation:${id}:departure`,
+      category: "allocation",
+      kind: "allocation_departure",
+      subjectType: "allocation",
+      subjectId: id,
+      title: `Confirm departure for allocation ending ${endsOn || "the stay"}`,
+      detail: "Departure confirmed. The bed is released.",
+      priority: "high",
+      status: "completed",
+      href: `/allocations?record=${id}`
+    });
+    await this.repo.audit(actor.id, actor.staffId, "admin.allocation.departure_confirmed", "allocation", id, { endsOn: endsOn || null });
+    return this.get("allocations", id);
+  }
+
   async bookingPaymentSummary(bookingId: number) {
     const booking = await this.get("bookings", bookingId) as Record<string, unknown> | null;
     if (!booking) throw new Error("Booking not found");
@@ -3336,7 +3367,7 @@ export class AdminService {
 
   async settingsOverview() {
     const [general, payment, activeSession] = await Promise.all([
-      this.repo.first<Record<string, unknown>>("SELECT id, organization_name, admin_portal_title, resident_portal_title, support_email, support_phone, address_text, default_currency, application_availability, application_availability_note, application_opens_on, created_at, updated_at FROM system_settings WHERE id = 1"),
+      this.repo.first<Record<string, unknown>>("SELECT id, organization_name, admin_portal_title, resident_portal_title, support_email, support_phone, address_text, default_currency, application_availability, application_availability_note, application_opens_on, allocation_notice_days, created_at, updated_at FROM system_settings WHERE id = 1"),
       this.repo.first<Record<string, unknown>>("SELECT id, requirement_type, fixed_amount_minor, percentage_basis_points, currency, status, created_at, updated_at FROM payment_confirmation_settings WHERE id = 1"),
       this.repo.first<Record<string, unknown>>("SELECT id, code, name, starts_on, ends_on, status FROM academic_sessions WHERE status = 'active' ORDER BY id DESC LIMIT 1")
     ]);
@@ -3358,6 +3389,7 @@ export class AdminService {
         note: general?.application_availability_note ?? null,
         opensOn: general?.application_opens_on ?? null
       },
+      allocationNoticeDays: Number(general?.allocation_notice_days ?? 14),
       communications: {
         smsProvider: "Development / Mock",
         emailProvider: "Development / Mock",
@@ -3409,6 +3441,16 @@ export class AdminService {
     );
     await this.repo.audit(actor.id, actor.staffId, "admin.settings.application_availability", "system_settings", 1, { status: data.status, opensOn: data.status === "upcoming" ? opensOn : null });
     return readApplicationAvailability(this.repo);
+  }
+
+  async updateAllocationNoticeDays(actor: AuthUser, days: number) {
+    if (!Number.isInteger(days) || days < 0 || days > 90) throw new Error("Allocation notice must be 0 to 90 days");
+    await this.repo.run(
+      "UPDATE system_settings SET allocation_notice_days = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 1",
+      days
+    );
+    await this.repo.audit(actor.id, actor.staffId, "admin.settings.allocation_notice", "system_settings", 1, { days });
+    return { days };
   }
 
   async updatePaymentConfirmationSettings(actor: AuthUser, data: { requirementType: string; fixedAmountMinor?: number | null; percentageBasisPoints?: number | null; currency?: string | null }) {

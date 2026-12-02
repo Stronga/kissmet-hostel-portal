@@ -23,6 +23,10 @@ export async function transferAllocation(id: number, input: { destinationBedId: 
   return (await apiRequest<DataEnvelope<Allocation>>(`/admin/allocations/${id}/transfer`, { method: "POST", body: JSON.stringify(input) })).data;
 }
 
+export async function confirmAllocationDeparture(id: number) {
+  return (await apiRequest<DataEnvelope<Allocation>>(`/admin/allocations/${id}/confirm-departure`, { method: "POST" })).data;
+}
+
 export async function updateAllocationStatus(id: number, status: "ended" | "cancelled" | "archived") {
   return (await apiRequest<DataEnvelope<Allocation>>(`/admin/allocations/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) })).data;
 }
