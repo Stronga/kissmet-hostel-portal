@@ -1,7 +1,9 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../api/client";
-import { BrandMark } from "../../../../admin-frontend/src/design-system/react/BrandMark";
+import kissmetLogoAvif from "../../assets/kissmet-logo.avif";
+import kissmetLogoWebp from "../../assets/kissmet-logo.webp";
+import kissmetLogo from "../../assets/kissmet-logo.png";
 import { Button } from "../../components/common/Button";
 import { Card } from "../../components/common/Card";
 import { FormField, SelectField } from "../../components/common/FormField";
@@ -57,7 +59,17 @@ export function EnquiryPage() {
         <ResponsiveImage avif={hostelIllustrationAvif} webp={hostelIllustrationWebp} png={hostelIllustration} alt="" decorative width={1100} height={619} loading="eager" imgClassName="h-full w-full object-contain object-left-bottom opacity-90" />
       </div>
       <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-4">
-        <BrandMark height={72} alt="Kissmet Hostel" />
+        <ResponsiveImage
+          avif={kissmetLogoAvif}
+          webp={kissmetLogoWebp}
+          png={kissmetLogo}
+          alt="Kissmet Hostel"
+          width={316}
+          height={240}
+          loading="eager"
+          fetchPriority="high"
+          imgClassName="h-16 w-auto object-contain sm:h-20"
+        />
         <Card className="w-full">
           <h1 className="text-2xl font-semibold text-text-primary">Accommodation enquiry</h1>
           <p className="mt-2 text-sm text-text-secondary">No account is needed. Reception will review this. We do not send a text or email from this form.</p>

@@ -147,12 +147,76 @@ Do not run this until the owner gives a separate authorization. This report does
 Staging already has accounts. Keep them. Do not load `cloudflare/seeds/lifecycle-synthetic.sql` into this staging database. The file is a synthetic fixture with fixed primary keys, labelled SYNTHETIC, and it refuses `--remote`. It would collide with the accounts already there. Use it only against an empty local database, or a new empty database created for that purpose.
 
 1. Export staging D1 `958f10b6-a7a6-4943-8c20-afe9b97e6388` and keep that file until the new Worker has been checked. The export includes `d1_migrations` ids 1–22 and the existing accounts.
-2. Merge from the bottom: #35, #36, #38, #39, #40, #41, #42, #43, then this pull request.
-3. Apply only the pending files, in filename order: `0023_staff_tasks.sql`, `0024_application_lifecycle.sql`, `0025_room_type_catalog.sql`, `0027_accommodation_enquiries.sql`, `0028_stage_announcements_and_refund_fee.sql`, `0029_application_availability.sql`, `0030_exceptional_maintenance_fee_refund.sql`, `0031_allocation_expiry.sql`. There is no `0026`.
-4. Deploy the Worker to the staging environment only. The daily cron is `15 0 * * *`. Africa/Accra is UTC year-round, so that is 00:15 hostel time. The cron sets `expired_at`, reconciles resident status, opens a departure task, and sets an internet account to `sync_status = pending`. It does not call MikroTik and it does not mark the account suspended.
+2. Merge from the bottom: #35, #36, #38, #39, #40, #41, #42, #43, #44, then the resident visual restoration pull request.
+3. Apply only the pending files, in filename order: `0023_staff_tasks.sql`, `0024_application_lifecycle.sql`, `0025_room_type_catalog.sql`, `0027_accommodation_enquiries.sql`, `0028_stage_announcements_and_refund_fee.sql`, `0029_application_availability.sql`, `0030_exceptional_maintenance_fee_refund.sql`, `0031_allocation_expiry.sql`. There is no `0026`. `0025` creates an empty `room_types` catalog and a nullable `applications.preferred_room_type_id`. `0029` depends on `system_settings`. `0030` depends on `refunds` and replaces the `0028` fee trigger. `0031` depends on `allocations`, `resident_internet_accounts`, and `system_settings`.
+4. Deploy the Worker with `wrangler deploy --env staging`. The staging cron is `[env.staging.triggers] crons = ["15 0 * * *"]`. Named environments do not inherit the top-level triggers block. 00:15 UTC is 00:15 in Africa/Accra. The cron sets `expired_at`, reconciles resident status, opens a departure task, and sets internet `sync_status` to `pending`. It does not call MikroTik, the Pi, or the connector, and it does not mark the account suspended. Staging vars do not set `MIKROTIK_CONNECTOR_URL`.
 5. Deploy the admin Pages project, then the resident Pages project, both to their staging projects. Staging portal is `https://staging-portal.kissmetgroup.org` and staging API is `https://staging-api.kissmetgroup.org`. Production stays `https://portal.kissmetgroup.org` and `https://api.kissmetgroup.org`.
 6. Publish the coming-soon site only to the staging host. `www/portal-links.js` sends a host containing `staging` to the staging portal, and the production hostnames to the production portal. Any other host, including local preview, uses `http://localhost:5174`. Apply Now goes to `/register`. Make an Enquiry stays `/enquire`.
-7. Check an existing staging account can still sign in. Check a closed application period rejects a new application and still accepts a correction on an existing one. Check an ordinary refund still stops at the maintenance fee. Check a date-expired allocation remains `active` until Confirm departure.
+7. Leave every existing staging account and record in place. To exercise the room-type control, either add one type in Admin Setup, or use the insert-only fixture below. Do not load the lifecycle seed.
+8. Smoke-test the items in section 16.
+
+### Room-type catalog
+
+Admin path, after the admin Pages deploy: sign in as a staff user with `admin:write`, open Setup, choose Room Types, and add a type. The code is uppercased and must match `A-Z`, digits, and hyphens, 2 to 32 characters. The name is 2 to 80 characters. A description is optional. The row is created `active`. Active types appear on a draft or corrections-required application as Preferred room type. An empty catalog does not block submit. Set a type inactive when it should disappear from new choices. Do not enter a live Kissmet price or capacity here.
+
+Insert-only alternative: `node scripts/staging-room-type-fixture.mjs --dry-run` prints one `INSERT` for id `9001`, code `SYN-SHARED`. `--check` applies that insert to an in-memory database and proves a second insert aborts. The script refuses `--remote`, staging, and production, and it contains no `UPDATE` or `DELETE`. Before any later authorized apply, query `room_types` for id `9001` or code `SYN-SHARED` and stop if either exists. A primary-key or unique-code failure aborts the insert.
+
+### Partial deploy
+
+Stop at the first failure. Do not start the next surface.
+
+| What succeeded | What failed | Recovery |
+|---|---|---|
+| One or more pending migrations | Worker deploy | Restore the section 10 export. That returns `d1_migrations` to ids 1–22 and restores the existing accounts. Leave the Worker that is already on staging. Retry the migration list and the Worker together. |
+| Migrations and Worker | Admin Pages | Leave the new Worker and the new schema. Retry the admin Pages project. The previous admin build does not call confirm-departure, the exceptional-refund flag, or the allocation-notice setting. |
+| Migrations, Worker, and admin | Resident Pages | Retry the resident Pages project. Existing resident screens on the previous build still call the routes they already knew. New application rules are enforced by the Worker. |
+| Both portals | Public website | Retry the staging coming-soon publish only. Until it is published, Apply Now on the current public site does not change. |
+
+Do not restore the database without also putting the previous Worker back. Do not leave the new Worker on a database that was restored to `0022`.
+
+## 16. Final verification on the restoration branch
+
+1. Open stack, bottom to top: #35, #36, #38, #39, #40, #41, #42, #43, #44, then the resident visual restoration. `origin/main` is still `810e389e`. Nothing has merged.
+2. Staging has applied `0001`–`0022` only. Pending is `0023`, `0024`, `0025`, `0027`, `0028`, `0029`, `0030`, `0031`. There is no `0026`.
+3. Worker tests 602 passed, 51 files. Admin 275 passed, 34 files. Resident 194 passed, 25 files. `tsc --noEmit` passed in all three. Both production builds passed. `npm audit` and `npm audit --omit=dev` are clean in all three.
+4. The restoration puts the resident layout, Poppins, logo images, local buttons, and the pre-Phase-1 palette back. It does not remove the later behaviour. See the feature list below.
+5. Staging cron is `[env.staging.triggers]`, `15 0 * * *`. The top-level triggers block does not apply to that environment.
+6. Expiry sets `resident_internet_accounts.sync_status` to `pending` and `revocation_requested_at`. The account status stays `active`. The connector is not called, so the revocation stays pending until a connector acknowledgement uses the existing sync path.
+7. Staging has `SMS_PROVIDER = "mock"` and no `MIKROTIK_CONNECTOR_URL`. The expiry service does not import the connector client. This work did not contact the Pi or MikroTik.
+8. Expiry leaves `allocations.status` as `active`, so the one-active-bed index still holds the bed. `POST /admin/allocations/:id/confirm-departure` is what sets `ended` and `departure_confirmed_at`. The allocation page shows Confirm departure only after the end date. `tests/phase7-allocation-expiry.test.ts` covers the second cron pass, the pending internet row, and the bed staying assigned until confirmation.
+9. `www/portal-links.js` sends a hostname containing `staging` to `https://staging-portal.kissmetgroup.org/register` and the enquiry link to `/enquire`. `kissmetgroup.org` and `www.kissmetgroup.org` use `https://portal.kissmetgroup.org`. Any other host uses `http://127.0.0.1:5174`. The same script reads `GET /public/application-availability` from the matching API. Closed and upcoming periods are stored on `system_settings` and enforced by `createApplication`.
+10. Deploy order is the export, the pending migrations, the staging Worker, admin Pages, resident Pages, then the staging coming-soon site. Recovery is section 11 and the partial-deploy table above.
+11. After a complete staging deploy, smoke-test an existing account sign-in, public application availability, the staging Apply Now URL, a closed period against a new application, an ordinary refund stopping at the fee, and a date-expired allocation remaining active until Confirm departure. If a later step failed, use the partial-deploy table instead of continuing.
+12. Both docs include this restoration.
+
+| Feature kept | Where it is in the restored resident UI | Test |
+|---|---|---|
+| Stage navigation | Sidebar and mobile nav keep an item when `GET /resident/me/portal-access` allows that module | `cloudflare/tests/phase6-lifecycle-integration.test.ts` |
+| Next action | Home, Next Action card | `resident-frontend/src/pages/Home/HomePage.test.tsx` |
+| Draft and submitted application | Application card, Start application, Submit application | `ApplicationPage.test.tsx`, `phase4-application-lifecycle.test.ts` |
+| Corrections and resubmit | Required corrections text and Resubmit application | `phase4-application-lifecycle.test.ts`, Phase 6 integration |
+| Withdraw and a new application | Withdraw application. A withdrawn row stays in Application history | `phase4-application-lifecycle.test.ts` |
+| Room-type choice | Preferred room type on a draft or corrections application | `phase4-application-lifecycle.test.ts` |
+| Booking and payment | Booking and Payments pages, including the protected-fee note | Booking and Payments page tests, Phase 6 integration |
+| Resident status changes | Home status and the shell status pill. The server decides the status | `phase5-stay-and-refund` coverage in the Worker suite, Phase 6 integration |
+| Service eligibility | Internet card and Need Help render only when those modules are allowed | Phase 6 integration |
+| History | Application history, booking history, and ended allocations on My Room | Application, Booking, and Room page tests |
+| Gender on the profile | Profile, Edit profile, Accommodation gender select | `cloudflare/tests/resident-gender-correction.test.ts` covers eligibility. The profile page test still passes and does not assert this select. |
+| Availability message | Application page when `canStart` is false. Enquiries stay available | `phase7-application-availability.test.ts` |
+| Ghana Card checklist | Readiness checklist | Phase 6 integration |
+| Stage announcements | Announcements page. The server chooses the audience | Announcements page test, Phase 6 integration |
+| Public enquiry | Enquiry page, using the pre-Phase-1 login logo, illustration, card, and button | `EnquiryPage.test.tsx` |
+
+Screens that cannot be a pixel match of `557b7d48^`:
+
+- Application, once a draft or corrections request exists, adds the room-type select, resubmit, withdraw, availability text, and the Ghana Card checklist. Those controls use the pre-Phase-1 card, button, and field styles.
+- Profile adds the accommodation gender select under Edit profile.
+- Enquiry did not exist before Phase 1. It reuses the login composition.
+- Navigation drops a module the server marks unavailable. With every module allowed, the nav matches the earlier shell.
+
+The admin portal still uses the Phase 1 design system. This change does not edit it. Resident and admin can use different compositions. Both keep the Kissmet logo artwork.
+
+Before and after screenshots, from `557b7d48^` and this branch, are under `/opt/cursor/artifacts/phase7e/`: `before-login-1440.png`, `before-login-390.png`, `before-home-1440.png`, `before-home-390.png`, `before-application-1440.png`, `before-application-390.png`, `before-profile-1440.png`, `before-profile-390.png`, and the matching `after-*` files.
 
 ## 11. Migration safety and recovery
 
