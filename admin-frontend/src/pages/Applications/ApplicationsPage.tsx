@@ -22,7 +22,7 @@ import type { AcademicSession, Application, ApplicationStatus, IdentityDocument,
 import { formatStatus } from "../../utils/format";
 
 const pageSize = 25;
-const statuses: Array<ApplicationStatus | "all"> = ["all", "draft", "submitted", "under_review", "approved", "rejected", "cancelled", "archived"];
+const statuses: Array<ApplicationStatus | "all"> = ["all", "draft", "submitted", "under_review", "corrections_required", "approved", "rejected", "cancelled", "withdrawn", "archived"];
 
 export function ApplicationsPage() {
   const { user } = useAuth();

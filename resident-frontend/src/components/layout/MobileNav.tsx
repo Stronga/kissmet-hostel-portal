@@ -8,12 +8,15 @@ interface MobileNavProps {
   onToggleMore: () => void;
   onCloseMore: () => void;
   onLogout: () => void;
+  allowedHrefs?: ReadonlySet<string> | null;
 }
 
 const moreHrefs = moreNavItems.map((item) => item.href);
 
-export function MobileNav({ isMoreOpen, onToggleMore, onCloseMore, onLogout }: MobileNavProps) {
+export function MobileNav({ isMoreOpen, onToggleMore, onCloseMore, onLogout, allowedHrefs = null }: MobileNavProps) {
   const location = useLocation();
+  const primary = allowedHrefs ? primaryNavItems.filter((item) => allowedHrefs.has(item.href)) : primaryNavItems;
+  const more = allowedHrefs ? moreNavItems.filter((item) => allowedHrefs.has(item.href)) : moreNavItems;
   const onMoreRoute = moreHrefs.some((href) => location.pathname === href || location.pathname.startsWith(`${href}/`));
   const moreActive = isMoreOpen || onMoreRoute;
 
@@ -22,7 +25,7 @@ export function MobileNav({ isMoreOpen, onToggleMore, onCloseMore, onLogout }: M
       {isMoreOpen ? (
         <div className="fixed inset-x-3 bottom-20 z-30 rounded-token border border-border bg-surface p-3 shadow-token xl:hidden">
           <nav className="grid grid-cols-2 gap-2" aria-label="More resident navigation">
-            {moreNavItems.map((item) => (
+            {more.map((item) => (
               <NavLink
                 key={item.href}
                 to={item.href}
@@ -43,7 +46,7 @@ export function MobileNav({ isMoreOpen, onToggleMore, onCloseMore, onLogout }: M
       ) : null}
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface px-2 pb-2 pt-1 xl:hidden" aria-label="Primary resident navigation">
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
-          {primaryNavItems.map((item) => (
+          {primary.map((item) => (
             <NavLink
               key={item.href}
               to={item.href}

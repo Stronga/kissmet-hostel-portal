@@ -226,7 +226,8 @@ describe("Phase 2 command centre and staff tasks", () => {
     const submitted = await centre.workflow(user("reception", 2), "application", 2);
     expect(submitted.steps.map((step) => step.state)).toEqual(["complete", "current", "upcoming", "upcoming"]);
     expect(submitted.nextAction).toMatchObject({ label: "Start review", permission: "application:write" });
-    expect(submitted.dependencies?.[0]).toMatch(/corrections_required/);
+    expect(submitted.dependencies).toEqual([]);
+    expect(submitted.steps.some((step) => step.id === "decision")).toBe(true);
     const approved = await centre.workflow(user("manager", 1), "application", 43);
     expect(approved.nextAction).toMatchObject({ label: "Prepare agreement", permission: "booking:write" });
     const booking = await centre.workflow(user("manager", 1), "booking", 1);

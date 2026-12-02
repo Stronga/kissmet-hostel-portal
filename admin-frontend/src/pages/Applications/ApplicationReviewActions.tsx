@@ -4,11 +4,13 @@ import { formatStatus } from "../../utils/format";
 export function availableApplicationActions(status: ApplicationStatus): ApplicationStatus[] {
   const transitions: Record<ApplicationStatus, ApplicationStatus[]> = {
     draft: ["submitted", "cancelled", "archived"],
-    submitted: ["under_review", "cancelled"],
-    under_review: ["approved", "rejected"],
+    submitted: ["under_review", "cancelled", "corrections_required"],
+    under_review: ["approved", "rejected", "cancelled", "corrections_required"],
+    corrections_required: ["archived"],
     approved: ["archived"],
     rejected: ["archived"],
     cancelled: ["archived"],
+    withdrawn: ["archived"],
     archived: []
   };
   return transitions[status] ?? [];
@@ -20,6 +22,7 @@ function actionLabel(status: ApplicationStatus) {
   if (status === "approved") return "Approve";
   if (status === "rejected") return "Reject";
   if (status === "cancelled") return "Cancel";
+  if (status === "corrections_required") return "Request corrections";
   if (status === "archived") return "Archive";
   return formatStatus(status);
 }

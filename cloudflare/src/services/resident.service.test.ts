@@ -30,7 +30,7 @@ class Repo {
     institutions: [{ id: 1, code: "ug", name: "University of Ghana", status: "active" }, { id: 2, code: "old", name: "Old", status: "inactive" }],
     academic_sessions: [{ id: 1, code: "2026", name: "2026 Academic Year", status: "active" }, { id: 2, code: "2025", name: "2025 Academic Year", status: "closed" }],
     users: [{ id: 1, phone: "233241111111", email: "ama@test", display_name: "Ama" }, { id: 2, phone: "233242222222", email: "kojo@test", display_name: "Kojo" }],
-    residents: [{ id: 1, user_id: 1, institution_id: 1, resident_code: "KSM-RES-0001", student_id: "S1", first_name: "Ama", middle_name: null, last_name: "A", status: "applicant", phone_verified_at: "now", resident_kind: "student" }, { id: 2, user_id: 2, institution_id: 1, resident_code: "KSM-RES-0002", student_id: "S2", first_name: "Kojo", last_name: "K", status: "applicant", phone_verified_at: "now", resident_kind: "student" }],
+    residents: [{ id: 1, user_id: 1, institution_id: 1, resident_code: "KSM-RES-0001", student_id: "S1", first_name: "Ama", middle_name: null, last_name: "A", status: "applicant", phone_verified_at: "now", resident_kind: "student", gender: "female" }, { id: 2, user_id: 2, institution_id: 1, resident_code: "KSM-RES-0002", student_id: "S2", first_name: "Kojo", last_name: "K", status: "applicant", phone_verified_at: "now", resident_kind: "student", gender: "male" }],
     lease_periods: [{ id: 10, kind: "calendar_year", code: "CY-2026", name: "CY 2026", status: "active", academic_session_id: null, starts_on: "2026-01-01", ends_on: "2026-12-31" }, { id: 11, kind: "short_term", code: "ST-2026-Q1", name: "ST Q1", status: "active", academic_session_id: null, starts_on: "2026-01-01", ends_on: "2026-03-31" }, { id: 12, kind: "academic_calendar", code: "AC-2026", name: "AC 2026", status: "active", academic_session_id: 1, starts_on: "2026-09-01", ends_on: "2027-06-30" }],
     otp_codes: [],
     sessions: [],
@@ -218,7 +218,7 @@ class Repo {
       const leasePeriodId = binds[2] ?? null;
       const academicSessionId = binds[1] ?? null;
       const leaseKind = binds[3] ?? null;
-      const applicationNumber = binds[4];
+      const applicationNumber = sql.includes("preferred_room_type_id") ? binds[5] : binds[4];
       if (leasePeriodId != null) {
         if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.lease_period_id === leasePeriodId && ["draft", "submitted", "under_review", "approved"].includes(String(a.status)))) throw new Error("UNIQUE constraint failed");
       } else if (this.rows.applications.some((a) => a.resident_id === binds[0] && a.academic_session_id === academicSessionId && a.lease_period_id == null && ["draft", "submitted", "under_review", "approved"].includes(String(a.status)))) {

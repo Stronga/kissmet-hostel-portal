@@ -73,7 +73,7 @@ const workflow = {
   nextAction: { label: "Start review", permission: "application:write", responsibleRole: "Reception or Manager", blockedReason: null },
   responsibleRole: "Reception or Manager",
   blockers: [],
-  dependencies: ["corrections_required and withdrawn are Phase 4 statuses and are not shown here."]
+  dependencies: []
 };
 
 localStorage.setItem("kissmet_admin_token", "phase2-preview-token");

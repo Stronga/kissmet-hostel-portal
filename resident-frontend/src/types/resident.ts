@@ -1,5 +1,5 @@
 export type ResidentStatus = "prospect" | "applicant" | "resident" | "past_resident" | "suspended" | "archived";
-export type ApplicationStatus = "draft" | "submitted" | "under_review" | "approved" | "rejected" | "cancelled" | "archived";
+export type ApplicationStatus = "draft" | "submitted" | "under_review" | "corrections_required" | "approved" | "rejected" | "cancelled" | "withdrawn" | "archived";
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "expired" | "completed" | "archived";
 export type PaymentStatus = "pending" | "submitted" | "verified" | "rejected" | "refunded" | "cancelled" | "archived";
 export type ReceiptStatus = "issued" | "voided" | "archived";
@@ -25,6 +25,7 @@ export interface ResidentProfile {
   institution_code?: string | null;
   institution_name?: string | null;
   student_id?: string | null;
+  gender?: "female" | "male" | "other" | "not_specified" | null;
 }
 
 export interface ResidentDocument {
@@ -63,6 +64,9 @@ export interface ResidentApplication {
   submitted_at?: string | null;
   reviewed_at?: string | null;
   decision_notes?: string | null;
+  correction_request?: string | null;
+  status_reason?: string | null;
+  preferred_room_type_id?: number | null;
 }
 
 export interface AcademicSession {

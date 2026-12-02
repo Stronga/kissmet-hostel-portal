@@ -154,6 +154,7 @@ class ResidentRepo {
         status: "applicant",
         phone_verified_at: "now",
         resident_kind: "student",
+        gender: "female",
       },
       {
         id: 2,
@@ -166,6 +167,7 @@ class ResidentRepo {
         status: "applicant",
         phone_verified_at: "now",
         resident_kind: "non_student",
+        gender: "male",
         ghana_card_number: "GHA-123456789-0",
       },
     ],
@@ -249,7 +251,7 @@ class ResidentRepo {
         academic_session_id: binds[1],
         lease_period_id: binds[2],
         lease_kind: binds[3],
-        application_number: binds[4],
+        application_number: sql.includes("preferred_room_type_id") ? binds[5] : binds[4],
         status: "draft",
       });
       return { meta: { last_row_id: id } };

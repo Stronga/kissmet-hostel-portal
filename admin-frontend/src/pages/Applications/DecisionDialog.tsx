@@ -22,8 +22,10 @@ export function DecisionDialog({
   if (!status) return null;
 
   const isApproval = status === "approved";
+  const needsReason = status === "rejected" || status === "cancelled" || status === "corrections_required";
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (needsReason && notes.trim().length < 3) return;
     onConfirm(notes.trim() || undefined);
   }
 
@@ -36,7 +38,7 @@ export function DecisionDialog({
     >
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label htmlFor="decision-notes" className="block text-sm font-medium text-text-primary">Decision notes</label>
+          <label htmlFor="decision-notes" className="block text-sm font-medium text-text-primary">{needsReason ? "Reason" : "Decision notes"}</label>
           <textarea
             id="decision-notes"
             value={notes}

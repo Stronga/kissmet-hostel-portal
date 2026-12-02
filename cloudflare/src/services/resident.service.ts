@@ -350,7 +350,7 @@ export class ResidentService {
   async me(actor: AuthUser) {
     if (!actor.residentId) throw new Error("Resident session required");
     const row = await this.repo.first<Record<string, unknown>>(`
-      SELECT r.id, r.resident_code, r.first_name, r.middle_name, r.last_name, r.status, r.phone_verified_at,
+      SELECT r.id, r.resident_code, r.first_name, r.middle_name, r.last_name, r.status, r.gender, r.phone_verified_at,
              r.resident_kind, r.institution_id, r.ghana_card_number, u.phone, u.email,
              i.code AS institution_code, i.name AS institution_name, r.student_id
       FROM residents r JOIN users u ON u.id = r.user_id LEFT JOIN institutions i ON i.id = r.institution_id
@@ -360,11 +360,23 @@ export class ResidentService {
     return presentResidentRow(row);
   }
 
-  async updateMe(actor: AuthUser, data: { firstName?: string | null; middleName?: string | null; lastName?: string | null; email?: string | null }) {
+  async updateMe(actor: AuthUser, data: { firstName?: string | null; middleName?: string | null; lastName?: string | null; email?: string | null; gender?: string | null }) {
     if (!actor.residentId) throw new Error("Resident session required");
-    await this.repo.run("UPDATE residents SET first_name = COALESCE(?, first_name), middle_name = COALESCE(?, middle_name), last_name = COALESCE(?, last_name), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", data.firstName ?? null, data.middleName ?? null, data.lastName ?? null, actor.residentId);
+    if (data.gender != null && !["female", "male", "other", "not_specified"].includes(data.gender)) throw new Error("Invalid gender");
+    if (data.gender != null) {
+      const allocated = await this.repo.first("SELECT id FROM allocations WHERE resident_id = ? AND status = 'active' LIMIT 1", actor.residentId);
+      if (allocated) throw new Error("Invalid gender change: an active allocation uses the staff correction route");
+    }
+    await this.repo.run(
+      "UPDATE residents SET first_name = COALESCE(?, first_name), middle_name = COALESCE(?, middle_name), last_name = COALESCE(?, last_name), gender = COALESCE(?, gender), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+      data.firstName ?? null,
+      data.middleName ?? null,
+      data.lastName ?? null,
+      data.gender ?? null,
+      actor.residentId
+    );
     if (data.email) await this.repo.run("UPDATE users SET email = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", data.email, actor.id);
-    await this.repo.audit(actor.id, null, "resident.profile.updated", "resident", actor.residentId);
+    await this.repo.audit(actor.id, null, "resident.profile.updated", "resident", actor.residentId, data.gender ? { genderSet: true } : undefined);
     return this.me(actor);
   }
 
@@ -422,9 +434,9 @@ export class ResidentService {
     return { object, document: doc };
   }
 
-  async createApplication(actor: AuthUser, input: number | { academicSessionId?: number | null; leasePeriodId?: number | null }) {
+  async createApplication(actor: AuthUser, input: number | { academicSessionId?: number | null; leasePeriodId?: number | null; roomTypeId?: number | null }) {
     if (!actor.residentId) throw new Error("Resident session required");
-    const data = typeof input === "number" ? { academicSessionId: input, leasePeriodId: null as number | null } : input;
+    const data = typeof input === "number" ? { academicSessionId: input, leasePeriodId: null as number | null, roomTypeId: null as number | null } : input;
     let academicSessionId: number | null = data.academicSessionId ?? null;
     let leasePeriodId: number | null = data.leasePeriodId ?? null;
     let leaseKind: string | null = null;
@@ -450,7 +462,7 @@ export class ResidentService {
         throw new Error("Calendar Year and Short-Term applications must not include an academic session");
       }
       const existingPeriod = await this.repo.first(
-        "SELECT id FROM applications WHERE resident_id = ? AND lease_period_id = ? AND status NOT IN ('cancelled', 'archived', 'rejected')",
+        "SELECT id FROM applications WHERE resident_id = ? AND lease_period_id = ? AND status IN ('draft', 'submitted', 'under_review', 'corrections_required', 'approved')",
         actor.residentId,
         leasePeriodId
       );
@@ -460,7 +472,7 @@ export class ResidentService {
       if (!session) throw new Error("Active academic session not found");
       leaseKind = "academic_calendar";
       const existing = await this.repo.first(
-        "SELECT id FROM applications WHERE resident_id = ? AND academic_session_id = ? AND lease_period_id IS NULL AND status NOT IN ('cancelled', 'archived', 'rejected')",
+        "SELECT id FROM applications WHERE resident_id = ? AND academic_session_id = ? AND lease_period_id IS NULL AND status IN ('draft', 'submitted', 'under_review', 'corrections_required', 'approved')",
         actor.residentId,
         academicSessionId
       );
@@ -469,14 +481,16 @@ export class ResidentService {
       throw new Error("Application requires a lease period or academic session");
     }
 
+    const roomTypeId = await this.assertPreferredRoomType(data.roomTypeId ?? null);
     const number = await this.repo.allocateApplicationNumber();
     try {
       const res = await this.repo.run(
-        "INSERT INTO applications (resident_id, academic_session_id, lease_period_id, lease_kind, application_number, status) VALUES (?, ?, ?, ?, ?, 'draft')",
+        "INSERT INTO applications (resident_id, academic_session_id, lease_period_id, lease_kind, preferred_room_type_id, application_number, status) VALUES (?, ?, ?, ?, ?, ?, 'draft')",
         actor.residentId,
         academicSessionId,
         leasePeriodId,
         leaseKind,
+        roomTypeId,
         number
       );
       await this.repo.audit(actor.id, null, "resident.application.created", "application", res.meta.last_row_id, { leaseKind, leasePeriodId, academicSessionId });
@@ -484,7 +498,9 @@ export class ResidentService {
     } catch (error) {
       const message = String((error as Error).message);
       if (message.includes("UNIQUE") || message.includes("one_active")) {
-        throw new Error("Active application already exists for this accommodation period");
+        throw new Error(leasePeriodId != null
+          ? "Active application already exists for this accommodation period"
+          : "Active application already exists for this session");
       }
       throw error;
     }
@@ -492,19 +508,19 @@ export class ResidentService {
 
   applications(actor: AuthUser) {
     if (!actor.residentId) throw new Error("Resident session required");
-    return this.repo.all("SELECT id, application_number, academic_session_id, lease_period_id, lease_kind, status, created_at, submitted_at, reviewed_at, decision_notes FROM applications WHERE resident_id = ? ORDER BY id DESC", actor.residentId);
+    return this.repo.all("SELECT id, application_number, academic_session_id, lease_period_id, lease_kind, preferred_room_type_id, status, created_at, submitted_at, reviewed_at, decision_notes, correction_request, status_reason, withdrawn_at, cancelled_at FROM applications WHERE resident_id = ? ORDER BY id DESC", actor.residentId);
   }
 
   async ownApplication(actor: AuthUser, id: number) {
     if (!actor.residentId) throw new Error("Resident session required");
-    const app = await this.repo.first<Record<string, unknown>>("SELECT id, application_number, academic_session_id, lease_period_id, lease_kind, status, created_at, submitted_at, reviewed_at, decision_notes FROM applications WHERE id = ? AND resident_id = ?", id, actor.residentId);
+    const app = await this.repo.first<Record<string, unknown>>("SELECT id, application_number, academic_session_id, lease_period_id, lease_kind, preferred_room_type_id, status, created_at, submitted_at, reviewed_at, decision_notes, correction_request, status_reason, withdrawn_at, cancelled_at FROM applications WHERE id = ? AND resident_id = ?", id, actor.residentId);
     if (!app) throw new Error("Application not found");
     return app;
   }
 
   async updateApplication(actor: AuthUser, id: number, data: { notes?: string | null }) {
     const app = await this.ownApplication(actor, id);
-    if (app.status !== "draft") throw new Error("Invalid workflow transition");
+    if (app.status !== "draft" && app.status !== "corrections_required") throw new Error("Invalid workflow transition");
     await this.repo.run("UPDATE applications SET decision_notes = COALESCE(?, decision_notes), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", data.notes ?? null, id);
     await this.repo.audit(actor.id, null, "resident.application.updated", "application", id);
     return this.ownApplication(actor, id);
@@ -512,7 +528,7 @@ export class ResidentService {
 
   async submitApplication(actor: AuthUser, id: number) {
     const app = await this.ownApplication(actor, id);
-    if (app.status !== "draft") throw new Error("Invalid workflow transition");
+    if (app.status !== "draft" && app.status !== "corrections_required") throw new Error("Invalid workflow transition");
     const profile = await this.me(actor) as Record<string, unknown> | null;
     if (!profile?.phone_verified_at || !profile?.first_name || !profile?.last_name) throw new Error("Incomplete application");
     const kindRaw = profile.resident_kind ?? "student";
@@ -534,9 +550,109 @@ export class ResidentService {
     } catch {
       throw new Error("Incomplete application");
     }
-    await this.repo.run("UPDATE applications SET status = 'submitted', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", id);
+    if (!profile.gender) throw new Error("Incomplete application");
+    const activeTypes = await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM room_types WHERE status = 'active'");
+    if (Number(activeTypes?.total ?? 0) > 0 && !app.preferred_room_type_id) throw new Error("Incomplete application");
+    await this.repo.run("UPDATE applications SET status = 'submitted', submitted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status IN ('draft', 'corrections_required')", id);
     await this.repo.audit(actor.id, null, "resident.application.submitted", "application", id);
     return this.ownApplication(actor, id);
+  }
+
+  async withdrawApplication(actor: AuthUser, id: number, reason: string) {
+    const app = await this.ownApplication(actor, id);
+    if (!["draft", "submitted", "under_review", "corrections_required"].includes(String(app.status))) {
+      throw new Error("Invalid workflow transition");
+    }
+    const note = reason.trim();
+    if (note.length < 3 || note.length > 2000) throw new Error("Invalid withdrawal reason");
+    const commitment = await this.repo.first(
+      "SELECT id FROM bookings WHERE application_id = ? AND status IN ('pending', 'confirmed', 'completed') LIMIT 1",
+      id
+    );
+    if (commitment) throw new Error("Invalid workflow transition: a booking already exists");
+    await this.repo.run(
+      `UPDATE applications
+       SET status = 'withdrawn', withdrawn_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+           status_actor = 'resident', status_reason = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+       WHERE id = ? AND resident_id = ? AND status IN ('draft', 'submitted', 'under_review', 'corrections_required')`,
+      note,
+      id,
+      actor.residentId
+    );
+    await this.repo.audit(actor.id, null, "resident.application.withdrawn", "application", id, { status: "withdrawn" });
+    return this.ownApplication(actor, id);
+  }
+
+  async setPreferredRoomType(actor: AuthUser, id: number, roomTypeId: number) {
+    const app = await this.ownApplication(actor, id);
+    if (app.status !== "draft" && app.status !== "corrections_required") throw new Error("Invalid workflow transition");
+    const typeId = await this.assertPreferredRoomType(roomTypeId);
+    await this.repo.run(
+      "UPDATE applications SET preferred_room_type_id = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND resident_id = ?",
+      typeId,
+      id,
+      actor.residentId
+    );
+    return this.ownApplication(actor, id);
+  }
+
+  roomTypes() {
+    return this.repo.all("SELECT id, code, name, description FROM room_types WHERE status = 'active' ORDER BY name");
+  }
+
+  async applicationRequirements(actor: AuthUser, id: number) {
+    const app = await this.ownApplication(actor, id);
+    const profile = await this.me(actor) as Record<string, unknown>;
+    const docs = await this.documentsFor(actor);
+    const docRows = ((docs.results ?? docs) as Array<{ document_type: string; status: string }>);
+    const has = (type: string) => docRows.some((row) => row.document_type === type && (row.status === "uploaded" || row.status === "verified"));
+    const student = profile.resident_kind !== "non_student";
+    const items = [
+      { key: "phone", label: "Verify your phone", ready: Boolean(profile.phone_verified_at), href: "/profile" },
+      { key: "name", label: "Complete your name", ready: Boolean(profile.first_name && profile.last_name), href: "/profile" },
+      { key: "gender", label: "Record accommodation gender", ready: Boolean(profile.gender), href: "/profile" },
+      student
+        ? { key: "student_card", label: "Upload a Student Card", ready: has("student_card"), href: "/documents" }
+        : { key: "ghana_card", label: "Upload a Ghana Card", ready: has("ghana_card") || Boolean(profile.has_ghana_card_number), href: "/documents" }
+    ];
+    const types = await this.repo.first<{ total: number }>("SELECT COUNT(*) AS total FROM room_types WHERE status = 'active'");
+    if (Number(types?.total ?? 0) > 0) {
+      items.push({ key: "room_type", label: "Choose a preferred room type", ready: Boolean(app.preferred_room_type_id), href: "/application" });
+    }
+    return { applicationId: id, status: app.status, correctionRequest: app.correction_request ?? null, items };
+  }
+
+  async portalAccess(actor: AuthUser) {
+    if (!actor.residentId) throw new Error("Resident session required");
+    const approved = await this.repo.first("SELECT id FROM applications WHERE resident_id = ? AND status = 'approved' LIMIT 1", actor.residentId);
+    const booking = await this.repo.first("SELECT id FROM bookings WHERE resident_id = ? AND status IN ('pending', 'confirmed', 'completed') LIMIT 1", actor.residentId);
+    const allocation = await this.repo.first("SELECT id FROM allocations WHERE resident_id = ? AND status = 'active' LIMIT 1", actor.residentId);
+    const resident = Boolean(allocation);
+    const admitted = Boolean(approved || booking);
+    return {
+      stage: resident ? "resident" : admitted ? "approved_applicant" : "applicant",
+      modules: {
+        home: true,
+        profile: true,
+        documents: true,
+        application: true,
+        messages: true,
+        announcements: true,
+        booking: admitted,
+        payments: admitted,
+        room: resident,
+        maintenance: resident,
+        internet: resident
+      }
+    };
+  }
+
+  private async assertPreferredRoomType(roomTypeId: number | null) {
+    if (roomTypeId == null) return null;
+    if (!Number.isInteger(roomTypeId) || roomTypeId <= 0) throw new Error("Invalid room type");
+    const row = await this.repo.first("SELECT id FROM room_types WHERE id = ? AND status = 'active'", roomTypeId);
+    if (!row) throw new Error("Invalid room type");
+    return roomTypeId;
   }
 
   bookings(actor: AuthUser) {

@@ -608,14 +608,15 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P3.4 | | not started | AUX-20 | none | |
 | P3.5 | | not started | AUX-20 | none | |
 | P3.6 | | read model opened with Phase 2; modal layout stays P3 | AUX-19 | none | |
-| P4.1 | | not started | AUX-25 | none | |
-| P4.2 | | not started (D5 and D2 recorded) | AUX-26, AUX-27 | 0024 | |
-| P4.3 | | not started | AUX-27 | none | |
-| P4.4 | | not started (D2 recorded; status belongs in 0024) | AUX-28 | none if 0024 has `withdrawn` | |
-| P5.1 | | not started (D4 recorded) | AUX-23 | 0025 | |
-| P5.2 | | not started | AUX-24 | none | |
-| P5.3 | | not started | AUX-29 | none | |
-| P5.4 | | not started | AUX-29 | none | |
+| P4 | `cursor/phase-4-resident-lifecycle-9f92` | opened | AUX-24, AUX-25, AUX-26, AUX-27, AUX-28, AUX-29. Catalog part of AUX-23. Not AUX-30 | **0024**, **0025** | https://github.com/Stronga/kissmet-hostel-portal/pull/38 Stacked on #36. Not merged |
+| P4.1 | | delivered in P4 | AUX-25 | none | |
+| P4.2 | | delivered in P4 | AUX-26, AUX-27 | 0024 | |
+| P4.3 | | delivered in P4 | AUX-27 | none | |
+| P4.4 | | delivered in P4 | AUX-28 | none; `withdrawn` is in 0024 | |
+| P5.1 | | catalog only, in P4. Public Apply Now is not started | AUX-23 | 0025 is on the Phase 4 branch | |
+| P5.2 | | delivered in P4 | AUX-24 | none | |
+| P5.3 | | delivered in P4 | AUX-29 | none | |
+| P5.4 | | delivered in P4 | AUX-29 | none | |
 | P5.5 | | not started (D3-A recorded) | AUX-30 | none | |
 | P6.1 | | not started (D1 recorded) | AUX-31 | 0026 only if a column is required | |
 | P6.2 | | not started | §16 capture | none | |
@@ -728,8 +729,8 @@ Draft applications are counted and labeled separately. They are not review tasks
 | Item | Why |
 |---|---|
 | Public enquiries (D8) | No enquiry table and no public form in this PR. Reception’s enquiry category is reserved and empty. A later PR can add migration 0027 only if a task row is not enough. |
-| `corrections_required`, `withdrawn` | Phase 4 / migration 0024. The workflow payload says they are not shown. No temporary status was added. |
-| Room-type catalog | Phase 5 / migration 0025. |
+| `corrections_required`, `withdrawn` | Not in Phase 2. Shipped later on the Phase 4 branch, migration 0024. The workflow payload on that branch includes both. |
+| Room-type catalog | Not in Phase 2. Shipped later on the Phase 4 branch, migration 0025. Synthetic fixtures only. Public Apply Now is still outstanding. |
 | Active-resident status following allocation | Still `residents.status = 'resident'`. Occupancy is the active-allocation count. P5.5 changes the status. |
 | Maintenance-fee refund protection | Phase 6. Maker/checker is unchanged. |
 
@@ -942,3 +943,96 @@ Local Vite, synthetic fixtures.
 ## Phase 3b non-actions
 
 This pull request did not deploy, did not run Wrangler against a remote D1, did not activate SMS, email, payments, or the connector, and did not change Cloudflare, the Pi, or MikroTik. It is not merged. PR #35 is not merged.
+
+## Phase 4 — resident onboarding and applications
+
+Branched from `cursor/phase-3b-public-enquiries-9f92`. One pull request. Not merged. PR #35 and PR #36 stay open.
+
+### Done
+
+| ID | What landed |
+|---|---|
+| AUX-25 | Draft and Submitted stay two HTTP calls. The application page names the draft, blocks submit until the checklist is complete, and uses a separate submit button. |
+| AUX-26 | `corrections_required` is on the same application reference. Staff must give a reason. Resubmit returns the same row to `submitted` and opens one new application-review task. |
+| AUX-27 | Cancel and reject require a reason. `status_actor`, `status_reason`, and cancel actor/time are stored. History stays. A rejected, cancelled, withdrawn, or archived row no longer blocks a new application. Payments, bookings, and refunds are not deleted. |
+| AUX-28 | The applicant can withdraw a draft, submitted, under-review, or corrections application. A pending, confirmed, or completed booking blocks withdrawal. The review task completes. Reapply creates a new reference. |
+| AUX-24 / D9 | Accommodation gender is collected on profile completion, not registration. Submit fails closed without it. An active allocation cannot be changed on this form; the staff gender-correction route remains. Applicants choose a preferred room type only. Management still allocates the room and bed. |
+| AUX-23 catalog / D4 | Admin Setup has a Room Types tab. Migration 0025 creates an empty catalog. No Kissmet type, rate, or capacity is seeded. A preferred type is required on submit only after at least one type is active. |
+| AUX-29 | `GET /resident/me/portal-access` derives applicant, approved applicant, and resident stages. Navigation, the maintenance help link, and the home Internet card follow that payload. Existing route checks stay the enforcement. If the payload is missing, the previous full navigation remains so a failed read does not hide a service the resident already has. |
+
+Duplicate active applications still use the partial unique indexes. Those indexes now include `corrections_required` and exclude `withdrawn`, `rejected`, `cancelled`, and `archived`.
+
+Every new staff or resident transition that changes application status still calls `StaffTaskService.syncSubject("application", id)`. A review task exists only for `submitted` and `under_review`. Corrections, withdrawal, cancellation, and rejection complete it. Resubmit opens it again. Audit rows for withdrawal do not store the free-text reason.
+
+### Outstanding
+
+| ID | Still open |
+|---|---|
+| AUX-23 public entry | `www` is still the coming-soon page. Apply Now does not carry a room type into registration. |
+| AUX-30 / D3 | `residents.status` is not promoted on allocation. No check-in record was added. |
+| AUX-31 / D1 | Refund maths, maker/checker, and the maintenance-fee rule are unchanged. Migration 0026 was not created. |
+| Announcement audiences | One published feed. Stage nav does not split announcements into applicant and resident audiences. |
+| Maintenance create | Creating a maintenance request still does not require an active allocation. The tracker text that said the server already required one was wrong. The portal hides the link until allocation. The route was left as it is. |
+
+### Migrations
+
+Local files only. Not applied to a remote D1.
+
+| File | Change |
+|---|---|
+| `0024_application_lifecycle.sql` | Rebuilds `applications` with `corrections_required` and `withdrawn`, plus correction, cancellation, withdrawal, actor, and reason columns. Recreates the one-active indexes. |
+| `0025_room_type_catalog.sql` | Empty `room_types` catalog and `applications.preferred_room_type_id`. No seed rows. |
+
+`0027_accommodation_enquiries.sql` stays. Filename order applies 0024 and 0025 before 0027.
+
+### API
+
+| Method | Path | Behaviour |
+|---|---|---|
+| PATCH | `/resident/me` | Accepts `gender`: `female`, `male`, `other`, `not_specified`. |
+| GET | `/resident/me/room-types` | Active catalog rows. No prices or capacities. |
+| GET | `/resident/me/portal-access` | Stage and module flags. |
+| GET | `/resident/me/applications/:id/requirements` | Checklist, including the correction request. |
+| POST | `/resident/me/applications/:id/withdraw` | Reason required. Syncs the review task. |
+| POST | `/resident/me/applications/:id/room-type` | Draft or corrections only. |
+| POST | `/resident/me/applications` | Optional `roomTypeId`. |
+| GET | `/admin/room-types` | `admin:read`. |
+| POST | `/admin/room-types` | `admin:write`. Code, name, optional description. |
+| PATCH | `/admin/room-types/:id/status` | `active`, `inactive`, or `archived`. |
+| PATCH | `/admin/applications/:id/status` | `corrections_required` and `cancelled` from the existing map. Reject, cancel, and corrections require a note. |
+
+### Tests and checks (local only)
+
+| Check | Result |
+|---|---|
+| Worker `vitest run` | 584 passed (44 files). Phase 4 adds 4 tests in `cloudflare/tests/phase4-application-lifecycle.test.ts`. |
+| Admin `vitest run` | 275 passed (34 files) |
+| Resident `vitest run` | 194 passed (25 files) |
+| `tsc --noEmit` | Worker, admin, and resident passed |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | Admin and resident passed |
+| `npm audit` | Worker production audit: 0. Full audit: 3 high (`ws` via `miniflare` / `wrangler`). Admin and resident: 1 high (`react-router` SSR manifest), 1 moderate (`react-router-dom` depends on it), plus the same `ws` advisory. Lockfiles were not changed. |
+
+### Screenshots
+
+Synthetic data. Desktop 1440 and mobile 390.
+
+| Screen | Files |
+|---|---|
+| Resident profile, gender on completion | `phase4/resident-profile-desktop.png`, `phase4/resident-profile-mobile.png` |
+| Draft checklist and room-type preference | `phase4/resident-draft-desktop.png`, `phase4/resident-draft-mobile.png` |
+| Corrections and resubmit | `phase4/resident-corrections-desktop.png`, `phase4/resident-corrections-mobile.png` |
+| Withdrawal history and a new start | `phase4/resident-history-desktop.png`, `phase4/resident-history-mobile.png` |
+| Applicant navigation | `phase4/resident-applicant-nav-desktop.png` |
+| Resident navigation | `phase4/resident-resident-nav-desktop.png`, `phase4/resident-resident-nav-mobile.png` |
+| Admin review and correction reason | `phase4/admin-application-desktop.png`, `phase4/admin-application-mobile.png`, `phase4/admin-corrections-reason-desktop.png` |
+| Admin room-type catalog | `phase4/admin-room-types-desktop.png`, `phase4/admin-room-types-mobile.png` |
+
+### Decisions left for the owner
+
+1. Maintenance requests can still be created without an active allocation. Hiding the link is not the same as rejecting the API call. Say if the route should start requiring an allocation.
+2. The public Apply Now entry on `www` is not in this pull request. The enquiry form remains at the resident host `/enquire` because that origin is already allowed.
+3. The room-type catalog starts empty. Submit does not ask for a type until an admin creates one. No live Kissmet types or prices were added.
+
+## Phase 4 non-actions
+
+This pull request did not merge PR #35, PR #36, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, did not activate SMS, email, or payments, and did not change Cloudflare, the Pi, or MikroTik. Refund maths, payment confirmation, gender-restricted allocation, and maker/checker are unchanged.
