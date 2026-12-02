@@ -261,6 +261,16 @@ routes.patch("/settings/general", requireRole("super_admin"), async (c) => {
     })));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
+routes.patch("/settings/application-availability", requireRole("super_admin"), async (c) => {
+  try {
+    const input = await body(c);
+    return c.json(ok(await service(c).updateApplicationAvailability(c.get("authUser"), {
+      status: stringField(input, "status")!,
+      note: stringField(input, "note", false, 500),
+      opensOn: stringField(input, "opensOn", false, 10)
+    })));
+  } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
+});
 routes.patch("/settings/payment-confirmation", requireRole("super_admin"), async (c) => {
   try {
     const input = await body(c);

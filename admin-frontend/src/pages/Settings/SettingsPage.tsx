@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { getSettings, updateGeneralSettings, updatePaymentConfirmation } from "../../api/settings";
+import { getSettings, updateApplicationAvailability, updateGeneralSettings, updatePaymentConfirmation } from "../../api/settings";
 import { useAuth } from "../../auth/AuthContext";
 import { ConfirmDialog } from "../../components/common/ConfirmDialog";
 import { ErrorState } from "../../components/common/ErrorState";
@@ -147,6 +147,8 @@ export function SettingsPage() {
         </form>
       </section>
 
+      <ApplicationAvailabilitySection initial={settings.applicationAvailability} canWrite={canWrite} onSaved={() => void load()} onError={setFormError} />
+
       <section className="rounded-token border border-border bg-surface p-4">
         <h2 className="text-lg font-semibold text-text-primary">Academic</h2>
         <p className="mt-1 text-sm text-text-secondary">Academic session CRUD remains in the existing Academic Sessions admin area.</p>
@@ -190,6 +192,39 @@ export function SettingsPage() {
         <div className="flex justify-end gap-2"><button type="button" onClick={() => setConfirmPayment(false)} className="rounded-md border border-border px-3 py-2 text-sm font-semibold">Cancel</button><button type="button" disabled={saving} onClick={() => void savePayment()} className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Confirm Save</button></div>
       </ConfirmDialog>
     </div>
+  );
+}
+
+function ApplicationAvailabilitySection({ initial, canWrite, onSaved, onError }: { initial?: { status?: string; note?: string | null; opensOn?: string | null }; canWrite: boolean; onSaved: () => void; onError: (message: string | null) => void }) {
+  const [status, setStatus] = useState(initial?.status === "closed" || initial?.status === "upcoming" ? initial.status : "open");
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [opensOn, setOpensOn] = useState(initial?.opensOn ?? "");
+  const [saving, setSaving] = useState(false);
+  return (
+    <section className="rounded-token border border-border bg-surface p-4">
+      <h2 className="text-lg font-semibold text-text-primary">Application availability</h2>
+      <p className="mt-1 text-sm text-text-secondary">Closed and upcoming periods stop new applications. People who already have an application can still correct and resubmit it. Enquiries stay open.</p>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        <label className="block text-sm font-medium text-text-primary">Status
+          <select aria-label="Application availability" value={status} disabled={!canWrite} onChange={(event) => setStatus(event.target.value)} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted">
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+            <option value="upcoming">Upcoming</option>
+          </select>
+        </label>
+        <label className="block text-sm font-medium text-text-primary">Opens on
+          <input aria-label="Applications open on" type="date" value={opensOn ?? ""} disabled={!canWrite || status !== "upcoming"} onChange={(event) => setOpensOn(event.target.value)} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted" />
+        </label>
+        <label className="block text-sm font-medium text-text-primary">Message
+          <input aria-label="Application availability message" value={note ?? ""} disabled={!canWrite} onChange={(event) => setNote(event.target.value)} className="mt-1 w-full rounded-md border border-border bg-white px-3 py-2 disabled:bg-muted" />
+        </label>
+      </div>
+      {canWrite ? <button type="button" disabled={saving} onClick={() => {
+        setSaving(true);
+        onError(null);
+        void updateApplicationAvailability({ status, note: note || null, opensOn: status === "upcoming" ? opensOn : null }).then(() => onSaved()).catch((err: unknown) => onError(err instanceof Error ? err.message : "Unable to save application availability.")).finally(() => setSaving(false));
+      }} className="mt-4 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Save application availability</button> : <ReadOnlyNote />}
+    </section>
   );
 }
 

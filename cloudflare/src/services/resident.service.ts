@@ -4,6 +4,7 @@ import { checkRateLimit } from "../auth/rate-limit";
 import type { Env } from "../types/bindings";
 import { AdminRepository } from "../repositories/admin.repository";
 import { CURRENT_STAY_SQL, syncResidentStay } from "./resident-stay";
+import { applicationStartError, readApplicationAvailability } from "./application-availability";
 import type { SmsProvider } from "./sms.service";
 import { OTP_DELIVERY_FAILURE_MESSAGE } from "./sms.service";
 import { normalizeGhanaPhoneForSms } from "./phone";
@@ -437,6 +438,9 @@ export class ResidentService {
 
   async createApplication(actor: AuthUser, input: number | { academicSessionId?: number | null; leasePeriodId?: number | null; roomTypeId?: number | null }) {
     if (!actor.residentId) throw new Error("Resident session required");
+    const availability = await readApplicationAvailability(this.repo);
+    const availabilityError = applicationStartError(availability);
+    if (availabilityError) throw new Error(availabilityError);
     const data = typeof input === "number" ? { academicSessionId: input, leasePeriodId: null as number | null, roomTypeId: null as number | null } : input;
     let academicSessionId: number | null = data.academicSessionId ?? null;
     let leasePeriodId: number | null = data.leasePeriodId ?? null;

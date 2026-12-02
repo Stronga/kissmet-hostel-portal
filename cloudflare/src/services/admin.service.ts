@@ -4,6 +4,7 @@ import type { AuthUser } from "../auth/context";
 import { AdminRepository } from "../repositories/admin.repository";
 import { assertGenderEligible, evaluateGenderEligibility, genderEligibleRoomSql, isGenderCorrectionReason, isResidentGender, restrictedRoomGender, type GenderCorrectionReason, type ResidentGender } from "./gender-eligibility";
 import { CURRENT_STAY_SQL, reconcileStayStatuses, syncResidentStay } from "./resident-stay";
+import { readApplicationAvailability } from "./application-availability";
 import { MockAnnouncementDeliveryProvider, type AnnouncementDeliveryProvider, type ExternalAnnouncementChannel } from "./announcement-delivery.service";
 import { MockMessageDeliveryProvider, type MessageDeliveryProvider, type MessageExternalChannel } from "./message-delivery.service";
 import {
@@ -3335,7 +3336,7 @@ export class AdminService {
 
   async settingsOverview() {
     const [general, payment, activeSession] = await Promise.all([
-      this.repo.first<Record<string, unknown>>("SELECT id, organization_name, admin_portal_title, resident_portal_title, support_email, support_phone, address_text, default_currency, created_at, updated_at FROM system_settings WHERE id = 1"),
+      this.repo.first<Record<string, unknown>>("SELECT id, organization_name, admin_portal_title, resident_portal_title, support_email, support_phone, address_text, default_currency, application_availability, application_availability_note, application_opens_on, created_at, updated_at FROM system_settings WHERE id = 1"),
       this.repo.first<Record<string, unknown>>("SELECT id, requirement_type, fixed_amount_minor, percentage_basis_points, currency, status, created_at, updated_at FROM payment_confirmation_settings WHERE id = 1"),
       this.repo.first<Record<string, unknown>>("SELECT id, code, name, starts_on, ends_on, status FROM academic_sessions WHERE status = 'active' ORDER BY id DESC LIMIT 1")
     ]);
@@ -3352,6 +3353,11 @@ export class AdminService {
       },
       academic: { activeSession },
       paymentConfirmation: payment,
+      applicationAvailability: {
+        status: String(general?.application_availability ?? "open"),
+        note: general?.application_availability_note ?? null,
+        opensOn: general?.application_opens_on ?? null
+      },
       communications: {
         smsProvider: "Development / Mock",
         emailProvider: "Development / Mock",
@@ -3385,6 +3391,24 @@ export class AdminService {
     );
     await this.repo.audit(actor.id, actor.staffId, "admin.settings.general_updated", "system_settings", 1, { defaultCurrency: currency });
     return (await this.settingsOverview()).general;
+  }
+
+  async updateApplicationAvailability(actor: AuthUser, data: { status: string; note?: string | null; opensOn?: string | null }) {
+    if (!["open", "closed", "upcoming"].includes(data.status)) throw new Error("Invalid application availability");
+    const opensOn = data.opensOn?.trim() || null;
+    if (data.status === "upcoming" && (!opensOn || !/^\d{4}-\d{2}-\d{2}$/.test(opensOn))) throw new Error("Upcoming applications need an opening date");
+    const note = data.note?.trim() || null;
+    if (note && note.length > 500) throw new Error("Application note is too long");
+    await this.repo.run(
+      `UPDATE system_settings
+       SET application_availability = ?, application_availability_note = ?, application_opens_on = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+       WHERE id = 1`,
+      data.status,
+      note,
+      data.status === "upcoming" ? opensOn : null
+    );
+    await this.repo.audit(actor.id, actor.staffId, "admin.settings.application_availability", "system_settings", 1, { status: data.status, opensOn: data.status === "upcoming" ? opensOn : null });
+    return readApplicationAvailability(this.repo);
   }
 
   async updatePaymentConfirmationSettings(actor: AuthUser, data: { requirementType: string; fixedAmountMinor?: number | null; percentageBasisPoints?: number | null; currency?: string | null }) {
