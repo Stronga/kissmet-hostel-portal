@@ -412,11 +412,10 @@ describe("resident onboarding", () => {
     expect(repo.audits).toContain("resident.maintenance.created");
   });
 
-  it("allows general maintenance requests without active allocation and preserves original room labels", async () => {
+  it("rejects a maintenance request without a current allocation and preserves original room labels", async () => {
     const { svc, repo } = make();
     repo.rows.allocations = [];
-    const general = await svc.createMaintenance(resident, { category: "security", title: "Gate light" }) as Record<string, unknown>;
-    expect(general).toMatchObject({ request_number: "KSM-MNT-0003", room_code: undefined, bed_code: undefined });
+    await expect(svc.createMaintenance(resident, { category: "security", title: "Gate light" })).rejects.toThrow(/active allocation/);
     repo.rows.beds.push({ id: 2, room_id: 2, bed_code: "R2-A", label: "A" });
     repo.rows.rooms.push({ id: 2, room_code: "R2", room_name: "Room 2", gender_policy: "female", status: "available" });
     repo.rows.allocations = [{ id: 5, booking_id: 1, resident_id: 1, status: "active", bed_id: 2, academic_session_id: 1 }];

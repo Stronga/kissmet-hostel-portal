@@ -501,7 +501,7 @@ export interface MaintenanceRequest {
 
 export type AnnouncementStatus = "draft" | "published" | "expired" | "archived";
 export type AnnouncementSeverity = "normal" | "important" | "high_alert";
-export type AnnouncementAudience = "all" | "residents" | "staff";
+export type AnnouncementAudience = "all" | "applicants" | "approved_applicants" | "residents" | "staff";
 export type AnnouncementChannel = "resident_portal" | "staff_portal" | "public_website" | "sms" | "email";
 
 export interface Announcement {

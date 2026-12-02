@@ -617,8 +617,9 @@ Update this table when a PR opens. One line per PR. Phase 0 is the PR that added
 | P5.2 | | delivered in P4 | AUX-24 | none | |
 | P5.3 | | delivered in P4 | AUX-29 | none | |
 | P5.4 | | delivered in P4 | AUX-29 | none | |
-| P5.5 | | not started (D3-A recorded) | AUX-30 | none | |
-| P6.1 | | not started (D1 recorded) | AUX-31 | 0026 only if a column is required | |
+| P5 | `cursor/phase-5-resident-services-9f92` | opened | AUX-29 eligibility, AUX-30, AUX-31. Stage announcements. Not public Apply Now | **0028** | https://github.com/Stronga/kissmet-hostel-portal/pull/39 Stacked on #38. Not merged |
+| P5.5 | | delivered in P5 | AUX-30 | none | |
+| P6.1 | | delivered in P5 | AUX-31 | none; the fee is read from the booking | |
 | P6.2 | | not started | §16 capture | none | |
 
 ## Tests and acceptance evidence
@@ -969,10 +970,10 @@ Every new staff or resident transition that changes application status still cal
 | ID | Still open |
 |---|---|
 | AUX-23 public entry | `www` is still the coming-soon page. Apply Now does not carry a room type into registration. |
-| AUX-30 / D3 | `residents.status` is not promoted on allocation. No check-in record was added. |
-| AUX-31 / D1 | Refund maths, maker/checker, and the maintenance-fee rule are unchanged. Migration 0026 was not created. |
-| Announcement audiences | One published feed. Stage nav does not split announcements into applicant and resident audiences. |
-| Maintenance create | Creating a maintenance request still does not require an active allocation. The tracker text that said the server already required one was wrong. The portal hides the link until allocation. The route was left as it is. |
+| AUX-30 / D3 | Open on #38. Implemented on the Phase 5 branch. |
+| AUX-31 / D1 | Open on #38. Implemented on the Phase 5 branch. |
+| Announcement audiences | Open on #38. Split by stage on the Phase 5 branch. |
+| Maintenance create | Open on #38. The Phase 5 branch requires a current allocation for resident requests and for staff requests that name a resident. |
 
 ### Migrations
 
@@ -1036,3 +1037,78 @@ Synthetic data. Desktop 1440 and mobile 390.
 ## Phase 4 non-actions
 
 This pull request did not merge PR #35, PR #36, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, did not activate SMS, email, or payments, and did not change Cloudflare, the Pi, or MikroTik. Refund maths, payment confirmation, gender-restricted allocation, and maker/checker are unchanged.
+
+## Phase 5 — accommodation and resident services
+
+Branched from `cursor/phase-4-resident-lifecycle-9f92`. One pull request, stacked on #38. Not merged. #35, #36, and #38 stay open. Public Apply Now is still out.
+
+### Done
+
+| ID | What landed |
+|---|---|
+| AUX-30 / D3 | A current allocation promotes `applicant`, `prospect`, or `past_resident` to `resident`. A lived stay with no current stay sets `past_resident`. Future-dated rows do not promote. A cancelled future stay leaves the person an applicant. Ending the last current stay sets `past_resident`. A later current stay promotes again. `suspended` and `archived` are left alone. No check-in step. Payments, receipts, and refunds are not deleted. The change is audited as `resident.stay_status.updated`. Dashboard counts run the same reconciliation first. |
+| AUX-31 / D1 | Refundable amount is the payment remainder and the booking remainder. The booking remainder is verified payments, minus requested, approved, and paid refunds, minus `bookings.maintenance_fee_minor` once. Maker/checker, payout references, credit notes, and the per-payment ceiling stay. There is no new column. |
+| AUX-29 | Resident maintenance creation requires a current allocation. A staff request that names a resident does too. A staff request with no resident is unchanged. Internet provisioning uses the same current-stay rule. Portal access uses it for room, maintenance, and internet. |
+| Stage announcements | Audiences `applicants` and `approved_applicants` join `all`, `residents`, and `staff`. The resident list returns only `all` plus the caller's stage. |
+
+A current stay has started and has not passed `ends_on`. An active row whose end date has passed no longer grants resident services, even before staff mark the allocation ended.
+
+### Outstanding
+
+| Item | Why |
+|---|---|
+| AUX-23 public Apply Now | Left out. The coming-soon page is unchanged. |
+| Fee-refund exception | D1 allows a separate audited exception. None was added. |
+| Allocation row expiry | Passing `ends_on` changes the person's status and service access. It does not itself set the allocation row to `ended`. |
+
+### Migration
+
+`0028_stage_announcements_and_refund_fee.sql`, local only. Rebuilds the announcement audience check and adds `refunds_protect_maintenance_fee`. `0026` was not created.
+
+### API
+
+| Change | Behaviour |
+|---|---|
+| `GET /admin/payments/:id/refunds` | `refundable` includes `maintenanceFeeMinor` and the booking cap. |
+| `POST /admin/payments/:id/refund` | Rejects an amount that would spend the protected fee. |
+| `POST /resident/me/maintenance` and `POST /admin/maintenance` with a resident | Require a current allocation. |
+| Announcement audience | Accepts `applicants` and `approved_applicants`. |
+| `GET /resident/me/announcements` | Filtered by stage. |
+| Allocation create, transfer, and end | Sync `residents.status` in the same action. |
+
+### Tests and checks (local only)
+
+| Check | Result |
+|---|---|
+| Worker `vitest run` | 588 passed (45 files). Phase 5 adds 4 tests in `cloudflare/tests/phase5-stay-and-refund.test.ts`. |
+| Admin `vitest run` | 275 passed (34 files) |
+| Resident `vitest run` | 194 passed (25 files) |
+| `tsc --noEmit` | Worker, admin, and resident passed |
+| `vite build` with `VITE_API_BASE_URL=https://api.example.com` | Admin and resident passed |
+| `npm audit` | Worker production audit: 0. Full audit: 3 high (`ws` via `miniflare` / `wrangler`). Admin and resident: 1 high (`react-router`), 1 moderate (`react-router-dom`), plus `ws`. Lockfiles were not changed. |
+
+### Screenshots
+
+Synthetic data. Desktop 1440 and mobile 390.
+
+| Screen | Files |
+|---|---|
+| Booking and agreement | `phase5/resident-booking-desktop.png`, `phase5/resident-booking-mobile.png` |
+| Payments and receipts | `phase5/resident-payments-desktop.png`, `phase5/resident-payments-mobile.png` |
+| Room allocation and previous stay | `phase5/resident-room-desktop.png`, `phase5/resident-room-mobile.png` |
+| Maintenance | `phase5/resident-maintenance-desktop.png`, `phase5/resident-maintenance-mobile.png` |
+| Stage announcements | `phase5/resident-announcements-desktop.png`, `phase5/resident-announcements-mobile.png` |
+| Messages | `phase5/resident-messages-desktop.png` |
+| Internet access on Home | `phase5/resident-home-internet-desktop.png`, `phase5/resident-home-internet-mobile.png` |
+| Refund request, fee protected | `phase5/admin-refund-desktop.png`, `phase5/admin-refund-mobile.png` |
+| Announcement audience | `phase5/admin-announcements-desktop.png`, `phase5/admin-announcements-mobile.png` |
+
+### Decisions left for the owner
+
+1. There is no audited way to refund the protected maintenance fee. Say if that exception should exist, and who may approve it.
+2. An allocation whose end date has passed stays `active` until staff end it. The person is already `past_resident` and loses room, maintenance, and internet. Say if the allocation row should also move to `ended` on that date.
+3. Public Apply Now remains out.
+
+## Phase 5 non-actions
+
+This pull request did not merge #35, #36, #38, or itself. It did not deploy, did not run Wrangler against a remote D1, did not apply a remote migration, and did not change Cloudflare, the Pi, or MikroTik. Payment confirmation thresholds, gender-restricted allocation, and maker/checker are unchanged.
