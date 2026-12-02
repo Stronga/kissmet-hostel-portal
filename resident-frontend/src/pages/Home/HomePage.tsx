@@ -86,7 +86,7 @@ function HomeStatusBar({ data }: { data: DashboardData }) {
   const booking = latestBookingSummary(data);
   const payment = data.paymentSummary;
   const allocation = data.allocation;
-  const bookingAmount = booking ? formatMoneyMinor(booking.total_amount_minor, booking.currency) : null;
+  const bookingAmount = payment ? formatMoneyMinor(payment.agreementObligationMinor ?? (payment.bookingTotalMinor+Number(payment.maintenanceFeeMinor??0)),payment.currency) : booking ? formatMoneyMinor(booking.total_amount_minor+Number(booking.maintenance_fee_minor??0),booking.currency) : null;
   const allocationRoom = allocation
     ? allocation.room_name
       ? `${allocation.room_code} - ${allocation.room_name}`

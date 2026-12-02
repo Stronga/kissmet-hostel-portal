@@ -10,7 +10,8 @@ export interface ReadinessItem {
 }
 
 export function latestApplication(applications: ResidentApplication[]) {
-  return [...applications].sort((a, b) => b.id - a.id)[0] ?? null;
+  const active=applications.filter(a=>["draft","submitted","under_review","corrections_required","approved"].includes(a.status));
+  return [...(active.length?active:applications)].sort((a,b)=>b.id-a.id)[0]??null;
 }
 
 export function applicationStatusLabel(status?: string | null) {

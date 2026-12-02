@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Button } from "../../components/common/Button";
@@ -10,9 +11,9 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import type { ResidentShellOutletContext } from "../../components/layout/ResidentShell";
-import { createResidentApplication, fetchActiveAcademicSession, fetchApplicationAvailability, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentDocuments, fetchResidentProfile, fetchResidentRoomTypes, setResidentPreferredRoomType, submitResidentApplication, withdrawResidentApplication } from "../../api/resident";
+import { createResidentApplication, fetchActiveAcademicSession, fetchApplicationAvailability, fetchActiveLeasePeriods, fetchResidentApplications, fetchResidentBookings, fetchResidentDocuments, fetchResidentProfile, fetchResidentRoomTypes, setResidentPreferredRoomType, submitResidentApplication, withdrawResidentApplication } from "../../api/resident";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import type { AcademicSession, LeaseKind, ResidentApplication, ResidentDocument, ResidentLeasePeriod, ResidentProfile } from "../../types/resident";
+import type { AcademicSession, LeaseKind, ResidentApplication, ResidentBooking, ResidentDocument, ResidentLeasePeriod, ResidentProfile } from "../../types/resident";
 import { applicationStatusDescription, applicationStatusLabel, buildReadiness, isReadyToSubmit, latestApplication } from "../../utils/application";
 import { formatDateTime } from "../../utils/format";
 
@@ -20,6 +21,7 @@ interface PageData {
   profile: ResidentProfile;
   documents: ResidentDocument[];
   applications: ResidentApplication[];
+  bookings: ResidentBooking[];
   activeSession: AcademicSession | null;
   leasePeriods: ResidentLeasePeriod[];
 }
@@ -76,7 +78,7 @@ function Timeline({ application }: { application: ResidentApplication }) {
         </ol>
       ) : (
         <div className="mt-4">
-          <EmptyState title="No timeline yet" message="Timeline entries appear only when the backend provides real timestamps." />
+          <EmptyState title="No timeline yet" message="Your application updates will appear here." />
         </div>
       )}
     </Card>
@@ -84,6 +86,8 @@ function Timeline({ application }: { application: ResidentApplication }) {
 }
 
 export function ApplicationPage() {
+  const [recordQuery]=useSearchParams();
+  const recordId=Number(recordQuery.get("record")??0);
   const [data, setData] = useState<PageData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -104,13 +108,14 @@ export function ApplicationPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const [profile, documents, applications, activeSession, leasePeriods, catalog] = await Promise.all([
+      const [profile, documents, applications, activeSession, leasePeriods, catalog, bookings] = await Promise.all([
         fetchResidentProfile(),
         fetchResidentDocuments(),
         fetchResidentApplications(),
         fetchActiveAcademicSession(),
         fetchActiveLeasePeriods(),
-        fetchResidentRoomTypes().catch(() => ({ data: [] as Array<{ id: number; code: string; name: string }> }))
+        fetchResidentRoomTypes().catch(() => ({ data: [] as Array<{ id: number; code: string; name: string }> })),
+        fetchResidentBookings()
       ]);
       setRoomTypes(catalog.data);
       const availabilityResult = await fetchApplicationAvailability().catch(() => null);
@@ -119,6 +124,7 @@ export function ApplicationPage() {
         profile: profile.data,
         documents: documents.data,
         applications: applications.data,
+        bookings: bookings.data,
         activeSession: activeSession.data,
         leasePeriods: leasePeriods.data
       });
@@ -137,7 +143,8 @@ export function ApplicationPage() {
     return () => outletContext.setChromeStatus(null);
   }, [data?.profile.status, outletContext]);
 
-  const currentApplication = useMemo(() => latestApplication(data?.applications ?? []), [data?.applications]);
+  const currentApplication = useMemo(() => recordId ? data?.applications.find(a=>a.id===recordId)??null : latestApplication(data?.applications ?? []), [data?.applications,recordId]);
+  const agreement = data?.bookings.filter(b=>b.application_id===currentApplication?.id && ["pending","confirmed"].includes(b.status)).sort((a,b)=>b.id-a.id)[0];
   const readiness = useMemo(() => data ? buildReadiness(data.profile, data.documents) : [], [data]);
   const readyToSubmit = data ? isReadyToSubmit(data.profile, data.documents) : false;
   const activeStatuses = ["draft", "submitted", "under_review", "corrections_required", "approved"];
@@ -211,6 +218,7 @@ export function ApplicationPage() {
         description="Tell management which accommodation term you are requesting. Management approves the final agreement separately."
         trailing={<div className="xl:hidden"><StatusBadge status={data.profile.status} /></div>}
       />
+      {currentApplication?.status === "approved" ? <Card className="mb-5"><h2 className="text-lg font-bold text-text-primary">{agreement ? "Your agreement is ready" : "Application approved"}</h2><p className="mt-2 text-sm text-text-secondary">{agreement ? "Review your accommodation terms and payment requirements." : "Management will prepare your accommodation agreement. We will notify you when it is ready."}</p>{agreement ? <Link className="mt-3 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-white" to={`/booking?record=${agreement.id}`}>Review agreement</Link> : null}</Card> : null}
       {actionError ? <div className="mb-5"><ErrorState title="Action failed" message={actionError} /></div> : null}
       {actionSuccess ? <div className="mb-5 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm font-semibold text-success">{actionSuccess}</div> : null}
 
@@ -229,7 +237,7 @@ export function ApplicationPage() {
               </h2>
               <p className="mt-1 text-[13px] text-text-secondary">
                 {currentApplication
-                  ? (currentApplication.academic_session_id == null ? "No academic session required for this application." : (data.activeSession?.name ?? `Session #${currentApplication.academic_session_id}`))
+                  ? (currentApplication.academic_session_id == null ? "No academic session required for this application." : (data.activeSession?.name ?? "Academic session"))
                   : "Select a Requested Term and available lease period."}
               </p>
             </div>
@@ -291,7 +299,7 @@ export function ApplicationPage() {
               <Detail label="Submitted" value={formatDateTime(currentApplication.submitted_at)} />
               <Detail label="Reviewed" value={formatDateTime(currentApplication.reviewed_at)} />
               <Detail label="Requested Term" value={leaseKindLabel(currentApplication.lease_kind)} />
-              <Detail label="Academic session" value={currentApplication.academic_session_id == null ? "Not applicable" : (data.activeSession?.name ?? `Session #${currentApplication.academic_session_id}`)} />
+              <Detail label="Academic session" value={currentApplication.academic_session_id == null ? "Not applicable" : (data.activeSession?.name ?? "Academic session")} />
             </div>
           ) : (
             <div className="mt-5">
@@ -368,7 +376,7 @@ export function ApplicationPage() {
                   className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${item.ready ? "bg-[#dcf1e9] text-[#127b55]" : "bg-red-50 text-danger"}`}
                   aria-hidden="true"
                 >
-                  {item.ready ? "✓" : "!"}
+                  {item.ready ? "âœ“" : "!"}
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-text-primary">{item.label}</p>
@@ -390,7 +398,7 @@ export function ApplicationPage() {
                 {data.applications.map((application) => (
                   <div key={application.id} className="rounded-xl border border-border bg-white p-3">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-text-primary">{application.application_number}</p>
+                      <Link to={`/application?record=${application.id}`} className="text-sm font-semibold text-primary underline">{application.application_number}</Link>
                       <StatusBadge status={applicationStatusLabel(application.status)} />
                     </div>
                     <p className="mt-1 text-[13px] text-text-secondary">Created {formatDateTime(application.created_at)}</p>
@@ -399,7 +407,7 @@ export function ApplicationPage() {
               </div>
             ) : (
               <div className="mt-4">
-                <EmptyState title="No previous applications" message="Application history will appear here when the backend exposes more than one resident application." />
+                <EmptyState title="No previous applications" message="Your previous applications will appear here." />
               </div>
             )}
           </Card>

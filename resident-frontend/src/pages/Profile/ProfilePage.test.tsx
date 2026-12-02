@@ -57,7 +57,8 @@ describe("resident profile", () => {
     expect(await screen.findByText("Ama Efua Resident")).toBeInTheDocument();
     expect(screen.getByText("University of Ghana")).toBeInTheDocument();
     expect(screen.getByText("UG-123")).toBeInTheDocument();
-    expect(screen.getByText("KSM-RES-0009")).toBeInTheDocument();
+    expect(screen.queryByText("KSM-RES-0009")).not.toBeInTheDocument();
+    expect(screen.queryByText("Institution code")).not.toBeInTheDocument();
     expect(screen.getByText("+233555111222")).toBeInTheDocument();
     expect(screen.getByText("ama@example.com")).toBeInTheDocument();
     expect(screen.queryByText("9")).not.toBeInTheDocument();
@@ -124,7 +125,7 @@ describe("resident profile", () => {
     render(renderResidentApp(["/profile"]));
     expect(await screen.findByText("Other")).toBeInTheDocument();
     expect(screen.getAllByText(/Ghana Card Number/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Student ID is not required/i)).toBeInTheDocument();
+    expect(screen.queryByText("Student ID / School Number")).not.toBeInTheDocument();
   });
 
 });

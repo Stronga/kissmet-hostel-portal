@@ -8,6 +8,7 @@ function json(body: unknown, status = 200) {
 }
 
 const summary = {
+  newPaymentEligible: true,
   bookingId: 1,
   bookingNumber: "KSM-BKG-0001",
   bookingStatus: "pending",
@@ -124,7 +125,7 @@ describe("resident payments", () => {
 
     expect(await screen.findByText("No current booking")).toBeInTheDocument();
     expect(screen.getByText("Payment cannot be made until a current booking exists.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Create payment record" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record external payment" })).not.toBeInTheDocument();
   });
 
   it("shows resident-safe summary and part-payment totals", async () => {
@@ -152,7 +153,7 @@ describe("resident payments", () => {
     await screen.findByText("KSM-BKG-0001");
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "750");
     await userEvent.selectOptions(screen.getByLabelText("Payment method"), "mobile_money");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
 
     expect(await screen.findByText("KSM-PAY-0009")).toBeInTheDocument();
     const create = requests.find((request) => request.url.endsWith("/resident/me/payments") && request.method === "POST");
@@ -168,17 +169,17 @@ describe("resident payments", () => {
 
     await screen.findByText("KSM-BKG-0001");
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "0");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Enter an amount greater than zero.")).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText("Amount in GHS"));
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "2500");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Payment amount cannot exceed the outstanding balance.")).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText("Amount in GHS"));
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "750");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Payment would exceed booking total")).toBeInTheDocument();
     expect(requests.filter((request) => request.method === "POST")).toHaveLength(1);
   });

@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRecordFocus } from "../../hooks/useRecordFocus";
+import { apiRequest } from "../../api/client";
+import { ReceiptView } from "../../components/common/ReceiptView";
+import { PrivateDocumentPreview } from "../../components/common/PrivateDocumentPreview";
+import { downloadResidentDocument } from "../../api/resident";
 import { Button } from "../../components/common/Button";
 import { Card } from "../../components/common/Card";
 import { Detail } from "../../components/common/Detail";
@@ -35,10 +40,10 @@ function SummaryMetric({
 }) {
   return (
     <div className="rounded-2xl border border-border bg-[#f7f9fa] p-4">
-      <p className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+      <div className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-text-secondary">
         <span>{label}</span>
         {help && helpLabel ? <InfoHelp label={helpLabel}>{help}</InfoHelp> : null}
-      </p>
+      </div>
       <p className="mt-2 break-words text-xl font-bold text-text-primary">{value}</p>
     </div>
   );
@@ -48,6 +53,8 @@ export function PaymentsPage() {
   const [data, setData] = useState<PaymentsData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [instructions,setInstructions]=useState<Array<{method:string;title:string;instructions:string}>>([]);
+  useEffect(()=>{void apiRequest<{data:Array<{method:string;title:string;instructions:string}>}>("/resident/me/payment-instructions").then(r=>{if(Array.isArray(r?.data))setInstructions(r.data);}).catch(()=>{});},[]);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("mobile_money");
   const [notes, setNotes] = useState("");
@@ -56,6 +63,7 @@ export function PaymentsPage() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const inFlight = useRef<string | null>(null);
   usePageTitle("Payments");
+  useRecordFocus(!isLoading&&Boolean(data));
 
   async function load() {
     setIsLoading(true);
@@ -100,8 +108,8 @@ export function PaymentsPage() {
   }
 
   async function createPayment() {
-    if (!currentBookingId || amountError) {
-      setActionError(amountError ?? "No current booking is available for payment.");
+    if (!currentBookingId || data?.summary?.newPaymentEligible!==true || amountError) {
+      setActionError(amountError ?? "No eligible agreement is available for a new payment.");
       return;
     }
     await runAction("create", async () => {
@@ -139,7 +147,7 @@ export function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title="Payments" description="Submit payments and slips for staff verification." />
+      <PageHeader title="Payments" description="Make your transfer using the configured instructions, then submit evidence for staff verification." />
       {actionError ? <div className="mb-5"><ErrorState title="Payment action failed" message={actionError} /></div> : null}
       {actionSuccess ? <div className="mb-5 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm font-semibold text-success">{actionSuccess}</div> : null}
 
@@ -227,8 +235,9 @@ export function PaymentsPage() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
         <Card>
-          <h2 className="text-lg font-bold text-text-primary">Make payment</h2>
-          {data.summary ? (
+          <h2 className="text-lg font-bold text-text-primary">Submit payment evidence</h2>
+          {instructions.find(i=>i.method===method)?<div className="mt-3 whitespace-pre-wrap rounded-xl bg-muted p-4 text-sm"><h3 className="font-semibold">{instructions.find(i=>i.method===method)!.title}</h3><p className="mt-2">{instructions.find(i=>i.method===method)!.instructions}</p><p className="mt-3 text-xs">Complete your transfer outside this portal, then record the amount and upload your payment slip.</p></div>:<p className="mt-3 text-sm text-text-secondary">Payment instructions have not been configured for this method. Contact management before making a transfer.</p>}
+          {data.summary?.newPaymentEligible === true ? (
             <div className="mt-4 space-y-4">
               <label className="block text-sm font-semibold text-text-primary" htmlFor="payment-amount">Amount in GHS</label>
               <input id="payment-amount" className="min-h-11 w-full rounded-xl border border-border px-3 py-3 text-sm" value={amount} onChange={(event) => setAmount(event.currentTarget.value)} placeholder="0.00" inputMode="decimal" autoComplete="transaction-amount" disabled={Boolean(busyKey)} />
@@ -239,7 +248,7 @@ export function PaymentsPage() {
               </select>
               <label className="block text-sm font-semibold text-text-primary" htmlFor="payment-notes">Reference note</label>
               <textarea id="payment-notes" className="min-h-24 w-full rounded-xl border border-border px-3 py-3 text-sm" value={notes} onChange={(event) => setNotes(event.currentTarget.value)} disabled={Boolean(busyKey)} autoComplete="off" />
-              <Button className="w-full rounded-full" disabled={busyKey === "create" || Boolean(amount && amountError)} onClick={() => void createPayment()}>{busyKey === "create" ? "Creating..." : "Create payment record"}</Button>
+              <Button className="w-full rounded-full" disabled={busyKey === "create" || Boolean(amount && amountError)} onClick={() => void createPayment()}>{busyKey === "create" ? "Creating..." : "Record external payment"}</Button>
               <p className="inline-flex items-start gap-1 text-xs text-text-secondary">
                 <span>Payment references are generated by Kissmet.</span>
                 <InfoHelp label="About payment submission terms">
@@ -256,11 +265,11 @@ export function PaymentsPage() {
           <h2 className="text-lg font-bold text-text-primary">Payment history</h2>
           {data.payments.length ? (
             <div className="mt-4 space-y-3">
-              {data.payments.map((payment) => (
-                <div key={payment.id} className="rounded-token rounded-xl border border-border bg-white p-4">
+              {[...data.payments].sort((a,b)=>Number(b.booking_id===currentBookingId)-Number(a.booking_id===currentBookingId)).map((payment) => (
+                <div key={payment.id} data-record-id={payment.id} tabIndex={-1} className="rounded-token rounded-xl border border-border bg-white p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-text-primary">{payment.payment_reference}</p>
+                      <p className="break-words text-sm font-semibold text-text-primary">{payment.payment_reference}</p><p className="text-xs text-text-secondary">{payment.booking_id===currentBookingId?"Current booking":"Historical booking"} · {payment.booking_number??"Previous financial record"}</p>
                       <p className="mt-1 text-sm text-text-secondary">{formatMoneyMinor(payment.amount_minor, payment.currency)} via {methodLabel(payment.method)}</p>
                     </div>
                     <span className="inline-flex items-center gap-1">
@@ -278,13 +287,13 @@ export function PaymentsPage() {
                   <div className="mt-4 rounded-xl border border-border bg-[#f7f9fa] p-3 text-sm text-text-secondary">
                     <p><span className="font-semibold text-text-primary">Payment slip:</span> {payment.slip_filename ?? "Not uploaded"}</p>
                     <p className="mt-1 inline-flex items-center gap-1">
-                      Private slip viewing is not exposed by the current resident backend.
+                      No payment slip attached.
                       <InfoHelp label="About payment slips">
                         Slips are stored privately. No public storage URL is shown in the resident portal.
                       </InfoHelp>
                     </p>
                   </div>
-                  {payment.status === "pending" || payment.status === "submitted" ? (
+                  {payment.booking_id===currentBookingId && !data.summary?.paymentEligibilityReason && (payment.status === "pending" || payment.status === "submitted") ? (
                     <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                       <label className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-text-primary">
                         Upload slip
@@ -302,6 +311,7 @@ export function PaymentsPage() {
         </Card>
       </div>
 
+      <div className="mt-5 flex flex-wrap gap-3">{data.payments.filter(p=>p.slip_document_id).map(p=><div key={p.id} className="rounded-xl bg-white p-3"><p className="mb-2 text-sm font-semibold">{p.payment_reference} · {p.booking_id===currentBookingId?"Current booking":"Historical booking"}</p><PrivateDocumentPreview label="payment slip" load={()=>downloadResidentDocument(p.slip_document_id!)} /></div>)}</div>
       <Card className="mt-5">
         <h2 className="inline-flex items-center gap-1 text-lg font-bold text-text-primary">
           Receipts
@@ -312,14 +322,14 @@ export function PaymentsPage() {
         {data.receipts.length ? (
           <div className="mt-4 space-y-3">
             {data.receipts.map((receipt) => (
-              <div key={receipt.id} className="rounded-xl border border-border bg-white p-4">
+              <div key={receipt.id} data-receipt-id={receipt.id} tabIndex={-1} className="rounded-xl border border-border bg-white p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="break-words text-sm font-semibold text-text-primary">{receipt.receipt_number}</p>
                     <p className="mt-1 text-sm text-text-secondary">{receipt.payment_reference} - {formatMoneyMinor(receipt.amount_minor, receipt.currency)}</p>
                     <p className="mt-1 text-[13px] text-text-secondary">Issued {formatDateTime(receipt.issued_at)}</p>
                   </div>
-                  <StatusBadge status={receipt.status} />
+                  <div><StatusBadge status={receipt.status} /><ReceiptView id={receipt.id}/></div>
                 </div>
               </div>
             ))}
@@ -339,7 +349,7 @@ export function PaymentsPage() {
           </h2>
           <div className="mt-4 space-y-3">
             {data.refunds.map((refund) => (
-              <div key={`refund-${refund.id}`} className="rounded-xl border border-border bg-white p-4">
+              <div key={`refund-${refund.id}`} data-refund-id={refund.id} tabIndex={-1} className="rounded-xl border border-border bg-white p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="break-words text-sm font-semibold text-text-primary">{refund.refund_number}</p>

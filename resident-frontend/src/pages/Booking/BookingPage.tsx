@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Card } from "../../components/common/Card";
 import { Detail } from "../../components/common/Detail";
 import { EmptyState } from "../../components/common/EmptyState";
@@ -67,7 +67,7 @@ function BookingSummary({ booking, allocation }: { booking: ResidentBooking; all
         <Detail label="Approved term" value={leaseTermLabel(booking.lease_kind) ?? (booking.academic_session_id ? "Academic Calendar" : "Agreement")} />
         <Detail label="Lease period" value={booking.lease_period_name ?? booking.lease_period_code ?? "Not linked"} />
         <Detail label="Agreement dates" value={booking.starts_on || booking.ends_on ? `${booking.starts_on ?? "—"} → ${booking.ends_on ?? "—"}` : "Not set"} />
-        <Detail label="Prior agreement" value={booking.prior_booking_id == null ? "Original agreement" : `Renewed from booking #${booking.prior_booking_id}`} />
+        <Detail label="Prior agreement" value={booking.prior_booking_id == null ? "Original agreement" : "Renewed agreement"} />
         <Detail label="Academic session" value={booking.academic_session_id == null ? (booking.lease_kind && booking.lease_kind !== "academic_calendar" ? "Not applicable" : "Not linked") : (booking.academic_session_name ?? booking.academic_session_code)} />
         <Detail label="Related application" value={booking.application_number ?? (booking.prior_booking_id ? "Management renewal (no new application)" : undefined)} />
         <Detail
@@ -77,7 +77,7 @@ function BookingSummary({ booking, allocation }: { booking: ResidentBooking; all
         />
         <Detail
           label="Room used for booking price"
-          value={pricedRoom ?? "Not exposed"}
+          value={pricedRoom ?? "Not selected"}
           help={
             <InfoHelp label="About priced room">
               The room used for booking price is not your assigned room. Actual room and bed assignment comes only from an active allocation.
@@ -94,6 +94,8 @@ function BookingSummary({ booking, allocation }: { booking: ResidentBooking; all
 }
 
 export function BookingPage() {
+  const [query]=useSearchParams();
+  const recordId=Number(query.get("record")??0);
   const [data, setData] = useState<BookingData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +121,7 @@ export function BookingPage() {
 
   useEffect(() => { void load(); }, []);
 
-  const booking = useMemo(() => currentBooking(data?.bookings ?? []), [data?.bookings]);
+  const booking = useMemo(() => recordId ? data?.bookings.find(b=>b.id===recordId)??null : currentBooking(data?.bookings ?? []), [data?.bookings,recordId]);
   const history = useMemo(() => historicalBookings(data?.bookings ?? []), [data?.bookings]);
   const application = useMemo(() => latestApplicationForBooking(data?.applications ?? []), [data?.applications]);
   const next = bookingNextStep(booking, application, data?.allocation ?? null);
@@ -131,6 +133,7 @@ export function BookingPage() {
 
   return (
     <>
+      {recordId&&!booking?<ErrorState title="Agreement unavailable" message="This agreement is no longer available to your account."/>:null}
       <PageHeader title="Booking" description="Review your booking, amount, and next step." />
       <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
         {booking ? (
@@ -145,6 +148,7 @@ export function BookingPage() {
             <p className="text-sm font-semibold text-text-secondary">Next step</p>
             <h2 className="mt-2 text-xl font-bold text-text-primary">{next.label}</h2>
             <p className="mt-2 text-sm text-text-secondary">{next.detail}</p>
+            {booking&&["pending","confirmed"].includes(booking.status)?<Link to="/payments" className="mt-4 inline-block rounded-full bg-primary px-4 py-2 font-semibold text-white">View payment requirements</Link>:null}
             <Link to={next.href} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">
               Continue
             </Link>
