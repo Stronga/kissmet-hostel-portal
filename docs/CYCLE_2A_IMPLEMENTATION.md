@@ -92,3 +92,7 @@ No production, live SMS/gateway, Pi or MikroTik changes; no staging reset or see
 ## Release stabilization addendum
 
 See [Cycle 2A release stabilization](CYCLE_2A_RELEASE_STABILIZATION.md) for maintenance enforcement, proposed staging-only infrastructure impact, ordered release and rollback steps, evidence and outstanding gates. This addendum does not allocate STR2-001–009. Printable HTML receipts are accepted; native PDF generation is a future enhancement. No remote changes or merge are authorized.
+
+## Authorized public staging corrections completed locally
+
+The two public-site artifact blockers are resolved locally: generated noindex metadata/headers and an anonymous enquiry form using the existing public staging API and reception workflow. Production files are unchanged. See [corrections and verification evidence](CYCLE_2A_PUBLIC_STAGING_CORRECTIONS.md), including the exact future dashboard steps. Earlier descriptions of these two blockers are historical; deployed verification and administrative changes remain pending explicit approval. The legacy Access API 403 remains a tooling limitation, not evidence of absent applications. STR2-001–009 stay reserved.

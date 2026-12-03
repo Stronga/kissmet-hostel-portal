@@ -99,3 +99,11 @@ The recorded CI run includes backend, Admin, Resident and connector tests, typec
 ## Administrator authorization follow-up
 
 The stabilization approach is provisionally accepted. The [Access authorization checklist](CYCLE_2A_ACCESS_AUTHORIZATION_CHECKLIST.md) records pending administrator inventory, reviewer identities, public-site visibility, conditional configuration delta, conflict review and access test matrix. It is not a final go/no-go decision. PRs #47–#51 stay draft; no remote change is authorized.
+
+## Verified administrator inventory received
+
+The owner supplied the verified three-application inventory and sole reviewer allowlist. The [final Access plan](CYCLE_2A_ACCESS_FINAL_PLAN.md) supersedes earlier inventory-pending conclusions and reviewer-only public-site proposals. It includes the supported Pages root/preview dashboard procedure, configuration diff, API Bypass assessment, indexing and anonymous-enquiry blockers, test matrix and current NO-GO checklist. No remote settings or application code were changed.
+
+## Authorized public staging corrections completed locally
+
+The two public-site artifact blockers are resolved locally: generated noindex metadata/headers and an anonymous enquiry form using the existing public staging API and reception workflow. Production files are unchanged. See [corrections and verification evidence](CYCLE_2A_PUBLIC_STAGING_CORRECTIONS.md), including the exact future dashboard steps. Earlier descriptions of these two blockers are historical; deployed verification and administrative changes remain pending explicit approval. The legacy Access API 403 remains a tooling limitation, not evidence of absent applications. STR2-001–009 stay reserved.

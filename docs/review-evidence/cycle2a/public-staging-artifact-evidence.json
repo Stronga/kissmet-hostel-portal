@@ -1,0 +1,34 @@
+{
+  "target": "local generated staging artifact; no Cloudflare deployment",
+  "backend_tests_passed": 634,
+  "typecheck": "passed",
+  "responses": {
+    "/": {
+      "status": 200,
+      "x_robots_tag": "noindex, nofollow",
+      "csp": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src https://staging-api.kissmetgroup.org; upgrade-insecure-requests",
+      "meta_noindex": true
+    },
+    "/enquire.html": {
+      "status": 200,
+      "x_robots_tag": "noindex, nofollow",
+      "csp": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src https://staging-api.kissmetgroup.org; upgrade-insecure-requests",
+      "meta_noindex": true
+    }
+  },
+  "artifact_sha256": {
+    "enquire.html": "dfb148e55a3b3049411c1014b07ff4033d0bfdd0204090587dccb1a324dfbb93",
+    "enquiry.css": "ef566569f8cac02c23732624e8c37e67921d132e4ce1998abff6829d4d3dd366",
+    "enquiry.js": "73753e86bb6c65837ac748f26b48589664636e720d243035a58e9b3337559d6f",
+    "index.html": "9175e092f6492cb89728e4eef683beb00e4fce8b5ea3413825c3653b5cb8e2c4",
+    "portal-links.js": "184ae133fa4d50f24b586771d35c1c0b296c98d8501ced7dbbda9c872a89eb6f",
+    "README.md": "757640e76d2df9e95068b98ff079c79805609b06729c59a17766dd471bbb6850",
+    "robots.txt": "5d558f0166034d4567301aeb68c04a4a904696f36887e2bb246f0a0c4a41bccc",
+    "styles.css": "446ac37d84939e9e8c651e692800c5729cfc1ea1bf521f18a1d7af9d11b8b56a",
+    "_headers": "c9759bf601df3cddd496941548c2f83816e3080cc56e7047a0724e638adb86a7"
+  },
+  "production_website_unchanged": "regression snapshot of all production source files and empty git diff",
+  "remote_submissions": false,
+  "remote_configuration_changes": false,
+  "legacy_access_api_403": "unresolved tooling limitation; not evidence of absent applications"
+}

@@ -1,6 +1,6 @@
 # Cycle 2A — Cloudflare Access administrator authorization checklist
 
-Status: **awaiting verified administrator inventory, reviewer allowlist and public-site visibility decision**. This is a preparation checklist, not the final release go/no-go. No remote configuration change is authorized. PRs #47–#51 must remain drafts. Production is excluded.
+Status: **awaiting verified administrator inventory and reviewer allowlist; public staging website anonymous access approved**. This is a preparation checklist, not the final release go/no-go. No remote configuration change is authorized. PRs #47–#51 must remain drafts. Production is excluded.
 
 ## Evidence available
 
@@ -25,7 +25,7 @@ For each staging Pages project: project ID/name, custom domains, root pages.dev 
 | Both pages.dev roots protected | Unverified |
 | Retained deployment hashes and branch aliases protected | Unverified |
 | Exact reviewer email identities and administrator approval | Pending; never infer from GitHub membership |
-| Separate staging website anonymous or reviewer-only | Pending owner decision |
+| Separate staging website anonymous or reviewer-only | Owner approved anonymous public website, enquiry and Apply Now journey; portals remain reviewer-only |
 | Existing overlapping/shared-policy conflicts | Unknown until inventory reconciliation |
 
 ## Proposed configuration delta — conditional, not apply-ready
@@ -77,3 +77,19 @@ An anonymous Cloudflare firewall 403 alone is inconclusive: correlate observed r
 - PRs #47–#51 remain drafts; no merge, migration or deployment authorization is inferred.
 
 Until these inputs arrive, the status is **not ready for an infrastructure change or release decision**. After verification, return a final checklist distinguishing existing-state evidence from any unapplied proposed-state checks.
+
+## Recorded owner decision — public staging website
+
+Anonymous access is approved for the separate public staging website, including its public enquiry and Apply Now journey. This does not authorize any remote change or further feature development.
+
+- Staging Admin and Resident portals remain restricted to explicitly approved reviewers on custom domains, root pages.dev domains, deployment hashes and branch preview aliases.
+- The separate public staging website must be excluded from search engine indexing. Before a later authorized deployment, verify noindex directives and crawler configuration in the generated artifact and served responses. Indexing exclusion is not an access control.
+- Every form action, application link, enquiry submission and API destination must use staging resources exclusively, including behavior with JavaScript disabled. No production fallback is permitted.
+- Anonymous Apply Now navigation may reach the staging Resident portal Access challenge. Anonymous website access does not grant anonymous Resident registration or bypass reviewer restrictions. An approved reviewer must authenticate before entering the restricted portal.
+- The public website preview visibility choice remains separate from portal preview protection; confirm its exact hostname coverage in the administrator inventory and proposed diff before application.
+- The existing proposal JSON's reviewer-only public website entries are superseded by this recorded decision. They are not apply-ready and must be reconciled only after the verified administrator inventory is supplied. Do not apply the old proposal as-is.
+- No implementation, DNS, Pages or Access settings were changed to enact this decision. PRs #47–#51 stay draft. Final configuration diff and go/no-go remain pending the verified inventory and reviewer allowlist.
+
+## Verified administrator inventory received
+
+The owner supplied the verified three-application inventory and sole reviewer allowlist. The [final Access plan](CYCLE_2A_ACCESS_FINAL_PLAN.md) supersedes earlier inventory-pending conclusions and reviewer-only public-site proposals. It includes the supported Pages root/preview dashboard procedure, configuration diff, API Bypass assessment, indexing and anonymous-enquiry blockers, test matrix and current NO-GO checklist. No remote settings or application code were changed.

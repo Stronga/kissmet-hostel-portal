@@ -1,12 +1,19 @@
 {
-  "status": "proposal-only-no-remote-changes",
+  "status": "proposal-only-owner-inventory-received-not-authorized-to-apply",
   "account_id": "9265bd10baf9262f5fa79264e8db2d84",
   "access_policy": {
     "decision": "allow",
-    "approved_reviewer_emails": "REQUIRED_AT_APPROVAL_DO_NOT_INFER_FROM_REPOSITORY_ACCESS",
+    "approved_reviewer_emails": [
+      "lfcoogle@gmail.com"
+    ],
     "allow_everyone": false,
     "bypass_policies": false,
-    "session_duration": "24h"
+    "session_duration": "24h",
+    "preserve_authentication": {
+      "provider": "One-Time PIN",
+      "instant_authentication": true,
+      "session_duration": "24h"
+    }
   },
   "protected_hostnames": [
     "staging-admin.kissmetgroup.org",
@@ -14,19 +21,23 @@
     "*.kissmet-admin-staging.pages.dev",
     "staging-portal.kissmetgroup.org",
     "kissmet-portal-staging.pages.dev",
-    "*.kissmet-portal-staging.pages.dev",
-    "staging.kissmetgroup.org",
-    "kissmet-www-staging.pages.dev",
-    "*.kissmet-www-staging.pages.dev"
+    "*.kissmet-portal-staging.pages.dev"
   ],
-  "pages_projects": ["kissmet-admin-staging", "kissmet-portal-staging"],
+  "pages_projects": [
+    "kissmet-admin-staging",
+    "kissmet-portal-staging"
+  ],
   "new_pages_project": {
     "name": "kissmet-www-staging",
     "production_branch": "staging",
     "git_integration": false,
     "artifact_directory": "cloudflare/release/generated/staging-www",
     "custom_domain": "staging.kissmetgroup.org",
-    "apply_now": "https://staging-portal.kissmetgroup.org/register"
+    "apply_now": "https://staging-portal.kissmetgroup.org/register",
+    "anonymous_access": true,
+    "search_indexing": "generated noindex,nofollow metadata plus X-Robots-Tag; local artifact verified, not deployed",
+    "anonymous_enquiry": "same-origin /enquire.html posts anonymously to existing staging /public/enquiries; local integration verified, not deployed",
+    "preview_visibility": "requires confirmation before public-site preview publication"
   },
   "dns_proposal": {
     "type": "CNAME",
@@ -40,7 +51,12 @@
     "Obtain explicit approval for reviewer identities and every remote resource change",
     "Snapshot existing staging Access policies and DNS before applying approved changes",
     "Enable Pages preview Access and separately protect each pages.dev root and custom domain",
-    "Verify deployment hashes and branch aliases against the wildcard applications"
+    "Verify deployment hashes and branch aliases against the wildcard applications",
+    "Use owner-verified three-application inventory; snapshot exact IDs and matching rules before application",
+    "Preserve existing custom-domain applications; use documented Pages-managed root/preview coverage without duplicates",
+    "Verify deployed noindex and anonymous enquiry corrections after separately approved staging release"
   ],
-  "production_changes": []
+  "production_changes": [],
+  "final_review_document": "docs/CYCLE_2A_ACCESS_FINAL_PLAN.md",
+  "existing_api_policy": "Preserve Bypass Everyone and reviewer Allow; application authorization verification required"
 }
