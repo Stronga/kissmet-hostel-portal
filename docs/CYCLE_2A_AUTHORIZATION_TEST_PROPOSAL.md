@@ -1,33 +1,29 @@
-# Cycle 2A — proposed application authorization test accounts and records
+# Cycle 2A — application authorization fixture reuse proposal
 
-**Proposal only. No account, credential, application or other business record is created or changed.** Live application tests are **BLOCKED — NOT FAILED** pending legitimate identities, approved targets and normal sign-in. Access perimeter results are not application-authorization evidence.
+**Proposal only. Provisioning and live sign-in/testing each require separate authorization. All live application checks remain BLOCKED — NOT FAILED.** No accounts, applications, sessions or business records were created or changed during inspection.
 
-## Minimum recommended fixture matrix
+## Verified existing synthetic fixtures — 3 December 2026
 
-Prefer existing suitable staging-only test identities and records if the owner confirms them. Otherwise the following is a separately approvable synthetic provisioning proposal, not a seed script or permission to provision:
+Read-only inspection was restricted to the three owner-named Residents at institution 1, Staging University (synthetic), their application relationships, relevant staff role metadata and the migration ledger. Evidence: `review-evidence/cycle2a/owner-fixture-inspection.json`. Contacts and credentials were not retrieved; presence flags only were retained.
 
-| Label | Application role / record | Purpose | Owner must supply or approve |
+| Proposed use | Resident / user ID | Verified state | Preservation / proposed operation |
 |---|---|---|---|
-| `CC2A-AUTH-STAFF` | One active staff account with `reception` role | Confirm staff authentication and actual role; exercise an allowed read and a permission-denied read | Existing username and confirmed intended role, or separate authorization to create this named test account; owner-operated normal sign-in |
-| `CC2A-AUTH-A` | One active Resident test identity | Own-record and cross-owner tests; rejection from Admin endpoints | Existing account identifier and owner-controlled contact/sign-in method; no invented phone/email or identity documents |
-| `CC2A-AUTH-B` | A second, distinct active Resident test identity | Positive owner control for the cross-owner target; reciprocal check | Same requirements; must not reuse A's user/resident identity |
-| `APP-A` | One draft application owned by A | Like-for-like successful owner read | Exact existing application ID explicitly approved for this test, or separate authorization to create one ordinary draft for A |
-| `APP-B` | One draft application owned by B | Existing-record positive control before A's denied read | Exact existing application ID explicitly approved for this test, or separate authorization to create one ordinary draft for B |
-| Optional existing owner-operated manager/super-admin | No new privileged test account required | Privileged positive control if the reviewer wants to compare an allowed settings read | Use an already-authorized identity; do not elevate the reception account |
+| Resident A | KSM-RES-0001; resident 1 / user 2 | Active; existing application 1, KSM-APP-0001, **cancelled**, no linked booking/document; no bookings or payments | Reuse existing identity. Preserve cancelled application 1. Propose one NEW ordinary draft, APP-A; returned ID remains unassigned until separately authorized creation |
+| Protected control, excluded from testing | KSM-RES-0002; resident 2 / user 3 | Application 2, KSM-APP-0002, approved; two linked bookings and one payment | Preserve all application, booking, payment and historical data. Do not use or modify this Resident to fit the matrix |
+| Resident B | KSM-RES-0003; resident 3 / user 4 | Active; no applications, bookings or payments | Reuse existing identity. Propose one ordinary draft, APP-B; returned ID remains unassigned |
 
-Recommended minimum: **three application identities and two draft application records**. A fourth privileged identity is optional. Draft applications avoid paid receipts, financial transactions, allocations, real documents and bed holds. Provisioning would still add staging business records and normal audit/workflow metadata; it requires explicit authorization and must follow existing validation. Do not fabricate numeric IDs, bypass onboarding or insert records directly into D1.
+The supplied “0001 has no application” assumption is corrected by inspection: its cancelled application is historical and must remain. Current create-application logic excludes cancelled applications from the active-application duplicate guard (`resident.service.ts`, active status query). Ordinary validation and fresh owner-approved period selection still apply; do not bypass validation or alter period settings.
 
-Synthetic labels are proposed labels, not claims that these accounts exist. Actual usernames, resident identifiers and returned record IDs must be recorded in an owner-approved manifest before live tests. Contacts must be supplied and controlled by the owner; do not invent reachable contact details. A normal existing academic/lease period may be referenced only after owner confirmation; its settings are not modified. Do not submit/approve the drafts or generate bookings, payments, receipts, uploads, enquiries or allocations.
+Both proposed Residents have existing synthetic phone/student identity presence and verified-phone metadata. Worker settings confirm APP_ENV=staging, SMS_PROVIDER=mock and presence of the staging OTP lookup secret; its value was not read. This establishes supported configuration, not successful authentication. Reuse existing synthetic numbers and supported staging OTP lookup privately after authorization. Never invent phone numbers or expose OTPs, credentials, cookies or lookup secrets.
 
-Keep all synthetic records after testing, clearly labelled. Do not delete/reset them or silently change status. Any later cleanup or deactivation needs separate approval; preserve current staging records throughout.
+No Reception staff account was returned by the scoped role query. Existing staff 1, STG-STF-001, username staging.admin, is active super_admin with no password-change requirement; it is an optional owner-operated positive control, not proof of an available session. Do not reset its credentials or change its role.
 
-## What existing documentation establishes
+## Exact minimum provisioning proposal — NOT EXECUTED
 
-`SECOND_ROUND_READINESS_REPORT.md` records a historical `staging.admin` account whose temporary password was rotated. No current valid session, expected test role or credential availability is established by that report. Do not retry old passwords or reset credentials.
+1. Create **one dedicated synthetic Reception account**, proposed username `cc2a.auth.reception`, through the supported staff-management workflow. Confirm username availability at provisioning time; do not overwrite another account. Use role reception only, owner-controlled normal onboarding and private credential delivery. Owner confirmation of any required contact and completion of ordinary initial password setup are prerequisites; no credential reset is proposed.
+2. Create **one ordinary draft application for resident 1** and **one for resident 3**, using an owner-approved existing valid academic/lease period and required supported inputs. Record returned application IDs and owner mappings in a sanitized manifest; do not preassign or guess IDs. Existing cancelled application 1 and approved application 2 remain unchanged.
 
-The same historical report records `SYN-SMOKE-0001`, an applicant with no application at the time. It is a possible reuse candidate only after owner confirmation of current state, permitted identity and contact control. It does not establish a second Resident or an approved application pair. Historical local fixture users such as `syn.reception` were not staged; do not treat them as legitimate live accounts.
-
-No live resident-directory enumeration or unrelated resident data access was performed to fill these gaps. Existing identity availability is **not confirmed**, not asserted absent.
+Total proposed additions: **one staff identity (with its linked user/role metadata), zero Resident identities, two draft applications**, plus normal authentication/audit/workflow metadata. Do not submit/approve drafts, generate bookings/payments/receipts, upload documents, allocate beds or delete fixtures. Preserve records after testing; later cleanup requires separate approval. If valid periods or required inputs are unavailable, stop as BLOCKED rather than extending scope.
 
 ## Exact non-destructive verification sequence
 
@@ -55,8 +51,6 @@ These tests can run against the current live staging baseline when legitimate ac
 
 ## Minimum owner decisions
 
-1. Confirm reuse of **one reception test account, two Resident test accounts and the two approved application IDs**. Supply identifiers/roles/record ownership only, not credentials; perform sign-in privately.
-2. If that set does not already exist, separately approve or reject this exact three-account/two-draft provisioning proposal and controlled contact methods. No provisioning is included in release approval by implication.
-3. Approve the listed GET-only scope and normal authentication metadata, and decide whether to include the optional existing privileged positive control.
-
-Do not waive application-role/ownership checks on the strength of Access success. No provisioning or test execution is authorized by this document.
+1. Separately authorize or decline the above one-Reception/two-draft provisioning proposal and confirm reuse of Residents 1 and 3 with existing synthetic contacts. Confirm the academic/lease period and normal staff onboarding; no credentials in chat.
+2. After actual new IDs and ownership are confirmed, separately authorize normal supported sign-in (including required OTP/session/audit/rate-limit metadata) and the listed GET-only tests. Optional privileged positive control uses existing staging.admin only. No unrelated record access or credential reset.
+3. Keep all missing fixtures/sessions BLOCKED — NOT FAILED. Baseline authorization must pass before G1; repeat against the deployed candidate at G7. Access success never substitutes for application permissions or ownership.

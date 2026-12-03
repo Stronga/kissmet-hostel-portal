@@ -92,3 +92,7 @@ The two public-site artifact blockers are resolved locally: generated noindex me
 ## Remaining-blocker follow-up
 
 See the current report and scoped evidence. PRs #47–#51 remain draft; no merge, migration, Worker/Pages deployment or business-record mutation is authorized. Existing Access apps and production remain unchanged.
+
+## Owner follow-up: existing fixtures and 0024 safety
+
+See [verified fixture reuse, local corrected-0024 rehearsal and remaining owner decisions](CYCLE_2A_OWNER_REVIEW_FOLLOWUP.md). Staging already applied 0024 and must not replay it or alter the ledger/repair. Pending 0032 then 0033 requires fresh frozen rehearsal and approval. Future production requires its own fresh backup, isolated restoration, corrected pending-path rehearsal and all-value/relationship checks. G1–G7 remain unauthorized; PRs #47–#51 draft; STR2-001–009 reserved.

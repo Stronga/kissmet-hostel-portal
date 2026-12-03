@@ -1,5 +1,8 @@
 # Cycle 2A — remaining release-readiness blockers
 
+> Current owner follow-up: [verified existing fixtures, revised minimum proposal and mandatory 0024 safety gate](CYCLE_2A_OWNER_REVIEW_FOLLOWUP.md). This supersedes earlier unverified fixture assumptions and three-new-account proposals. No provisioning or live sign-in/testing has been authorized. Staging 0024 must never be replayed; future production retains a separate backup/restore/rehearsal gate.
+
+
 > FINAL REVIEW PACKAGE: [current classifications, repository review and owner decisions](CYCLE_2A_FINAL_RELEASE_REVIEW.md). Negative authentication remains UNVERIFIED; residual treatment requires explicit owner acceptance and is not an independent blocker once accepted. Application-role/ownership tests remain BLOCKED — NOT FAILED until legitimate fixtures are approved. No further Cloudflare investigation, OTP flow or permission expansion is requested. Earlier independent negative-test blocker statements are superseded by this classification.
 
 **Current verdict: NO-GO for release.** Exact-origin staging CORS proposals are corrected and verified locally; their live rollout is not authorized. DNS inspection and the previously authorized public-domain setup are complete. Live application-role/ownership authorization and definitive non-allowlisted identity denial are not complete.

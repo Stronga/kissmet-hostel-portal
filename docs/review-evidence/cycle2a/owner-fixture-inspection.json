@@ -1,0 +1,215 @@
+{
+  "captured_utc": "2026-12-03T17:05:46.349627+00:00",
+  "target_database_id": "958f10b6-a7a6-4943-8c20-afe9b97e6388",
+  "read_only": true,
+  "scope": "three owner-named synthetic Residents; reception/optional privileged staff metadata; migration names; no contacts, credentials or sessions",
+  "results": {
+    "residents": [
+      {
+        "resident_id": 1,
+        "user_id": 2,
+        "resident_code": "KSM-RES-0001",
+        "resident_status": "applicant",
+        "user_type": "resident",
+        "user_status": "active",
+        "institution_id": 1,
+        "institution_name": "Staging University (synthetic)",
+        "phone_present": 1,
+        "student_identity_present": 1,
+        "phone_verified": 1,
+        "application_count": 1,
+        "booking_count": 0,
+        "payment_count": 0
+      },
+      {
+        "resident_id": 2,
+        "user_id": 3,
+        "resident_code": "KSM-RES-0002",
+        "resident_status": "applicant",
+        "user_type": "resident",
+        "user_status": "active",
+        "institution_id": 1,
+        "institution_name": "Staging University (synthetic)",
+        "phone_present": 1,
+        "student_identity_present": 1,
+        "phone_verified": 1,
+        "application_count": 1,
+        "booking_count": 2,
+        "payment_count": 1
+      },
+      {
+        "resident_id": 3,
+        "user_id": 4,
+        "resident_code": "KSM-RES-0003",
+        "resident_status": "applicant",
+        "user_type": "resident",
+        "user_status": "active",
+        "institution_id": 1,
+        "institution_name": "Staging University (synthetic)",
+        "phone_present": 1,
+        "student_identity_present": 1,
+        "phone_verified": 1,
+        "application_count": 0,
+        "booking_count": 0,
+        "payment_count": 0
+      }
+    ],
+    "staff": [
+      {
+        "staff_id": 1,
+        "staff_code": "STG-STF-001",
+        "username": "staging.admin",
+        "role": "super_admin",
+        "staff_status": "active",
+        "user_status": "active",
+        "must_change_password": 0
+      }
+    ],
+    "ledger": [
+      {
+        "id": 1,
+        "name": "0001_canonical_schema.sql"
+      },
+      {
+        "id": 2,
+        "name": "0002_auth_username.sql"
+      },
+      {
+        "id": 3,
+        "name": "0003_resident_code_sequence.sql"
+      },
+      {
+        "id": 4,
+        "name": "0004_booking_number_sequence.sql"
+      },
+      {
+        "id": 5,
+        "name": "0005_payments_receipts_foundation.sql"
+      },
+      {
+        "id": 6,
+        "name": "0006_resident_onboarding.sql"
+      },
+      {
+        "id": 7,
+        "name": "0007_operations_reporting.sql"
+      },
+      {
+        "id": 8,
+        "name": "0008_booking_priced_room.sql"
+      },
+      {
+        "id": 9,
+        "name": "0009_announcements_alerts.sql"
+      },
+      {
+        "id": 10,
+        "name": "0010_messages_communications.sql"
+      },
+      {
+        "id": 11,
+        "name": "0011_system_settings.sql"
+      },
+      {
+        "id": 12,
+        "name": "0012_resident_internet_accounts.sql"
+      },
+      {
+        "id": 13,
+        "name": "0013_lease_periods_and_kinds.sql"
+      },
+      {
+        "id": 14,
+        "name": "0014_rate_cards.sql"
+      },
+      {
+        "id": 15,
+        "name": "0015_booking_agreement_terms.sql"
+      },
+      {
+        "id": 16,
+        "name": "0016_resident_kind_and_application_flexibility.sql"
+      },
+      {
+        "id": 17,
+        "name": "0017_ghana_card_number_and_identity_realignment.sql"
+      },
+      {
+        "id": 18,
+        "name": "0018_session_optional_booking_agreements.sql"
+      },
+      {
+        "id": 19,
+        "name": "0019_agreement_aware_allocations.sql"
+      },
+      {
+        "id": 20,
+        "name": "0020_connector_heartbeats.sql"
+      },
+      {
+        "id": 21,
+        "name": "0021_staff_password_rotation.sql"
+      },
+      {
+        "id": 22,
+        "name": "0022_refund_records_credit_notes.sql"
+      },
+      {
+        "id": 23,
+        "name": "0023_staff_tasks.sql"
+      },
+      {
+        "id": 24,
+        "name": "0024_application_lifecycle.sql"
+      },
+      {
+        "id": 25,
+        "name": "0025_room_type_catalog.sql"
+      },
+      {
+        "id": 26,
+        "name": "0027_accommodation_enquiries.sql"
+      },
+      {
+        "id": 27,
+        "name": "0028_stage_announcements_and_refund_fee.sql"
+      },
+      {
+        "id": 28,
+        "name": "0029_application_availability.sql"
+      },
+      {
+        "id": 29,
+        "name": "0030_exceptional_maintenance_fee_refund.sql"
+      },
+      {
+        "id": 30,
+        "name": "0031_allocation_expiry.sql"
+      }
+    ],
+    "applications": [
+      {
+        "resident_code": "KSM-RES-0001",
+        "application_id": 1,
+        "application_number": "KSM-APP-0001",
+        "application_status": "cancelled",
+        "linked_bookings": 0,
+        "linked_documents": 0
+      },
+      {
+        "resident_code": "KSM-RES-0002",
+        "application_id": 2,
+        "application_number": "KSM-APP-0002",
+        "application_status": "approved",
+        "linked_bookings": 2,
+        "linked_documents": 0
+      }
+    ]
+  },
+  "staging_auth_configuration": {
+    "APP_ENV": "staging",
+    "SMS_PROVIDER": "mock",
+    "otp_lookup_secret_configured": true,
+    "secret_value_read": false
+  }
+}

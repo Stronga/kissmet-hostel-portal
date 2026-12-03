@@ -18,3 +18,7 @@ is authorized by this document. Freeze app writes and cron before the backup,
 verify the freeze and backup, migrate, deploy Worker then portals, smoke-test,
 and reopen writes only after success. Abort on the first mismatch. Restore the
 matching previous database and Worker together when rollback is required.
+
+## Owner follow-up: existing fixtures and 0024 safety
+
+See [verified fixture reuse, local corrected-0024 rehearsal and remaining owner decisions](CYCLE_2A_OWNER_REVIEW_FOLLOWUP.md). Staging already applied 0024 and must not replay it or alter the ledger/repair. Pending 0032 then 0033 requires fresh frozen rehearsal and approval. Future production requires its own fresh backup, isolated restoration, corrected pending-path rehearsal and all-value/relationship checks. G1–G7 remain unauthorized; PRs #47–#51 draft; STR2-001–009 reserved.

@@ -38,15 +38,19 @@ The public `kissmet-www-staging` project is direct upload, no Git integration an
 
 ## Blocked live application tests — NOT FAILED
 
-The historical `staging.admin` account has rotated credentials; a historical SYN-SMOKE applicant had no application. This does not confirm currently usable roles or an approved record pair. Local fixture users are not legitimate deployed test accounts. No unrelated resident data was searched, guessed IDs used, account created or credential reset.
+Scoped owner-authorized read-only inspection confirms existing Residents 1 and 3 can be proposed for reuse. Resident 1 already has cancelled application 1; preserve it. Resident 3 has no application. Resident 2 has approved application 2, two bookings and one payment and is excluded from tests/provisioning. No Reception account was found in the scoped role query; existing staging.admin is an optional privileged control.
 
-The [synthetic account/record proposal](CYCLE_2A_AUTHORIZATION_TEST_PROPOSAL.md) recommends reuse, or separately approved provisioning, of **one reception staff identity, two Resident identities and two draft applications**. It provides exact GET-only checks for actual role, lower-privilege denial, Resident rejection from Admin, owner positive controls and cross-owner 404s. An existing privileged owner account is optional; no new super-admin is needed. No accounts/records are created by the proposal.
+The revised [proposal](CYCLE_2A_AUTHORIZATION_TEST_PROPOSAL.md) requests **one Reception account, no new Residents and two ordinary draft applications for existing Residents 1 and 3**. No actual draft IDs exist yet. Provisioning and subsequent normal authentication/GET-only tests each need separate approval. No session or role/ownership result is claimed from metadata inspection.
 
-Minimum owner input: account identifiers and intended roles, owner-controlled sign-in availability, two explicitly approved application IDs with their owners, and approval of the scoped reads/authentication metadata. Do not send credentials. If unavailable, decide separately whether to provision the proposed fixtures; do not pretend the tests passed.
+## Mandatory migration 0024 safety
+
+Existing PR #47 correction at fbe58fc is present through the stack. Booking and document application links are saved before the applications rebuild and restored afterward with foreign keys enabled. Both populated regression tests pass; the isolated local Wrangler pre-0024 and remaining-chain rehearsal passes original-value/relationship comparisons and integrity/FK checks. See [owner follow-up](CYCLE_2A_OWNER_REVIEW_FOLLOWUP.md) and its sanitized evidence. No duplicate correction was implemented.
+
+Staging already applied 0024; preserve the ledger and historical repair, never replay it. Pending staging path remains 0032→0033 after fresh ledger verification and G3/G4 authorization. Future production requires its own fresh backup, isolated restore and corrected pending-path relationship rehearsal; synthetic evidence does not satisfy that gate. Production remains unauthorized.
 
 ## Fresh repository review
 
-Snapshot: `review-evidence/cycle2a/final-repository-review.json`; merge settings: `final-merge-settings.json`. Main head is `5260998fd54cdd1f6d6039ffac1dd66992a339f6`.
+Fresh owner-follow-up snapshot: `review-evidence/cycle2a/owner-followup-repository-review.json`; prior snapshot retained: `review-evidence/cycle2a/final-repository-review.json`; merge settings: `final-merge-settings.json`. Main head is `5260998fd54cdd1f6d6039ffac1dd66992a339f6`.
 
 | PR | Reviewed head | Current base | GitHub mergeability | Direct head checks |
 |---|---|---|---|---|
@@ -54,7 +58,7 @@ Snapshot: `review-evidence/cycle2a/final-repository-review.json`; merge settings
 | #48 | `bc17efc93834b8e23d3577b837c06a5a371281b8` | safeguards | MERGEABLE / CLEAN; draft | No rollup returned |
 | #49 | `4bb604b1e84c90f58e22996412b6ce0671aeb0a6` | admin | MERGEABLE / CLEAN; draft | No rollup returned |
 | #50 | `0b1f7ba3152ed7cb81140a9d260a4b924b455b03` | resident | MERGEABLE / CLEAN; draft | Four SUCCESS |
-| #51 | `66534fbaa8c65f30ae0ccb80b7499b3e80dd44a1` before this evidence-only update | validation | MERGEABLE / CLEAN; draft | Four SUCCESS |
+| #51 | `b33fe01d70f988045b890b27288c2580bfbcdd7b` before this owner-follow-up documentation update | validation | MERGEABLE / CLEAN; draft | Four SUCCESS |
 
 Each parent head is an ancestor of its successor, and each successor base matches the preceding branch. No ancestry break or current-target merge conflict was found. The tested stacked #51 head includes earlier changes; this is not a claim of direct current-head CI on #47–#49. Fresh CI on the documentation update must also pass and is linked from the current PR head. These reviewed SHAs are not approval to merge a later changed head.
 
