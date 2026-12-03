@@ -1,5 +1,7 @@
 # Cycle 2A — final Access configuration proposal and go/no-go
 
+> CURRENT FOLLOW-UP: [remaining blockers and exact staging CORS diff](CYCLE_2A_REMAINING_BLOCKERS.md). DNS inspection was resolved via the existing authenticated dashboard; the authorized staging domain and new CNAME are active. Exact CORS proposals are locally verified but undeployed; live role/ownership and definitive negative-identity checks remain open. Historical blocker states below are superseded by that report.
+
 > CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
 
 Status (updated 2026-12-03): **Access changes for Pages root/preview coverage APPLIED and verified anonymously; see [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). Release remains NO-GO.** Original status: GO for review of this plan; NO-GO for remote changes or release. Owner dashboard inspection is the verified inventory source. No settings were applied, no application development performed, and no deployment authorized. PRs #47–#51 remain draft.
@@ -88,3 +90,7 @@ The two public-site artifact blockers are resolved locally: generated noindex me
 ## Applied 2026-12-03
 
 The owner authorized the staging-only Pages Access correction. Four self-hosted apps were added: admin root `9d473d67…`, admin previews `8f623652…`, portal root `bde62707…`, portal previews `ef8a4e51…`. Each allows only the sole reviewer and uses OTP only, instant auth and 24h sessions. The three existing apps, the API Bypass, production, DNS and deployments are unchanged. Anonymous access to every root, hash, branch-alias, deep-link and asset URL now redirects to Access. The non-allowlisted email received no code. Full before/after, IDs, matrix and rollback: [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). The earlier note that the zone API returns 403 is superseded: on 2026-12-03 the zone endpoint returned the same three apps.
+
+## Remaining-blocker follow-up
+
+See the current report and scoped evidence. PRs #47–#51 remain draft; no merge, migration, Worker/Pages deployment or business-record mutation is authorized. Existing Access apps and production remain unchanged.

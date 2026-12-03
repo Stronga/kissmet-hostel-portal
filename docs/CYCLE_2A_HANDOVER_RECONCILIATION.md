@@ -1,5 +1,7 @@
 # Cycle 2A — external handover reconciliation and release readiness
 
+> CURRENT FOLLOW-UP: [remaining blockers and exact staging CORS diff](CYCLE_2A_REMAINING_BLOCKERS.md). DNS inspection was resolved via the existing authenticated dashboard; the authorized staging domain and new CNAME are active. Exact CORS proposals are locally verified but undeployed; live role/ownership and definitive negative-identity checks remain open. Historical blocker states below are superseded by that report.
+
 ## Current verdict
 
 **NO-GO for merge, remote migrations or deployment.** Access perimeter verification has advanced; application readiness and remaining infrastructure gates are not complete. PRs #47–#51 remain drafts. No business records or production resources were modified during this reconciliation.
@@ -108,3 +110,7 @@ The resulting reconciliation commit is documentation/proposal metadata and guard
 Evidence under `docs/review-evidence/cycle2a/`: preserved `access-pagesdev-applied-2026-12-03.json` (external), new `handover-live-probes.json`, `handover-readonly-followup.json`, `handover-infrastructure-inspection.json`, `public-project-preparation.json`, `handover-pr-snapshot.json` and independent browser screenshots. No OTPs, cookies or credentials are copied into this evidence.
 
 **Final readiness verdict: Access perimeter passes anonymous and approved-reviewer checks; overall staging release remains NO-GO.** Do not request release authorization as though outstanding gates have passed. Production stays untouched, STR2-001–009 stay reserved, and all five PRs stay draft.
+
+## Remaining-blocker follow-up
+
+See the current report and scoped evidence. PRs #47–#51 remain draft; no merge, migration, Worker/Pages deployment or business-record mutation is authorized. Existing Access apps and production remain unchanged.

@@ -1,0 +1,85 @@
+{
+  "target": "isolated local real Worker, local-only synthetic origin; not a deployment or staging-host browser result",
+  "events": [
+    {
+      "method": "GET",
+      "path": "/cors-fixture-cookie",
+      "origin": "http://127.0.0.1:8811",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/cors-fixture-check",
+      "origin": "http://127.0.0.1:8811",
+      "status": 204,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/cors-fixture-check",
+      "origin": "http://127.0.0.1:8811",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": true,
+      "hasAuthorization": true
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/public/institutions",
+      "origin": "http://127.0.0.1:8811",
+      "status": 204,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/public/institutions",
+      "origin": "http://127.0.0.1:8811",
+      "status": 200,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": true,
+      "hasAuthorization": true
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/resident/me",
+      "origin": "http://127.0.0.1:8811",
+      "status": 204,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": false,
+      "hasAuthorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/resident/me",
+      "origin": "http://127.0.0.1:8811",
+      "status": 401,
+      "allowOrigin": "http://127.0.0.1:8811",
+      "allowCredentials": "true",
+      "hasCookie": true,
+      "hasAuthorization": true
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/cors-fixture-check",
+      "origin": "http://127.0.0.1:8812",
+      "status": 204,
+      "allowOrigin": null,
+      "allowCredentials": null,
+      "hasCookie": false,
+      "hasAuthorization": false
+    }
+  ]
+}

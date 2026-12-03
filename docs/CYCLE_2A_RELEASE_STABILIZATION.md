@@ -1,5 +1,7 @@
 # Cycle 2A release stabilization — preparation in progress
 
+> CURRENT FOLLOW-UP: [remaining blockers and exact staging CORS diff](CYCLE_2A_REMAINING_BLOCKERS.md). DNS inspection was resolved via the existing authenticated dashboard; the authorized staging domain and new CNAME are active. Exact CORS proposals are locally verified but undeployed; live role/ownership and definitive negative-identity checks remain open. Historical blocker states below are superseded by that report.
+
 > CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
 
 No merge, remote migration, deployment, DNS change or Cloudflare infrastructure change is authorized or performed. PRs #47–#50 remain drafts. STR2-001–009 remain reserved; no requirements have been inferred for those IDs.
@@ -114,3 +116,7 @@ The two public-site artifact blockers are resolved locally: generated noindex me
 ## Access corrections applied (2026-12-03)
 
 Pages root and preview Access coverage for `kissmet-admin-staging` and `kissmet-portal-staging` was applied under explicit owner authorization and verified anonymously. Approved-reviewer sign-in is pending the owner. See [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). No merges, migrations, deployments, DNS or production changes. Release remains NO-GO pending the outstanding gates.
+
+## Remaining-blocker follow-up
+
+See the current report and scoped evidence. PRs #47–#51 remain draft; no merge, migration, Worker/Pages deployment or business-record mutation is authorized. Existing Access apps and production remain unchanged.

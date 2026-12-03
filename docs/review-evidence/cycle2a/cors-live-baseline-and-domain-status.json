@@ -1,0 +1,238 @@
+{
+  "captured_utc": "2026-12-03T14:06:14.091779+00:00",
+  "remote_changes": false,
+  "deployed_worker_baseline_not_candidate": [
+    {
+      "origin": "https://1da8550c.kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://1da8550c.kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://47de7baa.kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://47de7baa.kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://kissmet-admin-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://kissmet-admin-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://staging-admin.kissmetgroup.org",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": "https://staging-admin.kissmetgroup.org",
+      "allow_credentials": "true",
+      "allow_headers": "Authorization, Content-Type"
+    },
+    {
+      "origin": "https://staging-admin.kissmetgroup.org",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": "https://staging-admin.kissmetgroup.org",
+      "allow_credentials": "true",
+      "allow_headers": "Authorization, Content-Type"
+    },
+    {
+      "origin": "https://13661bb3.kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://13661bb3.kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://358f06bf.kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://358f06bf.kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://400f55ed.kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://400f55ed.kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://kissmet-portal-staging.pages.dev",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://kissmet-portal-staging.pages.dev",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": null,
+      "allow_credentials": null,
+      "allow_headers": null
+    },
+    {
+      "origin": "https://staging-portal.kissmetgroup.org",
+      "method": "OPTIONS",
+      "status": 204,
+      "allow_origin": "https://staging-portal.kissmetgroup.org",
+      "allow_credentials": "true",
+      "allow_headers": "Authorization, Content-Type"
+    },
+    {
+      "origin": "https://staging-portal.kissmetgroup.org",
+      "method": "GET",
+      "status": 200,
+      "allow_origin": "https://staging-portal.kissmetgroup.org",
+      "allow_credentials": "true",
+      "allow_headers": "Authorization, Content-Type"
+    }
+  ],
+  "domain": {
+    "name": "staging.kissmetgroup.org",
+    "status": "active",
+    "verification_status": "active",
+    "validation_status": "active",
+    "validation_error": null
+  },
+  "public_project_deployments": 0
+}

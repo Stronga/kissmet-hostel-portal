@@ -1,0 +1,108 @@
+{
+  "captured_utc": "2026-12-03T13:50:22.461722+00:00",
+  "read_only": true,
+  "projects": {
+    "kissmet-admin-staging": {
+      "domains": [
+        "kissmet-admin-staging.pages.dev",
+        "staging-admin.kissmetgroup.org"
+      ],
+      "inventory_pages": 1,
+      "deployments": [
+        {
+          "id": "47de7baa-7d9b-4491-b856-29d4c467fb70",
+          "url": "https://47de7baa.kissmet-admin-staging.pages.dev",
+          "aliases": [
+            "https://staging-admin.kissmetgroup.org"
+          ],
+          "environment": "production",
+          "branch": "main"
+        },
+        {
+          "id": "e0c8d93f-d3ec-4336-ba56-27185f51c97d",
+          "url": "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+          "aliases": null,
+          "environment": "production",
+          "branch": "main"
+        },
+        {
+          "id": "69bb0c8d-aeff-4111-b086-8bd05ba1edda",
+          "url": "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+          "aliases": [
+            "https://chore-staging-env.kissmet-admin-staging.pages.dev"
+          ],
+          "environment": "preview",
+          "branch": "chore/staging-env"
+        },
+        {
+          "id": "1da8550c-a668-424c-a6d4-d8c4b7ca5dfb",
+          "url": "https://1da8550c.kissmet-admin-staging.pages.dev",
+          "aliases": null,
+          "environment": "production",
+          "branch": "main"
+        }
+      ]
+    },
+    "kissmet-portal-staging": {
+      "domains": [
+        "kissmet-portal-staging.pages.dev",
+        "staging-portal.kissmetgroup.org"
+      ],
+      "inventory_pages": 1,
+      "deployments": [
+        {
+          "id": "400f55ed-8380-433a-855c-aa85683f3b13",
+          "url": "https://400f55ed.kissmet-portal-staging.pages.dev",
+          "aliases": [
+            "https://staging-portal.kissmetgroup.org"
+          ],
+          "environment": "production",
+          "branch": "main"
+        },
+        {
+          "id": "b3bfd3d1-c500-40f0-bbd4-30bd5157f89b",
+          "url": "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+          "aliases": null,
+          "environment": "production",
+          "branch": "main"
+        },
+        {
+          "id": "358f06bf-f833-4fcb-88f6-7879b25e2401",
+          "url": "https://358f06bf.kissmet-portal-staging.pages.dev",
+          "aliases": [
+            "https://chore-staging-env.kissmet-portal-staging.pages.dev"
+          ],
+          "environment": "preview",
+          "branch": "chore/staging-env"
+        },
+        {
+          "id": "13661bb3-1119-4724-9b3c-6e35d32ea99e",
+          "url": "https://13661bb3.kissmet-portal-staging.pages.dev",
+          "aliases": null,
+          "environment": "production",
+          "branch": "main"
+        }
+      ]
+    }
+  },
+  "dns_inspection": {
+    "zone": {
+      "http_status": 200,
+      "success": true,
+      "errors": []
+    },
+    "records": {
+      "http_status": 403,
+      "success": false,
+      "errors": [
+        {
+          "code": 10000,
+          "message": "Authentication error",
+          "documentation_url": "https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/list"
+        }
+      ]
+    }
+  },
+  "pages_custom_domain_conflicts": [],
+  "empty_public_project_deployments": 0
+}

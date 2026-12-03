@@ -1,0 +1,26 @@
+{
+  "captured_utc": "2026-12-03T13:55:35.739289+00:00",
+  "domain": "staging.kissmetgroup.org",
+  "project": "kissmet-www-staging",
+  "associated_now": true,
+  "association": {
+    "id": "09ccd98b-0a19-4c00-85ee-5b8151efdcbd",
+    "name": "staging.kissmetgroup.org",
+    "status": "initializing",
+    "certificate_authority": "google"
+  },
+  "validation": {
+    "method": "http",
+    "status": "initializing",
+    "error_message": null
+  },
+  "verification": {
+    "status": "pending"
+  },
+  "deployments": 0,
+  "artifacts_uploaded": false,
+  "access_changes": false,
+  "explicit_dns_api_writes": false,
+  "production_changes": false,
+  "dns_conflict_evidence": "current authenticated dashboard record-name inspection; no exact/wildcard conflict; no other Pages association"
+}

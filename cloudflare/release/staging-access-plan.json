@@ -40,7 +40,7 @@
     "preview_visibility": "requires confirmation before public-site preview publication",
     "status": "created-empty-no-deployments",
     "id": "710b5423-6b58-4466-9d24-6e7604fa344b",
-    "custom_domain_status": "not attached; account DNS inventory 403 blocks final conflict verification"
+    "custom_domain_status": "associated and active; zero deployments"
   },
   "dns_proposal": {
     "type": "CNAME",
@@ -48,18 +48,17 @@
     "content": "kissmet-www-staging.pages.dev",
     "proxied": true,
     "requires_existing_record_comparison": true,
-    "status": "not applied; conflict verification required before association or DNS changes"
+    "status": "authorized exact CNAME created after dashboard conflict check; no existing records edited"
   },
   "preconditions": [
     "Preserve all four existing API-created application IDs and their policies; do not enable Pages-managed Access",
     "Keep existing custom-domain and API policies unchanged",
     "Retain legacy zone API 403 as current-environment tooling limitation, not evidence of absent apps",
     "Close negative-identity, application-role and Pages-origin runtime verification gates",
-    "Verify account DNS conflicts before custom-domain association or DNS changes",
     "No deploys, merges, migrations, business-record writes or production changes without explicit authorization"
   ],
   "production_changes": [],
-  "final_review_document": "docs/CYCLE_2A_HANDOVER_RECONCILIATION.md",
+  "final_review_document": "docs/CYCLE_2A_REMAINING_BLOCKERS.md",
   "existing_api_policy": "Preserve Bypass Everyone and reviewer Allow; application authorization verification required",
   "existing_access_applications": [
     {
@@ -98,5 +97,6 @@
     "update",
     "delete",
     "enable-pages-managed-policy"
-  ]
+  ],
+  "staging_cors_proposals": "exact inventoried origins prepared and locally verified; no remote rollout"
 }
