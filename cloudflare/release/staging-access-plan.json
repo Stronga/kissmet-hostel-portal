@@ -54,11 +54,11 @@
     "Preserve all four existing API-created application IDs and their policies; do not enable Pages-managed Access",
     "Keep existing custom-domain and API policies unchanged",
     "Retain legacy zone API 403 as current-environment tooling limitation, not evidence of absent apps",
-    "Close negative-identity, application-role and Pages-origin runtime verification gates",
+    "Record owner decision on negative-authentication residual; complete legitimate application-role/ownership checks; verify deployed exact CORS during approved release",
     "No deploys, merges, migrations, business-record writes or production changes without explicit authorization"
   ],
   "production_changes": [],
-  "final_review_document": "docs/CYCLE_2A_REMAINING_BLOCKERS.md",
+  "final_review_document": "docs/CYCLE_2A_FINAL_RELEASE_REVIEW.md",
   "existing_api_policy": "Preserve Bypass Everyone and reviewer Allow; application authorization verification required",
   "existing_access_applications": [
     {
@@ -98,5 +98,7 @@
     "delete",
     "enable-pages-managed-policy"
   ],
-  "staging_cors_proposals": "exact inventoried origins prepared and locally verified; no remote rollout"
+  "staging_cors_proposals": "exact inventoried origins prepared and locally verified; no remote rollout",
+  "negative_authentication_classification": "UNVERIFIED; recommended residual limitation subject to explicit owner acceptance",
+  "owner_residual_acceptance_recorded": false
 }

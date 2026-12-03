@@ -39,4 +39,3 @@ bucket_name = "kissmet-hostel-staging-documents"
 # 00:15 UTC is 00:15 in Africa/Accra. This schedules allocation expiry on the staging Worker only.
 [triggers]
 crons = []
-
