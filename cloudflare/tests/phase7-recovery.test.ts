@@ -26,7 +26,7 @@ describe("staging recovery shape", () => {
     expect(pending[0]).toBe("0023_staff_tasks.sql");
     expect(pending).not.toContain("0026_maintenance_fee_refund_column.sql");
     expect(pending).toContain("0031_allocation_expiry.sql");
-    expect(pending.at(-1)).toBe("0032_document_review_and_notifications.sql");
+    expect(pending.at(-1)).toBe("0033_deployment_maintenance.sql");
     expect(get<{ n: number }>(upgraded, "SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'refunds_protect_maintenance_fee'")?.n).toBe(1);
     baseline.close();
     restored.close();

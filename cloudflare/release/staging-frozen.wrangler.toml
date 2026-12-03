@@ -1,0 +1,42 @@
+# PROPOSED STAGING ONLY. Applying remotely requires owner approval.
+main = "../src/index.ts"
+account_id = "9265bd10baf9262f5fa79264e8db2d84"
+compatibility_date = "2026-08-27"
+name = "kissmet-hostel-api-staging"
+# workers_dev=false until a workers.dev subdomain is registered on this account
+# (https://dash.cloudflare.com/9265bd10baf9262f5fa79264e8db2d84/workers/onboarding).
+# Staging is published on the custom domain route below.
+workers_dev = false
+routes = [
+  { pattern = "staging-api.kissmetgroup.org/*", zone_name = "kissmetgroup.org" }
+]
+
+[vars]
+APP_NAME = "Kissmet Hostel Portal API"
+APP_ENV = "staging"
+MAINTENANCE_MODE = "1"
+APP_VERSION = "0.1.0"
+PUBLIC_BASE_URL = "https://staging-api.kissmetgroup.org"
+ADMIN_ALLOWED_ORIGINS = "https://staging-admin.kissmetgroup.org,https://staging-portal.kissmetgroup.org,https://staging.kissmetgroup.org,https://www.staging.kissmetgroup.org"
+SMS_PROVIDER = "mock"
+# SMS_PROVIDER = "arkesel"  # only when staging Arkesel + secrets are intentionally enabled
+# ARKESEL_SENDER_ID = "<approved-sender>"
+# Never set DEV_OTP_LOG, MIKROTIK_CONNECTOR_URL, or production secrets here.
+# STAGING_OTP_TEST_KEY is a Worker secret (wrangler secret put), never a [vars] value.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kissmet-hostel-staging"
+database_id = "958f10b6-a7a6-4943-8c20-afe9b97e6388"
+migrations_dir = "../migrations"
+
+[[r2_buckets]]
+binding = "DOCUMENTS"
+# Private bucket — no public access / public bucket URL / custom domain. Worker binding only.
+bucket_name = "kissmet-hostel-staging-documents"
+
+# Named environments do not inherit the top-level [triggers] block.
+# 00:15 UTC is 00:15 in Africa/Accra. This schedules allocation expiry on the staging Worker only.
+[triggers]
+crons = []
+

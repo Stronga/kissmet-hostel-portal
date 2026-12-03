@@ -1,0 +1,22 @@
+# PROPOSED STAGING-ONLY CONFIG. No deployment is authorized by this file.
+name = "kissmet-hostel-api-staging"
+main = "../src/maintenance-worker.ts"
+account_id = "9265bd10baf9262f5fa79264e8db2d84"
+compatibility_date = "2026-08-27"
+workers_dev = false
+routes = [{ pattern = "staging-api.kissmetgroup.org/*", zone_name = "kissmetgroup.org" }]
+[triggers]
+crons = []
+[vars]
+APP_NAME = "Kissmet Hostel staging maintenance"
+APP_ENV = "staging"
+APP_VERSION = "cycle2a-maintenance"
+MAINTENANCE_MODE = "1"
+ADMIN_ALLOWED_ORIGINS = "https://staging-admin.kissmetgroup.org,https://staging-portal.kissmetgroup.org,https://staging.kissmetgroup.org"
+[[d1_databases]]
+binding = "DB"
+database_name = "kissmet-hostel-staging"
+database_id = "958f10b6-a7a6-4943-8c20-afe9b97e6388"
+migrations_dir = "../migrations"
+# MAINTENANCE_VERIFICATION_KEY is an operator-managed Worker secret (>=32 characters).
+# This artifact deliberately has no R2, SMS, connector or other mutation bindings.

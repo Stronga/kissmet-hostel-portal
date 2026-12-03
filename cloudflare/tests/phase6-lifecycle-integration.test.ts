@@ -69,7 +69,7 @@ describe("Phase 6 lifecycle integration on local migrations 0001–0028", () => 
     const files = listMigrationFiles();
     expect(files[0]).toBe("0001_canonical_schema.sql");
     expect(files).toContain("0028_stage_announcements_and_refund_fee.sql");
-    expect(files.at(-1)).toBe("0032_document_review_and_notifications.sql");
+    expect(files.at(-1)).toBe("0033_deployment_maintenance.sql");
     expect(files.some((name) => name.startsWith("0026_"))).toBe(false);
     expect(files).toContain("0023_staff_tasks.sql");
     expect(files).toContain("0024_application_lifecycle.sql");

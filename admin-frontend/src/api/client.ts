@@ -1,6 +1,6 @@
 import { resolveApiBaseUrl } from "../config/apiBaseUrl";
 
-const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, import.meta.env.MODE);
+export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL, import.meta.env.MODE);
 
 import { GENDER_ERROR_MESSAGES } from "../utils/genderEligibility";
 
@@ -35,6 +35,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const payload = text ? JSON.parse(text) as unknown : null;
 
   if (!response.ok) {
+    if(response.status===503 && typeof payload === "object" && payload && "error" in payload && (payload as {error?:{code?:string}}).error?.code==="DEPLOYMENT_MAINTENANCE" && typeof window!=="undefined")window.dispatchEvent(new Event("kissmet:maintenance"));
     if (response.status === 401) unauthorizedHandler?.();
     const errorBody = typeof payload === "object" && payload && "error" in payload ? (payload as { error: unknown }).error : null;
     const code = errorBody && typeof errorBody === "object" && typeof (errorBody as { code?: unknown }).code === "string" ? (errorBody as { code: string }).code : null;
@@ -61,6 +62,7 @@ export async function apiDownload(path: string): Promise<{ blob: Blob; filename:
     let message = "Download failed";
     try {
       const payload = JSON.parse(await response.text()) as { error?: string | { message?: string } };
+      if(response.status===503 && typeof payload.error === "object" && (payload.error as {code?:string})?.code==="DEPLOYMENT_MAINTENANCE" && typeof window!=="undefined")window.dispatchEvent(new Event("kissmet:maintenance"));
       if (typeof payload.error === "string") message = payload.error;
       else if (payload.error && typeof payload.error === "object" && payload.error.message) message = payload.error.message;
     } catch {
@@ -75,4 +77,8 @@ export async function apiDownload(path: string): Promise<{ blob: Blob; filename:
     filename: match?.[1] || "document",
     contentType: response.headers.get("Content-Type") ?? "application/octet-stream"
   };
+}
+
+export function isMaintenanceError(error: unknown): boolean {
+  return error instanceof ApiError && error.status===503 && error.code === "DEPLOYMENT_MAINTENANCE";
 }

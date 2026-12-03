@@ -73,3 +73,7 @@ IDs 001–009 are reserved: original wording could not be recovered. Reconcile w
 
 ## Release gate
 Focused PRs, tests, typechecks, builds, audits, migration rehearsal, actual screenshots and reviewer approval before merge/redeploy. No production, live SMS/payment gateway, Pi or MikroTik changes. No staging reset or synthetic seed. Formal agreement acceptance before payment remains undecided.
+
+## Release stabilization addendum
+
+See [Cycle 2A release stabilization](CYCLE_2A_RELEASE_STABILIZATION.md) for maintenance enforcement, proposed staging-only infrastructure impact, ordered release and rollback steps, evidence and outstanding gates. This addendum does not allocate STR2-001–009. Printable HTML receipts are accepted; native PDF generation is a future enhancement. No remote changes or merge are authorized.

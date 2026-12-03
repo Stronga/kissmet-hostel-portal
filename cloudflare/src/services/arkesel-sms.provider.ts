@@ -1,3 +1,4 @@
+import { assertMaintenanceInactive } from "../maintenance";
 import type { Env } from "../types/bindings";
 import { maskPhone, normalizeGhanaPhoneForSms } from "./phone";
 import type { OtpDeliveryRequest, OtpDeliveryResult, SmsProvider } from "./sms.service";
@@ -14,6 +15,7 @@ export type ArkeselSmsConfig = {
   endpoint?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  beforeSend?: () => Promise<void>;
 };
 
 type ArkeselSendResponse = {
@@ -55,11 +57,13 @@ export class ArkeselSmsProvider implements SmsProvider {
       senderId: (env.ARKESEL_SENDER_ID ?? "").trim(),
       endpoint: (env.ARKESEL_SMS_ENDPOINT ?? "").trim() || ARKESEL_SMS_SEND_URL,
       timeoutMs: ARKESEL_REQUEST_TIMEOUT_MS,
-      fetchImpl
+      fetchImpl,
+      beforeSend: () => assertMaintenanceInactive(env)
     });
   }
 
   async sendOtp(request: OtpDeliveryRequest): Promise<OtpDeliveryResult> {
+    await this.config.beforeSend?.();
     const correlationId = crypto.randomUUID();
     const apiKey = this.config.apiKey;
     const senderId = this.config.senderId;

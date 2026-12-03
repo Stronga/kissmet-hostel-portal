@@ -1,0 +1,16 @@
+{
+  "target": "isolated local D1 via actual Wrangler migration runner",
+  "sequence": [
+    "staging bootstrap",
+    "0032_document_review_and_notifications.sql",
+    "0033_deployment_maintenance.sql"
+  ],
+  "original_tables_compared": 50,
+  "all_original_rows_and_columns_unchanged": true,
+  "original_schema_objects_preserved": true,
+  "all_application_tables_have_three_write_guards": true,
+  "maintenance_active": true,
+  "foreign_key_violations": 0,
+  "integrity_check": "ok",
+  "remote_writes": false
+}

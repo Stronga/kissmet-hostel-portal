@@ -88,3 +88,7 @@ was changed.
 - Primary Cycle 2A Admin mobile, keyboard, modal and focus checks are recorded in the follow-up. Formal agreement acceptance remains undecided and is not a payment gate.
 
 No production, live SMS/gateway, Pi or MikroTik changes; no staging reset or seed.
+
+## Release stabilization addendum
+
+See [Cycle 2A release stabilization](CYCLE_2A_RELEASE_STABILIZATION.md) for maintenance enforcement, proposed staging-only infrastructure impact, ordered release and rollback steps, evidence and outstanding gates. This addendum does not allocate STR2-001–009. Printable HTML receipts are accepted; native PDF generation is a future enhancement. No remote changes or merge are authorized.

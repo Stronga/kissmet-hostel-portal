@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchMe, logout as logoutRequest, staffLogin } from "../api/auth";
-import { onUnauthorized, setAuthToken } from "../api/client";
+import { isMaintenanceError, onUnauthorized, setAuthToken } from "../api/client";
 import type { AuthUser } from "../types/api";
 
 const TOKEN_KEY = "kissmet_admin_token";
@@ -44,8 +44,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const current = await fetchMe();
         setUser(current.user);
-      } catch {
-        clearSession();
+      } catch (error) {
+        if (!isMaintenanceError(error)) clearSession();
       } finally {
         setIsLoading(false);
       }

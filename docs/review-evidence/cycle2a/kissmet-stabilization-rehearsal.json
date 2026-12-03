@@ -1,0 +1,18 @@
+{
+  "backup_sha256": "9ad0c43a8358dc551ec4787017526e3857a01622f90af25792f668aec3d786fd",
+  "source": "Previously captured fresh staging export; a new frozen backup is required at release execution",
+  "target": "isolated in-memory SQLite, foreign keys enabled",
+  "sequence": [
+    "staging bootstrap",
+    "0032",
+    "0033"
+  ],
+  "tables_compared": 50,
+  "all_original_rows_and_columns_unchanged": true,
+  "existing_schema_objects_preserved": true,
+  "guarded_original_application_tables": 49,
+  "maintenance_active_after_migrations": true,
+  "foreign_key_violations": 0,
+  "integrity_check": "ok",
+  "remote_writes": false
+}

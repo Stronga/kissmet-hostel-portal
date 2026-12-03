@@ -1,0 +1,46 @@
+{
+  "status": "proposal-only-no-remote-changes",
+  "account_id": "9265bd10baf9262f5fa79264e8db2d84",
+  "access_policy": {
+    "decision": "allow",
+    "approved_reviewer_emails": "REQUIRED_AT_APPROVAL_DO_NOT_INFER_FROM_REPOSITORY_ACCESS",
+    "allow_everyone": false,
+    "bypass_policies": false,
+    "session_duration": "24h"
+  },
+  "protected_hostnames": [
+    "staging-admin.kissmetgroup.org",
+    "kissmet-admin-staging.pages.dev",
+    "*.kissmet-admin-staging.pages.dev",
+    "staging-portal.kissmetgroup.org",
+    "kissmet-portal-staging.pages.dev",
+    "*.kissmet-portal-staging.pages.dev",
+    "staging.kissmetgroup.org",
+    "kissmet-www-staging.pages.dev",
+    "*.kissmet-www-staging.pages.dev"
+  ],
+  "pages_projects": ["kissmet-admin-staging", "kissmet-portal-staging"],
+  "new_pages_project": {
+    "name": "kissmet-www-staging",
+    "production_branch": "staging",
+    "git_integration": false,
+    "artifact_directory": "cloudflare/release/generated/staging-www",
+    "custom_domain": "staging.kissmetgroup.org",
+    "apply_now": "https://staging-portal.kissmetgroup.org/register"
+  },
+  "dns_proposal": {
+    "type": "CNAME",
+    "name": "staging.kissmetgroup.org",
+    "content": "kissmet-www-staging.pages.dev",
+    "proxied": true,
+    "requires_existing_record_comparison": true
+  },
+  "preconditions": [
+    "Reconcile account and legacy zone Access applications before creating overlapping applications",
+    "Obtain explicit approval for reviewer identities and every remote resource change",
+    "Snapshot existing staging Access policies and DNS before applying approved changes",
+    "Enable Pages preview Access and separately protect each pages.dev root and custom domain",
+    "Verify deployment hashes and branch aliases against the wildcard applications"
+  ],
+  "production_changes": []
+}

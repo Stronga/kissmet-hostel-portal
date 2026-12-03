@@ -42,6 +42,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   const payload = text ? JSON.parse(text) as unknown : null;
 
   if (!response.ok) {
+    if(response.status===503 && typeof payload === "object" && payload && "error" in payload && (payload as {error?:{code?:string}}).error?.code==="DEPLOYMENT_MAINTENANCE" && typeof window!=="undefined")window.dispatchEvent(new Event("kissmet:maintenance"));
     if (response.status === 401) unauthorizedHandler?.();
     throw new ApiError(getErrorMessage(payload), response.status, payload);
   }
@@ -59,6 +60,7 @@ export async function apiDownload(path: string): Promise<{ blob: Blob; filename:
     let message = "Download failed";
     try {
       const payload = JSON.parse(await response.text()) as { error?: string | { message?: string }; message?: string };
+      if(response.status===503 && typeof payload.error === "object" && (payload.error as {code?:string})?.code==="DEPLOYMENT_MAINTENANCE" && typeof window!=="undefined")window.dispatchEvent(new Event("kissmet:maintenance"));
       message = typeof payload.error === "string"
         ? payload.error
         : payload.error && typeof payload.error === "object" && payload.error.message
@@ -76,4 +78,8 @@ export async function apiDownload(path: string): Promise<{ blob: Blob; filename:
     filename: match?.[1] || "document",
     contentType: response.headers.get("Content-Type") ?? "application/octet-stream"
   };
+}
+
+export function isMaintenanceError(error: unknown): boolean {
+  return error instanceof ApiError && error.status===503 && (error.payload as {error?:{code?:string}})?.error?.code === "DEPLOYMENT_MAINTENANCE";
 }

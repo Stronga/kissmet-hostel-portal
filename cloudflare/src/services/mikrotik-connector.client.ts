@@ -1,3 +1,4 @@
+import { assertMaintenanceInactive } from "../maintenance";
 import type { Env } from "../types/bindings";
 
 export interface ConnectorUser {
@@ -50,6 +51,7 @@ export class MikroTikConnectorClient {
     private readonly fetchImpl: typeof fetch = fetch,
     private readonly options: {
       appEnv?: string;
+      beforeRequest?: () => Promise<void>;
       timeoutMs?: number;
       /** Cloudflare Access service token for the connector Tunnel hostname (both or neither). */
       accessClientId?: string;
@@ -60,6 +62,7 @@ export class MikroTikConnectorClient {
   static fromEnv(env: Env, fetchImpl: typeof fetch = fetch) {
     return new MikroTikConnectorClient(env.MIKROTIK_CONNECTOR_URL, env.MIKROTIK_CONNECTOR_SECRET, fetchImpl, {
       appEnv: env.APP_ENV,
+      beforeRequest: () => assertMaintenanceInactive(env),
       timeoutMs: CONNECTOR_REQUEST_TIMEOUT_MS,
       accessClientId: env.MIKROTIK_CONNECTOR_ACCESS_CLIENT_ID,
       accessClientSecret: env.MIKROTIK_CONNECTOR_ACCESS_CLIENT_SECRET
@@ -93,6 +96,7 @@ export class MikroTikConnectorClient {
   }
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    await this.options.beforeRequest?.();
     this.requireConfig();
     const timeoutMs = this.options.timeoutMs ?? CONNECTOR_REQUEST_TIMEOUT_MS;
     const controller = new AbortController();
