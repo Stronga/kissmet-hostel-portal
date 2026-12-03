@@ -1,6 +1,6 @@
 # Cycle 2A — final Access configuration proposal and go/no-go
 
-Status: **GO for review of this plan; NO-GO for remote changes or release.** Owner dashboard inspection is the verified inventory source. No settings were applied, no application development performed, and no deployment authorized. PRs #47–#51 remain draft.
+Status (updated 2026-12-03): **Access changes for Pages root/preview coverage APPLIED and verified anonymously; see [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). Release remains NO-GO.** Original status: GO for review of this plan; NO-GO for remote changes or release. Owner dashboard inspection is the verified inventory source. No settings were applied, no application development performed, and no deployment authorized. PRs #47–#51 remain draft.
 
 ## Verified inventory and reconciliation
 
@@ -80,8 +80,8 @@ Testing public enquiry submission, OTP issuance, authenticated reads that write 
 - [x] Preserve OTP, instant authentication, 24-hour sessions and API Bypass.
 - [x] Staging-only proposed resource diff, conflict assessment, dashboard sequence and identity test matrix prepared.
 - [x] Legacy inventory discrepancy reconciled for planning using owner evidence; API 403 retained as a tooling limitation, not a missing-app conclusion.
-- [ ] Pre-change snapshot: exact application/policy IDs, hostname/path matches, precedence and absence of unexpected overlapping/shared rules.
-- [ ] Explicit authorization to apply the precise Access changes. Then administrator applies managed Pages coverage and records matrix results.
+- [x] Pre-change snapshot (2026-12-03): exact application/policy IDs, hostname/path matches, precedence and absence of unexpected overlapping/shared rules.
+- [x] Explicit authorization to apply the precise Access changes (owner, 2026-12-03). Four root/preview apps applied; anonymous matrix 30/30 → Access challenge. Approved-reviewer OTP pass-through still pending the owner's own sign-in.
 - [ ] Deployed API authentication/authorization checks pass under the agreed smoke-test scope.
 - [ ] Public staging artifact excludes indexing and supports the anonymous enquiry journey; all links/forms and fallback behavior use staging only.
 - [ ] Public-site preview visibility confirmed before publishing any such previews.
@@ -95,3 +95,8 @@ Additional primary reference: [Pages preview protection scope](https://developer
 ## Authorized public staging corrections completed locally
 
 The two public-site artifact blockers are resolved locally: generated noindex metadata/headers and an anonymous enquiry form using the existing public staging API and reception workflow. Production files are unchanged. See [corrections and verification evidence](CYCLE_2A_PUBLIC_STAGING_CORRECTIONS.md), including the exact future dashboard steps. Earlier descriptions of these two blockers are historical; deployed verification and administrative changes remain pending explicit approval. The legacy Access API 403 remains a tooling limitation, not evidence of absent applications. STR2-001–009 stay reserved.
+
+
+## Applied 2026-12-03
+
+The owner authorized the staging-only Pages Access correction. Four self-hosted apps were added: admin root `9d473d67…`, admin previews `8f623652…`, portal root `bde62707…`, portal previews `ef8a4e51…`. Each allows only the sole reviewer and uses OTP only, instant auth and 24h sessions. The three existing apps, the API Bypass, production, DNS and deployments are unchanged. Anonymous access to every root, hash, branch-alias, deep-link and asset URL now redirects to Access. The non-allowlisted email received no code. Full before/after, IDs, matrix and rollback: [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). The earlier note that the zone API returns 403 is superseded: on 2026-12-03 the zone endpoint returned the same three apps.

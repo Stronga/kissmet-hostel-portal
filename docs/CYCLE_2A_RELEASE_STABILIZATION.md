@@ -107,3 +107,8 @@ The owner supplied the verified three-application inventory and sole reviewer al
 ## Authorized public staging corrections completed locally
 
 The two public-site artifact blockers are resolved locally: generated noindex metadata/headers and an anonymous enquiry form using the existing public staging API and reception workflow. Production files are unchanged. See [corrections and verification evidence](CYCLE_2A_PUBLIC_STAGING_CORRECTIONS.md), including the exact future dashboard steps. Earlier descriptions of these two blockers are historical; deployed verification and administrative changes remain pending explicit approval. The legacy Access API 403 remains a tooling limitation, not evidence of absent applications. STR2-001–009 stay reserved.
+
+
+## Access corrections applied (2026-12-03)
+
+Pages root and preview Access coverage for `kissmet-admin-staging` and `kissmet-portal-staging` was applied under explicit owner authorization and verified anonymously. Approved-reviewer sign-in is pending the owner. See [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). No merges, migrations, deployments, DNS or production changes. Release remains NO-GO pending the outstanding gates.
