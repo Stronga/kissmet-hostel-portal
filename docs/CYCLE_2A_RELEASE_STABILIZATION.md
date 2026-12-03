@@ -95,3 +95,7 @@ Access/DNS application is deliberately a separate approval step; the proposal fi
 Separate stabilization PR: [#51](https://github.com/Stronga/kissmet-hostel-portal/pull/51), based on the validation branch for #50. PRs #47–#50 were verified open and draft. CI must pass before review completion; no merge or deployment is requested.
 
 The recorded CI run includes backend, Admin, Resident and connector tests, typechecks, staging builds where applicable, and full/production dependency audits. No application changes were made after the verified implementation head; this evidence update only records the result.
+
+## Administrator authorization follow-up
+
+The stabilization approach is provisionally accepted. The [Access authorization checklist](CYCLE_2A_ACCESS_AUTHORIZATION_CHECKLIST.md) records pending administrator inventory, reviewer identities, public-site visibility, conditional configuration delta, conflict review and access test matrix. It is not a final go/no-go decision. PRs #47–#51 stay draft; no remote change is authorized.
