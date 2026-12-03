@@ -62,7 +62,7 @@ Merge commits, squash and rebase are technically enabled. Main's API protection 
 
 Three cosmetic #51 line-ending/EOF warnings in release metadata were normalized as a formatting-only review cleanup; no CORS value, application implementation or production file is changed by that normalization. Original external evidence is preserved untouched, including its intentional Markdown hard line breaks. No new feature/test development cycle is introduced.
 
-After explicit merge approval, use ancestry-preserving merge commits in order **#47 → #48 → #49 → #50 → #51**. Retarget each next PR only after its dependency merges, recheck its diff/mergeability and CI, and stop on changes or conflicts. Do not mark drafts ready or merge now. Squashing/rebasing the stack requires a separately reviewed rewritten chain; do not silently substitute strategies. Pin the resulting main SHA and successful checks before any remote release action.
+G1 must explicitly authorize the draft-to-ready transitions required by GitHub as well as the merges; no such transition is authorized now. After explicit merge approval, use ancestry-preserving merge commits in order **#47 → #48 → #49 → #50 → #51**. Retarget each next PR only after its dependency merges, recheck its diff/mergeability and CI, and stop on changes or conflicts. Do not mark drafts ready or merge now. Squashing/rebasing the stack requires a separately reviewed rewritten chain; do not silently substitute strategies. Pin the resulting main SHA and successful checks before any remote release action.
 
 ## Deployment-window checks
 
