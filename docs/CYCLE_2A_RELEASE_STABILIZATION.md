@@ -50,9 +50,9 @@ The standalone artifact always forces maintenance regardless of the database fla
 ## Outstanding release gates
 
 - Access administrator visibility and approved reviewer identities; full current hostname/alias coverage verification.
-- Final CI evidence on the separate draft stabilization PR. Final local suites pass: 628 backend, 280 Admin and 198 Resident tests. Both staging builds, backend typecheck and all three Worker configuration dry runs pass.
+- CI evidence is complete for implementation head `69b23f74d0fdf55869b915a47f5e191b9a64ea1d`: [all four validation jobs passed](https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47011377238). Final local suites pass: 628 backend, 280 Admin and 198 Resident tests. Both staging builds, backend typecheck and all three Worker configuration dry runs pass.
 - A newly captured frozen backup remains mandatory at release execution. Preparation rehearsal using the previously captured fresh staging export passed in isolated SQLite and the actual local D1 runner: all original rows/columns across 50 tables unchanged, original schema objects preserved, all application tables guarded, foreign keys clean and integrity OK. See `review-evidence/cycle2a/kissmet-stabilization-d1-evidence.json`.
-- Final draft stabilization PR and CI evidence.
+- Explicit review and approval of draft stabilization PR #51 and the separate remote infrastructure proposal.
 
 This preparation report is not merge or deployment approval. Earlier 0032-only rehearsal evidence remains valid for that earlier scope and does not substitute for the expanded rehearsal above.
 
@@ -93,3 +93,5 @@ Access/DNS application is deliberately a separate approval step; the proposal fi
 ## Draft review
 
 Separate stabilization PR: [#51](https://github.com/Stronga/kissmet-hostel-portal/pull/51), based on the validation branch for #50. PRs #47–#50 were verified open and draft. CI must pass before review completion; no merge or deployment is requested.
+
+The recorded CI run includes backend, Admin, Resident and connector tests, typechecks, staging builds where applicable, and full/production dependency audits. No application changes were made after the verified implementation head; this evidence update only records the result.
