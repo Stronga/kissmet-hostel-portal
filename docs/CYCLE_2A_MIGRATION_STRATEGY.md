@@ -1,5 +1,7 @@
 # Correction Cycle 2A migration strategy
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 This branch repairs 0024 for databases that have not applied it. It does not replay
 0024 on staging, change its migration ledger, reset data, or guess missing links.
 Staging already applied the original migration and its booking link was repaired

@@ -1,5 +1,7 @@
 # Cycle 2A release stabilization — preparation in progress
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 No merge, remote migration, deployment, DNS change or Cloudflare infrastructure change is authorized or performed. PRs #47–#50 remain drafts. STR2-001–009 remain reserved; no requirements have been inferred for those IDs.
 
 Branded printable HTML receipts are accepted for this release. Native PDF receipt generation is a future enhancement.

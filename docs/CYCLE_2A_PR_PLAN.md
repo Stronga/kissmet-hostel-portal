@@ -1,5 +1,7 @@
 # Correction Cycle 2A focused PR sequence
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 1. Backend correctness: STR2-010,014,020–022,027,033,035–039,052–053,056–059,
    additive document history and notifications, 0024 relationship-preservation
    strategy and transactional migration regression. No production operations.

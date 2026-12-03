@@ -1,0 +1,137 @@
+{
+  "captured_utc": "2026-12-03T13:38:41.816012+00:00",
+  "prs": [
+    {
+      "baseRefName": "main",
+      "headRefName": "fix/staging-review-2a-safeguards",
+      "headRefOid": "53d8c6f6a4d42838afc0dd1cfb66c25c1c76dfc4",
+      "isDraft": true,
+      "number": 47,
+      "state": "OPEN",
+      "statusCheckRollup": [],
+      "url": "https://github.com/Stronga/kissmet-hostel-portal/pull/47"
+    },
+    {
+      "baseRefName": "fix/staging-review-2a-safeguards",
+      "headRefName": "fix/staging-review-2a-admin",
+      "headRefOid": "bc17efc93834b8e23d3577b837c06a5a371281b8",
+      "isDraft": true,
+      "number": 48,
+      "state": "OPEN",
+      "statusCheckRollup": [],
+      "url": "https://github.com/Stronga/kissmet-hostel-portal/pull/48"
+    },
+    {
+      "baseRefName": "fix/staging-review-2a-admin",
+      "headRefName": "fix/staging-review-2a-resident",
+      "headRefOid": "4bb604b1e84c90f58e22996412b6ce0671aeb0a6",
+      "isDraft": true,
+      "number": 49,
+      "state": "OPEN",
+      "statusCheckRollup": [],
+      "url": "https://github.com/Stronga/kissmet-hostel-portal/pull/49"
+    },
+    {
+      "baseRefName": "fix/staging-review-2a-resident",
+      "headRefName": "fix/staging-review-2a-validation",
+      "headRefOid": "0b1f7ba3152ed7cb81140a9d260a4b924b455b03",
+      "isDraft": true,
+      "number": 50,
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-02T20:22:56Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/46962513634/job/143754220690",
+          "name": "validate (cloudflare)",
+          "startedAt": "2026-12-02T20:22:10Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-02T20:23:02Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/46962513634/job/143754221424",
+          "name": "validate (admin-frontend)",
+          "startedAt": "2026-12-02T20:22:09Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-02T20:22:42Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/46962513634/job/143754221517",
+          "name": "validate (resident-frontend)",
+          "startedAt": "2026-12-02T20:22:09Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-02T20:22:21Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/46962513634/job/143754221370",
+          "name": "validate (mikrotik-connector)",
+          "startedAt": "2026-12-02T20:22:10Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        }
+      ],
+      "url": "https://github.com/Stronga/kissmet-hostel-portal/pull/50"
+    },
+    {
+      "baseRefName": "fix/staging-review-2a-validation",
+      "headRefName": "fix/cycle2a-release-stabilization",
+      "headRefOid": "98f528038a2d94b124cc7fa6db27163490bc97a9",
+      "isDraft": true,
+      "number": 51,
+      "state": "OPEN",
+      "statusCheckRollup": [
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T13:23:23Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47115048885/job/144283662753",
+          "name": "validate (cloudflare)",
+          "startedAt": "2026-12-03T13:22:40Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T13:23:35Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47115048885/job/144283663352",
+          "name": "validate (admin-frontend)",
+          "startedAt": "2026-12-03T13:22:40Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T13:23:34Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47115048885/job/144283663404",
+          "name": "validate (resident-frontend)",
+          "startedAt": "2026-12-03T13:22:40Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        },
+        {
+          "__typename": "CheckRun",
+          "completedAt": "2026-12-03T13:22:54Z",
+          "conclusion": "SUCCESS",
+          "detailsUrl": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47115048885/job/144283663217",
+          "name": "validate (mikrotik-connector)",
+          "startedAt": "2026-12-03T13:22:40Z",
+          "status": "COMPLETED",
+          "workflowName": "Validate Kissmet portals and API"
+        }
+      ],
+      "url": "https://github.com/Stronga/kissmet-hostel-portal/pull/51"
+    }
+  ]
+}

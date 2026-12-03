@@ -1,5 +1,7 @@
 # Correction Cycle 2A — implementation and review evidence
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 **Review corrections:** see [Cycle 2A review follow-up](CYCLE_2A_REVIEW_FOLLOWUP.md) for the eight review points, updated evidence and unresolved infrastructure blockers.
 
 Baseline: `5260998`. Review only: nothing merged, migrated remotely or deployed.

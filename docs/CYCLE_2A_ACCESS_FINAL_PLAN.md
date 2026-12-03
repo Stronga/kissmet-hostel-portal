@@ -1,5 +1,7 @@
 # Cycle 2A — final Access configuration proposal and go/no-go
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 Status (updated 2026-12-03): **Access changes for Pages root/preview coverage APPLIED and verified anonymously; see [CYCLE_2A_ACCESS_APPLIED.md](CYCLE_2A_ACCESS_APPLIED.md). Release remains NO-GO.** Original status: GO for review of this plan; NO-GO for remote changes or release. Owner dashboard inspection is the verified inventory source. No settings were applied, no application development performed, and no deployment authorized. PRs #47–#51 remain draft.
 
 ## Verified inventory and reconciliation
@@ -28,23 +30,9 @@ Pages root and wildcard applications represent distinct currently-uncovered surf
 
 The older `cloudflare/release/staging-access-plan.json` is **not apply-ready**: its public-site protection proposal is superseded by the anonymous-site decision. Do not apply it as-is. No blanket `*.pages.dev` or `*.kissmetgroup.org` rule is proposed.
 
-## Dashboard steps — only after explicit settings-change authorization
+## Withdrawn Pages-managed setup procedure
 
-The following follows [Cloudflare's Pages root/preview procedure](https://developers.cloudflare.com/pages/platform/known-issues/). Preview protection alone excludes the root and custom hostnames. Existing custom applications are retained rather than recreated. Dashboard labels may differ slightly.
-
-Repeat separately for `kissmet-admin-staging` and `kissmet-portal-staging`:
-
-1. Select the correct staging Pages project. Snapshot settings and corresponding Access applications/policies, including IDs. Record all retained deployment hash URLs and branch aliases. Check exact/root/wildcard/path overlap first.
-2. In project Settings → General, enable the Access policy for previews. Manage the generated application. Record its ID; replace any account-wide default audience with the sole approved reviewer. Set OTP, instant authentication and 24-hour duration. Remove no unrelated rules; stop if the generated policy is shared with production.
-3. In that generated application's public hostname, remove the wildcard label to cover the project's exact root pages.dev name. Save; use a distinct root application name if required. Preserve reviewer policy and login settings.
-4. Return to the same Pages project and enable the preview Access policy again. Inspect the newly generated wildcard application; restrict it to the same reviewer and login settings. Confirm exact-root and wildcard coverage both exist and have different intended destinations.
-5. In Zero Trust → Access controls → Applications, inspect the existing named staging custom-domain app. Preserve it and its Legacy Allow policy. Verify its custom hostname/path and OTP/instant/24h settings; do not click Create for that custom domain.
-6. Check that the root app, preview app and existing custom app cover their intended surfaces once each. Check older deployment hashes, branch aliases, deep routes and static assets. Do not assume a root wildcard matches its apex.
-7. Test all three identity classes in the matrix below. The owner completes their own OTP login; no codes or cookies enter reports. Stop on unexpected access or lockout.
-
-This procedure is a settings change even though it deploys no application code. Creation of managed coverage is not authorized merely by this document.
-
-Public website, for a later separately approved window: create the distinct direct-upload project, with no Git integration; attach only an approved staging hostname after comparing existing DNS. Do not add an Access application for its anonymous website. Anonymous preview visibility was not separately confirmed: until that decision, do not publish public-site previews. Do not alter either portal's protection to make an enquiry work. No DNS or Pages action is currently authorized.
+Superseded by the externally applied API-created applications. No Pages toggle, create, modify or delete operation is authorized. Preserve the four recorded application IDs.
 
 ## Policy conflicts and release blockers
 

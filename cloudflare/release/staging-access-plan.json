@@ -1,5 +1,5 @@
 {
-  "status": "proposal-only-owner-inventory-received-not-authorized-to-apply",
+  "status": "access-already-applied-verification-only-no-access-mutations-authorized",
   "account_id": "9265bd10baf9262f5fa79264e8db2d84",
   "access_policy": {
     "decision": "allow",
@@ -37,26 +37,66 @@
     "anonymous_access": true,
     "search_indexing": "generated noindex,nofollow metadata plus X-Robots-Tag; local artifact verified, not deployed",
     "anonymous_enquiry": "same-origin /enquire.html posts anonymously to existing staging /public/enquiries; local integration verified, not deployed",
-    "preview_visibility": "requires confirmation before public-site preview publication"
+    "preview_visibility": "requires confirmation before public-site preview publication",
+    "status": "created-empty-no-deployments",
+    "id": "710b5423-6b58-4466-9d24-6e7604fa344b",
+    "custom_domain_status": "not attached; account DNS inventory 403 blocks final conflict verification"
   },
   "dns_proposal": {
     "type": "CNAME",
     "name": "staging.kissmetgroup.org",
     "content": "kissmet-www-staging.pages.dev",
     "proxied": true,
-    "requires_existing_record_comparison": true
+    "requires_existing_record_comparison": true,
+    "status": "not applied; conflict verification required before association or DNS changes"
   },
   "preconditions": [
-    "Reconcile account and legacy zone Access applications before creating overlapping applications",
-    "Obtain explicit approval for reviewer identities and every remote resource change",
-    "Snapshot existing staging Access policies and DNS before applying approved changes",
-    "Enable Pages preview Access and separately protect each pages.dev root and custom domain",
-    "Verify deployment hashes and branch aliases against the wildcard applications",
-    "Use owner-verified three-application inventory; snapshot exact IDs and matching rules before application",
-    "Preserve existing custom-domain applications; use documented Pages-managed root/preview coverage without duplicates",
-    "Verify deployed noindex and anonymous enquiry corrections after separately approved staging release"
+    "Preserve all four existing API-created application IDs and their policies; do not enable Pages-managed Access",
+    "Keep existing custom-domain and API policies unchanged",
+    "Retain legacy zone API 403 as current-environment tooling limitation, not evidence of absent apps",
+    "Close negative-identity, application-role and Pages-origin runtime verification gates",
+    "Verify account DNS conflicts before custom-domain association or DNS changes",
+    "No deploys, merges, migrations, business-record writes or production changes without explicit authorization"
   ],
   "production_changes": [],
-  "final_review_document": "docs/CYCLE_2A_ACCESS_FINAL_PLAN.md",
-  "existing_api_policy": "Preserve Bypass Everyone and reviewer Allow; application authorization verification required"
+  "final_review_document": "docs/CYCLE_2A_HANDOVER_RECONCILIATION.md",
+  "existing_api_policy": "Preserve Bypass Everyone and reviewer Allow; application authorization verification required",
+  "existing_access_applications": [
+    {
+      "id": "ef8a4e51-529e-4c84-8a94-716038eed806",
+      "hostname": "*.kissmet-portal-staging.pages.dev",
+      "policy_ids": [
+        "2736c058-5ef8-434e-bea9-304bcf17e5c8"
+      ]
+    },
+    {
+      "id": "bde62707-e47a-4576-9d39-3769282bfd7f",
+      "hostname": "kissmet-portal-staging.pages.dev",
+      "policy_ids": [
+        "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511"
+      ]
+    },
+    {
+      "id": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+      "hostname": "*.kissmet-admin-staging.pages.dev",
+      "policy_ids": [
+        "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d"
+      ]
+    },
+    {
+      "id": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+      "hostname": "kissmet-admin-staging.pages.dev",
+      "policy_ids": [
+        "3f9dab12-2fd7-410b-ab77-2d5bb22972bc"
+      ]
+    }
+  ],
+  "access_application_operations": [],
+  "pages_managed_access_toggle": "DO NOT ENABLE; existing API-created coverage must be preserved",
+  "forbidden_access_operations": [
+    "create",
+    "update",
+    "delete",
+    "enable-pages-managed-policy"
+  ]
 }

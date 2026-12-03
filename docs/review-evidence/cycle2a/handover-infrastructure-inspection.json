@@ -1,0 +1,59 @@
+{
+  "captured_utc": "2026-12-03T13:35:24.346476+00:00",
+  "remote_writes": false,
+  "requests": {
+    "access_apps": {
+      "http_status": 200,
+      "success": true,
+      "error_codes": [],
+      "result_count": 0
+    },
+    "legacy_zone_access": {
+      "http_status": 403,
+      "success": false,
+      "error_codes": [
+        10000
+      ],
+      "result_count": null
+    },
+    "dns_exact": {
+      "http_status": 403,
+      "success": false,
+      "error_codes": [
+        10000
+      ],
+      "result_count": null
+    },
+    "dns_wildcards": {
+      "http_status": 403,
+      "success": false,
+      "error_codes": [
+        10000
+      ],
+      "result_count": null
+    },
+    "pages": {
+      "http_status": 400,
+      "success": false,
+      "error_codes": [
+        8000024
+      ],
+      "result_count": null
+    },
+    "public_project": {
+      "http_status": 404,
+      "success": false,
+      "error_codes": [
+        8000007
+      ],
+      "result_count": null
+    },
+    "worker_routes": {
+      "http_status": 200,
+      "success": true,
+      "error_codes": [],
+      "result_count": 2
+    }
+  },
+  "staging_domains_on_existing_pages": []
+}

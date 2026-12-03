@@ -1,0 +1,42 @@
+{
+  "method": "independent browser test; owner supplied Access OTP used only for sign-in and not retained in evidence",
+  "identity": "sole approved reviewer",
+  "application_authentication": "normal staff/Resident sign-in remains required; no app login performed",
+  "urls": [
+    {
+      "url": "https://kissmet-admin-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://47de7baa.kissmet-admin-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://kissmet-portal-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://400f55ed.kissmet-portal-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://staging-admin.kissmetgroup.org/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://staging-portal.kissmetgroup.org/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/",
+      "result": "Access passed; normal application sign-in displayed"
+    }
+  ],
+  "resident_pages_runtime_issue": "Unable to load institutions; GET CORS comparison confirms missing allow-origin for Pages root/hash/branch origins",
+  "nonallowlisted_completed_login": "not independently tested",
+  "business_record_mutations": false
+}

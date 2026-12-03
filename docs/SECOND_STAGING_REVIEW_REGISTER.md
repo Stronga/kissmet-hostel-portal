@@ -1,4 +1,7 @@
 # Kissmet Hostel — Second staging review register
+
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 Correction cycle 2A · 1 December 2026 · Review baseline, not deployment approval.
 
 IDs 001–009 are reserved: original wording could not be recovered. Reconcile with the reviewer before closing the register. Known stabilization findings are recorded separately below; do not assign guessed IDs.

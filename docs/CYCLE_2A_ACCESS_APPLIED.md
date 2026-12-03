@@ -1,5 +1,7 @@
 # Cycle 2A — Cloudflare Access applied: Pages root + preview coverage (staging)
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 Date: Thursday 3 Dec 2026, about 09:12–09:30 (UTC-4). Account: **Kissmet `9265bd10…`** only. Authorization: owner message t204u, approved with "Go ahead" (t204s1243). Method: Cloudflare API (Access apps endpoint), using the same hostnames that Cloudflare's documented Pages procedure creates ([Known issues: Enable Access on your `*.pages.dev` domain](https://developers.cloudflare.com/pages/platform/known-issues/)). That procedure ends with one exact-root app and one `*.<project>.pages.dev` preview app per project, and that is what was created.
 
 ## 1. Pre-change snapshot (`before/`)
