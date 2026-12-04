@@ -1,0 +1,172 @@
+{
+  "captured_utc": "2026-12-04T13:12:45.251980+00:00",
+  "audit_baseline_id_assumption": 95,
+  "audit": [
+    {
+      "id": 96,
+      "actor_user_id": 1,
+      "actor_staff_id": 1,
+      "action": "admin.staff.create",
+      "entity_type": "staff",
+      "entity_id": 2,
+      "created_at": "2026-12-04T12:55:08.120Z"
+    },
+    {
+      "id": 97,
+      "actor_user_id": null,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_request_hidden",
+      "entity_type": "resident",
+      "entity_id": null,
+      "created_at": "2026-12-04T13:02:12.505Z"
+    },
+    {
+      "id": 98,
+      "actor_user_id": 3,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 2,
+      "created_at": "2026-12-04T13:03:29.901Z"
+    },
+    {
+      "id": 99,
+      "actor_user_id": 3,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 2,
+      "created_at": "2026-12-04T13:04:34.623Z"
+    },
+    {
+      "id": 100,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:06:28.805Z"
+    },
+    {
+      "id": 101,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:07:10.259Z"
+    },
+    {
+      "id": 102,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "resident.application.created",
+      "entity_type": "application",
+      "entity_id": 3,
+      "created_at": "2026-12-04T13:07:30.089Z"
+    },
+    {
+      "id": 103,
+      "actor_user_id": 4,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 3,
+      "created_at": "2026-12-04T13:10:36.517Z"
+    },
+    {
+      "id": 104,
+      "actor_user_id": 4,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 3,
+      "created_at": "2026-12-04T13:11:36.341Z"
+    },
+    {
+      "id": 105,
+      "actor_user_id": 4,
+      "actor_staff_id": null,
+      "action": "resident.application.created",
+      "entity_type": "application",
+      "entity_id": 4,
+      "created_at": "2026-12-04T13:11:55.715Z"
+    }
+  ],
+  "tables": [
+    {
+      "name": "connector_heartbeats"
+    },
+    {
+      "name": "message_channels"
+    },
+    {
+      "name": "message_delivery_attempts"
+    },
+    {
+      "name": "message_recipient_snapshots"
+    },
+    {
+      "name": "messages"
+    },
+    {
+      "name": "portal_message_deliveries"
+    },
+    {
+      "name": "resident_internet_accounts"
+    }
+  ],
+  "new_applications": [
+    {
+      "id": 3,
+      "resident_id": 1,
+      "application_number": "KSM-APP-0003",
+      "status": "draft",
+      "academic_session_id": 1,
+      "lease_period_id": null,
+      "lease_kind": "academic_calendar",
+      "submitted_at": null,
+      "reviewed_at": null,
+      "created_at": "2026-12-04T13:07:30.033Z"
+    },
+    {
+      "id": 4,
+      "resident_id": 3,
+      "application_number": "KSM-APP-0004",
+      "status": "draft",
+      "academic_session_id": 1,
+      "lease_period_id": 1,
+      "lease_kind": "academic_calendar",
+      "submitted_at": null,
+      "reviewed_at": null,
+      "created_at": "2026-12-04T13:11:55.674Z"
+    }
+  ],
+  "recent_side_effect_counts": [
+    {
+      "table": "message_channels",
+      "new_rows_since_baseline": 0
+    },
+    {
+      "table": "message_delivery_attempts",
+      "new_rows_since_baseline": 0
+    },
+    {
+      "table": "message_recipient_snapshots",
+      "new_rows_since_baseline": 0
+    },
+    {
+      "table": "messages",
+      "new_rows_since_baseline": 0
+    },
+    {
+      "table": "portal_message_deliveries",
+      "new_rows_since_baseline": 0
+    },
+    {
+      "table": "resident_internet_accounts",
+      "new_rows_since_baseline": 0
+    }
+  ],
+  "secret_fields_read": false
+}

@@ -1,5 +1,8 @@
 # Cycle 2A — final repository and staging release review
 
+> CURRENT STATE (4 December 2026): [authorized fixture provisioning verification](CYCLE_2A_FIXTURE_PROVISIONING_VERIFICATION.md) records Reception staff 2 and draft applications 3/4 for existing Residents 1/3. Owner accepted the negative-Access gap for staging only; classification remains UNVERIFIED. Earlier pending-provisioning/residual-decision statements below are historical and superseded. Live authorization testing is still NOT AUTHORIZED; G1–G7 remain NOT AUTHORIZED.
+
+
 **Repository dependency review: technically mergeable. Overall staging release: NO-GO pending application authorization evidence and explicit owner decisions.** All five PRs remain drafts; no merge or remote action is authorized by this package.
 
 ## Verified implementation

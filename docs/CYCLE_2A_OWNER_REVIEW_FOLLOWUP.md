@@ -1,5 +1,8 @@
 # Cycle 2A — owner follow-up verification, 3 December 2026
 
+> CURRENT STATE (4 December 2026): [authorized fixture provisioning verification](CYCLE_2A_FIXTURE_PROVISIONING_VERIFICATION.md) records Reception staff 2 and draft applications 3/4 for existing Residents 1/3. Owner accepted the negative-Access gap for staging only; classification remains UNVERIFIED. Earlier pending-provisioning/residual-decision statements below are historical and superseded. Live authorization testing is still NOT AUTHORIZED; G1–G7 remain NOT AUTHORIZED.
+
+
 **Release NO-GO. PRs #47–#51 remain drafts.** This update contains documentation and sanitized evidence only; no implementation defect was found and no duplicate migration fix was made.
 
 ## Existing fixtures and minimum proposal

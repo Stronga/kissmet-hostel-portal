@@ -1,5 +1,8 @@
 # Cycle 2A — prepared staging release authorization gates
 
+> CURRENT STATE (4 December 2026): [authorized fixture provisioning verification](CYCLE_2A_FIXTURE_PROVISIONING_VERIFICATION.md) records Reception staff 2 and draft applications 3/4 for existing Residents 1/3. Owner accepted the negative-Access gap for staging only; classification remains UNVERIFIED. Earlier pending-provisioning/residual-decision statements below are historical and superseded. Live authorization testing is still NOT AUTHORIZED; G1–G7 remain NOT AUTHORIZED.
+
+
 **Prepared for owner review, not authorized for execution.** No PR is marked ready. No merge, maintenance activation, backup-window operation, migration, deployment or reopening is implied by provisional acceptance of implementation or this document.
 
 ## Decisions before release approval

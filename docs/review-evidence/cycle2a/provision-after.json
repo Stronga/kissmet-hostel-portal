@@ -1,0 +1,249 @@
+{
+  "captured_utc": "2026-12-04T13:12:16.662066+00:00",
+  "remote_queries": "SELECT only; supported workflow performs writes separately",
+  "rows": {
+    "residents": [
+      {
+        "id": 1,
+        "sha256": "4ea719391bfb9a1783628707cbbc5f54a5d7f130bb8dcb57d5d90e2c00631369"
+      },
+      {
+        "id": 2,
+        "sha256": "50896ce4a9bdd2fd43157fbf8b2eb55606e6dc62bcbe6346f41d599fe1936568"
+      },
+      {
+        "id": 3,
+        "sha256": "450783021015d9d5b61f9b2a0e3f51bbd63d405a8d8cd6dff04630e0905dd0ed"
+      }
+    ],
+    "applications": [
+      {
+        "id": 1,
+        "sha256": "37c6c959bb5f4664e825d3ca6bddc840eb3bab19a690c2a667466fd953f58d25",
+        "resident_id": 1,
+        "application_number": "KSM-APP-0001",
+        "status": "cancelled"
+      },
+      {
+        "id": 2,
+        "sha256": "bc2a588fe7c9adfe7238ea811ce8932248b83c5a0e8e5c642859c2d277cdc2d0",
+        "resident_id": 2,
+        "application_number": "KSM-APP-0002",
+        "status": "approved"
+      },
+      {
+        "id": 3,
+        "sha256": "dc15cf7b35298f00bab0890a07616701b601558477fffd43e6561b69301623b3",
+        "resident_id": 1,
+        "application_number": "KSM-APP-0003",
+        "status": "draft"
+      },
+      {
+        "id": 4,
+        "sha256": "f414abf2d6ceb032c1576db5d9ba6c9aef5bcd2b95c0ebfb7af0d673a116ae34",
+        "resident_id": 3,
+        "application_number": "KSM-APP-0004",
+        "status": "draft"
+      }
+    ],
+    "bookings": [
+      {
+        "id": 1,
+        "sha256": "d0b0fbba4c3e9d57c6b5615002790aa33de63610f7ca058928be204c935c2256"
+      },
+      {
+        "id": 2,
+        "sha256": "d859389f3a5ba3047242ea667bf0855e9893a45cc18ac57bec76d949790a0492"
+      }
+    ],
+    "payments": [
+      {
+        "id": 1,
+        "sha256": "d918203485c2f18da1db8f2e73cfeef2d7cdeb677b8e892f3e0b0a536c486dfe"
+      }
+    ],
+    "documents": [
+      {
+        "id": 1,
+        "sha256": "d6aa0c34a490121832ea468ec71180a4045b1c00ef83feba33ada8139a331f7b"
+      },
+      {
+        "id": 2,
+        "sha256": "dbd458cc2cc0519030873682290f22b1f5ab7c3386403fc1b99135c898cc6dbe"
+      },
+      {
+        "id": 3,
+        "sha256": "f56ab7c1d677e45f572bafde55434c323db2b2434c69adc0d6b1f0510d9b5f4e"
+      }
+    ]
+  },
+  "staff": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "staff_code": "STG-STF-001",
+      "username": "staging.admin",
+      "role": "super_admin",
+      "must_change_password": 0
+    },
+    {
+      "id": 2,
+      "user_id": 5,
+      "staff_code": "CC2A-AUTH-STAFF",
+      "username": "cc2a.auth.reception",
+      "role": "reception",
+      "must_change_password": 1
+    }
+  ],
+  "counts": [
+    {
+      "residents": 3,
+      "resident_users": 3,
+      "applications": 4,
+      "staff": 2,
+      "bookings": 2,
+      "payments": 1,
+      "audit_logs": 105
+    }
+  ],
+  "periods": [
+    {
+      "id": 1,
+      "code": "STG-AY-2026",
+      "name": "Staging Academic Year 2026-2027",
+      "kind": "academic_calendar",
+      "academic_session_id": 1,
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "code": "STG-CY-2027",
+      "name": "Staging Calendar Year 2027",
+      "kind": "calendar_year",
+      "academic_session_id": null,
+      "status": "draft"
+    }
+  ],
+  "ledger": [
+    {
+      "id": 1,
+      "name": "0001_canonical_schema.sql"
+    },
+    {
+      "id": 2,
+      "name": "0002_auth_username.sql"
+    },
+    {
+      "id": 3,
+      "name": "0003_resident_code_sequence.sql"
+    },
+    {
+      "id": 4,
+      "name": "0004_booking_number_sequence.sql"
+    },
+    {
+      "id": 5,
+      "name": "0005_payments_receipts_foundation.sql"
+    },
+    {
+      "id": 6,
+      "name": "0006_resident_onboarding.sql"
+    },
+    {
+      "id": 7,
+      "name": "0007_operations_reporting.sql"
+    },
+    {
+      "id": 8,
+      "name": "0008_booking_priced_room.sql"
+    },
+    {
+      "id": 9,
+      "name": "0009_announcements_alerts.sql"
+    },
+    {
+      "id": 10,
+      "name": "0010_messages_communications.sql"
+    },
+    {
+      "id": 11,
+      "name": "0011_system_settings.sql"
+    },
+    {
+      "id": 12,
+      "name": "0012_resident_internet_accounts.sql"
+    },
+    {
+      "id": 13,
+      "name": "0013_lease_periods_and_kinds.sql"
+    },
+    {
+      "id": 14,
+      "name": "0014_rate_cards.sql"
+    },
+    {
+      "id": 15,
+      "name": "0015_booking_agreement_terms.sql"
+    },
+    {
+      "id": 16,
+      "name": "0016_resident_kind_and_application_flexibility.sql"
+    },
+    {
+      "id": 17,
+      "name": "0017_ghana_card_number_and_identity_realignment.sql"
+    },
+    {
+      "id": 18,
+      "name": "0018_session_optional_booking_agreements.sql"
+    },
+    {
+      "id": 19,
+      "name": "0019_agreement_aware_allocations.sql"
+    },
+    {
+      "id": 20,
+      "name": "0020_connector_heartbeats.sql"
+    },
+    {
+      "id": 21,
+      "name": "0021_staff_password_rotation.sql"
+    },
+    {
+      "id": 22,
+      "name": "0022_refund_records_credit_notes.sql"
+    },
+    {
+      "id": 23,
+      "name": "0023_staff_tasks.sql"
+    },
+    {
+      "id": 24,
+      "name": "0024_application_lifecycle.sql"
+    },
+    {
+      "id": 25,
+      "name": "0025_room_type_catalog.sql"
+    },
+    {
+      "id": 26,
+      "name": "0027_accommodation_enquiries.sql"
+    },
+    {
+      "id": 27,
+      "name": "0028_stage_announcements_and_refund_fee.sql"
+    },
+    {
+      "id": 28,
+      "name": "0029_application_availability.sql"
+    },
+    {
+      "id": 29,
+      "name": "0030_exceptional_maintenance_fee_refund.sql"
+    },
+    {
+      "id": 30,
+      "name": "0031_allocation_expiry.sql"
+    }
+  ]
+}
