@@ -4,7 +4,12 @@ PRAGMA foreign_keys = ON;
 -- Existing rows stay. Rejected, cancelled, withdrawn, and archived do not occupy the one-active slot.
 -- corrections_required does. No booking, payment, or refund is deleted.
 
-PRAGMA foreign_keys = OFF;
+-- D1 ignores foreign_keys=OFF inside its migration transaction. Preserve both
+-- inbound SET NULL relationships explicitly. See docs/CYCLE_2A_MIGRATION_STRATEGY.md.
+CREATE TABLE _migration_0024_booking_links AS
+  SELECT id, application_id FROM bookings WHERE application_id IS NOT NULL;
+CREATE TABLE _migration_0024_document_links AS
+  SELECT id, application_id FROM documents WHERE application_id IS NOT NULL;
 
 CREATE TABLE applications__new (
   id INTEGER PRIMARY KEY,
@@ -58,6 +63,15 @@ FROM applications;
 
 DROP TABLE applications;
 ALTER TABLE applications__new RENAME TO applications;
+
+UPDATE bookings SET application_id = (
+  SELECT application_id FROM _migration_0024_booking_links WHERE id = bookings.id
+) WHERE id IN (SELECT id FROM _migration_0024_booking_links);
+UPDATE documents SET application_id = (
+  SELECT application_id FROM _migration_0024_document_links WHERE id = documents.id
+) WHERE id IN (SELECT id FROM _migration_0024_document_links);
+DROP TABLE _migration_0024_booking_links;
+DROP TABLE _migration_0024_document_links;
 
 CREATE UNIQUE INDEX idx_applications_one_active_per_resident_session
   ON applications(resident_id, academic_session_id)

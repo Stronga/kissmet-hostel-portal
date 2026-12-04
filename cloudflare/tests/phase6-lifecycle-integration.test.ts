@@ -69,7 +69,7 @@ describe("Phase 6 lifecycle integration on local migrations 0001–0028", () => 
     const files = listMigrationFiles();
     expect(files[0]).toBe("0001_canonical_schema.sql");
     expect(files).toContain("0028_stage_announcements_and_refund_fee.sql");
-    expect(files.at(-1)).toBe("0031_allocation_expiry.sql");
+    expect(files.at(-1)).toBe("0032_document_review_and_notifications.sql");
     expect(files.some((name) => name.startsWith("0026_"))).toBe(false);
     expect(files).toContain("0023_staff_tasks.sql");
     expect(files).toContain("0024_application_lifecycle.sql");
@@ -183,6 +183,8 @@ describe("Phase 6 lifecycle integration on local migrations 0001–0028", () => 
     expect((await call("POST", `/resident/me/applications/${applicationId}/submit`, token)).status).toBe(200);
     expect(get<{ application_number: string }>(db, "SELECT application_number FROM applications WHERE id = ?", [applicationId])!.application_number).toMatch(/^KSM-APP-/);
     expect((await call("PATCH", `/admin/applications/${applicationId}/status`, manager, { status: "under_review" })).status).toBe(200);
+    const reviewDocs=all<{id:number}>(db,"SELECT id FROM documents WHERE resident_id=? AND document_type IN ('student_card','ghana_card')",[verified.json!.data.resident.id]);
+    for(const doc of reviewDocs)expect((await call("POST",`/admin/documents/${doc.id}/verify`,manager)).status).toBe(200);
     expect((await call("PATCH", `/admin/applications/${applicationId}/status`, manager, { status: "approved" })).status).toBe(200);
 
     const booking = await call("POST", "/admin/bookings/from-rate-card", manager, { applicationId, roomId: 1, leasePeriodId: 1, maintenanceFeeMinor: 20000 });

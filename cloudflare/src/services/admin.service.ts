@@ -1,3 +1,5 @@
+import { GUARDED_PAYMENT_INSERT, paymentEligibility } from "./payment-eligibility";
+import { hasPermission } from "../auth/permissions";
 import { hashPassword, randomToken } from "../auth/crypto";
 import { assertUploadMagicBytes, opaqueObjectKey, validateUploadFile } from "../http/uploads";
 import type { AuthUser } from "../auth/context";
@@ -30,6 +32,7 @@ import {
 } from "../types/resident-kind";
 import {
   agreementObligationMinor,
+  arrangementMinimumMinor,
   computeAgreementFinancial,
   isPartialPaymentAuthorized,
 } from "./agreement-financial";
@@ -812,7 +815,8 @@ export class AdminService {
    */
   async createBookingFromRateCard(actor: AuthUser, data: {
     applicationId: number;
-    roomId: number;
+    roomId?: number | null;
+    roomTypeId?: number | null;
     leasePeriodId: number;
     occupancyCapacity?: number;
     maintenanceFeeMinor?: number | null;
@@ -844,16 +848,12 @@ export class AdminService {
         bookingSessionId = null;
       }
 
-      const room = await this.get("rooms", data.roomId) as Record<string, unknown> | null;
-      if (!room) throw new Error("Room not found");
-      await this.assertResidentRoomGenderEligible(application.resident_id, data.roomId);
-      const occupancy = data.occupancyCapacity ?? Number(room.capacity);
-      if (!isRateCardOccupancyCapacity(occupancy)) {
-        throw new Error("Invalid occupancy capacity: only 1, 2, or 4 are supported");
-      }
-      if (Number(room.capacity) !== occupancy) {
-        throw new Error("Occupancy capacity must match the room's configured capacity");
-      }
+      const room = data.roomId == null ? null : await this.get("rooms", data.roomId) as Record<string,unknown>|null;
+      if(data.roomId != null && !room)throw new Error("Room not found");
+      if(data.roomId != null)await this.assertResidentRoomGenderEligible(application.resident_id,data.roomId);
+      const occupancy=data.occupancyCapacity ?? Number(room?.capacity);
+      if(!isRateCardOccupancyCapacity(occupancy))throw new Error("Invalid occupancy capacity: only 1, 2, or 4 are supported");
+      if(room && Number(room.capacity)!==occupancy)throw new Error("Occupancy capacity must match the room's configured capacity");
 
       let rateCard: Record<string, unknown>;
       try {
@@ -865,6 +865,7 @@ export class AdminService {
         }
         throw error;
       }
+      if(data.roomTypeId!=null){const roomType=await this.get("room_types",data.roomTypeId) as Record<string,unknown>|null;if(!roomType||roomType.status!=="active")throw new Error("Invalid room type");}
       const defaultAmount = Number(rateCard.amount_minor);
       const startsOn = data.startsOn ?? String(period.starts_on);
       const endsOn = data.endsOn ?? String(period.ends_on);
@@ -933,8 +934,8 @@ export class AdminService {
              total_amount_minor, currency, expires_at, priced_room_id, priced_room_rate_id,
              lease_period_id, lease_kind, starts_on, ends_on, maintenance_fee_minor,
              payment_requirement_type, payment_fixed_amount_minor, payment_percentage_basis_points,
-             partial_payment_authorized, prior_booking_id, override_reason
-           ) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+             partial_payment_authorized, prior_booking_id, override_reason, approved_occupancy_capacity, approved_room_type_id, pricing_rate_card_id
+           ) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`,
           application.resident_id,
           bookingSessionId,
           data.applicationId,
@@ -942,7 +943,7 @@ export class AdminService {
           agreedAmount,
           String(rateCard.currency ?? "GHS"),
           data.expiresAt ?? null,
-          data.roomId,
+          data.roomId ?? null,
           data.leasePeriodId,
           approvedKind,
           startsOn,
@@ -952,7 +953,7 @@ export class AdminService {
           data.paymentFixedAmountMinor ?? null,
           data.paymentPercentageBasisPoints ?? null,
           data.priorBookingId ?? null,
-          overrideReason
+          overrideReason, occupancy, data.roomTypeId ?? null, Number(rateCard.id)
         );
         const bookingId = Number(res.meta.last_row_id);
         await this.repo.audit(actor.id, actor.staffId, "admin.booking.agreement_create", "booking", bookingId, {
@@ -2107,8 +2108,14 @@ export class AdminService {
     if ((status === "rejected" || status === "cancelled" || status === "corrections_required") && !notes?.trim()) {
       throw new Error("Invalid workflow transition: a reason is required");
     }
+    if (status === "approved") {
+      const missing = await this.repo.first<{ missing: number }>(`SELECT COUNT(*) AS missing FROM (
+        SELECT 'ghana_card' AS kind UNION ALL SELECT 'student_card' WHERE EXISTS (SELECT 1 FROM residents WHERE id=? AND resident_kind='student')
+      ) required WHERE NOT EXISTS (SELECT 1 FROM documents d WHERE d.resident_id=? AND d.document_type=required.kind AND d.status='verified')`, app.resident_id, app.resident_id);
+      if (Number(missing?.missing ?? 0) > 0) throw new Error("Application requires verified mandatory documents");
+    }
     const reviewed = status === "under_review" || status === "approved" || status === "rejected" || status === "corrections_required" || status === "cancelled";
-    await this.repo.run(
+    const transition=await this.repo.run(
       `UPDATE applications SET
          status = ?,
          submitted_at = CASE WHEN ? = 'submitted' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE submitted_at END,
@@ -2123,7 +2130,7 @@ export class AdminService {
          status_actor = CASE WHEN ? IN ('cancelled', 'rejected', 'corrections_required') THEN 'staff' ELSE status_actor END,
          status_reason = COALESCE(?, status_reason),
          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-       WHERE id = ?`,
+       WHERE id = ? AND status = ?`,
       status,
       status,
       reviewed ? 1 : 0,
@@ -2140,8 +2147,9 @@ export class AdminService {
       actor.staffId,
       status,
       notes ?? null,
-      id
+      id, current
     );
+    if(Number(transition.meta.changes)!==1)throw new Error("Application changed; refresh before recording a decision");
     const action = status === "under_review" ? "admin.application.review_started" : `admin.application.${status}`;
     await this.repo.audit(actor.id, actor.staffId, action, "application", id, { from: current, to: status });
     return this.get("applications", id);
@@ -2197,13 +2205,16 @@ export class AdminService {
       archived: []
     };
     if (!allowed[current]?.includes(status)) throw new Error("Invalid workflow transition");
+    let confirmationRequired:number|null=null;
     if (current === "pending" && status === "confirmed") {
       // Re-check at approval: the booking may predate the rule or the resident record may have changed.
       await this.assertResidentRoomGenderEligible(booking.resident_id, booking.priced_room_id);
       const summary = await this.bookingPaymentSummary(id);
+      confirmationRequired=summary.requiredConfirmationAmountMinor;
       if (!summary.confirmationRequirementMet) throw new Error("Payment confirmation requirement not satisfied");
     }
-    await this.repo.run("UPDATE bookings SET status = ?, cancelled_at = CASE WHEN ? = 'cancelled' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE cancelled_at END, completed_at = CASE WHEN ? = 'completed' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE completed_at END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", status, status, status, id);
+    const transition=await this.repo.run("UPDATE bookings SET status = ?, cancelled_at = CASE WHEN ? = 'cancelled' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE cancelled_at END, completed_at = CASE WHEN ? = 'completed' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE completed_at END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ? AND (? IS NULL OR (SELECT COALESCE(SUM(p.amount_minor-p.refunded_amount_minor),0) FROM payments p WHERE p.booking_id=bookings.id AND p.status='verified') >= ?)", status, status, status, id,current,confirmationRequired,confirmationRequired);
+    if(Number(transition.meta.changes)!==1)throw new Error("Booking changed or payment confirmation requirement is no longer satisfied");
     await this.repo.audit(actor.id, actor.staffId, `admin.booking.${status}`, "booking", id, { from: current, to: status });
     return this.get("bookings", id);
   }
@@ -2456,18 +2467,26 @@ export class AdminService {
     const booking = await this.get("bookings", bookingId) as Record<string, unknown> | null;
     if (!booking) throw new Error("Booking not found");
     const paid = await this.repo.first<{ verified_paid_minor: number }>("SELECT COALESCE(SUM(amount_minor), 0) - COALESCE(SUM(refunded_amount_minor), 0) AS verified_paid_minor FROM payments WHERE booking_id = ? AND status = 'verified'", bookingId);
+    const reservations = await this.repo.first<{ pending_minor:number; submitted_minor:number }>(`SELECT
+      COALESCE(SUM(CASE WHEN status='pending' THEN amount_minor ELSE 0 END),0) AS pending_minor,
+      COALESCE(SUM(CASE WHEN status='submitted' THEN amount_minor ELSE 0 END),0) AS submitted_minor
+      FROM payments WHERE booking_id=?`, bookingId);
     const setting = await this.repo.first<{ requirement_type: string; fixed_amount_minor: number | null; percentage_basis_points: number | null }>("SELECT requirement_type, fixed_amount_minor, percentage_basis_points FROM payment_confirmation_settings WHERE id = 1 AND status = 'active'");
     const financial = computeAgreementFinancial(booking, Number(paid?.verified_paid_minor ?? 0));
-    // Confirmation threshold remains based on agreed accommodation (historical confirmation policy).
+    // STR2-027: full confirmation includes every contractual fee; no stored amounts change.
     const accommodation = financial.agreed_accommodation_amount_minor;
     const verifiedPaid = financial.verified_paid_minor;
-    const required = this.requiredConfirmationAmount(accommodation, setting ?? { requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null });
+    const required = isPartialPaymentAuthorized(booking)
+      ? arrangementMinimumMinor(financial.total_obligation_minor, booking)
+      : this.requiredConfirmationAmount(financial.total_obligation_minor, setting ?? { requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null });
     return {
       bookingId,
       bookingTotalMinor: accommodation,
       maintenanceFeeMinor: financial.maintenance_fee_minor,
       agreementObligationMinor: financial.total_obligation_minor,
       verifiedPaidMinor: verifiedPaid,
+      pendingMinor: Number(reservations?.pending_minor??0),
+      submittedMinor: Number(reservations?.submitted_minor??0),
       // Authoritative outstanding uses accommodation + maintenance.
       balanceMinor: financial.balance_minor,
       requiredConfirmationAmountMinor: required,
@@ -2482,10 +2501,15 @@ export class AdminService {
     };
   }
 
-  async createPayment(actor: AuthUser, data: { bookingId: number; residentId: number; amountMinor: number; currency?: string; method: string; paidAt?: string | null; notes?: string | null }) {
+  async createPayment(actor: AuthUser, data: { bookingId: number; residentId: number; amountMinor: number; currency?: string; method: string; paidAt?: string | null; notes?: string | null; historicalSettlementReason?: string | null }) {
     const booking = await this.get("bookings", data.bookingId) as Record<string, unknown> | null;
     if (!booking) throw new Error("Booking not found");
     if (Number(booking.resident_id) !== data.residentId) throw new Error("Payment resident/booking mismatch");
+    const historicalSettlement = booking.status === "completed" && Boolean(data.historicalSettlementReason?.trim());
+    const eligibilityError = paymentEligibility(booking, historicalSettlement);
+    if (eligibilityError) throw new Error(eligibilityError);
+    if (!Number.isSafeInteger(data.amountMinor) || data.amountMinor <= 0) throw new Error("Payment amount must be a safe positive integer");
+    if (String(data.currency ?? "GHS").toUpperCase() !== String(booking.currency).toUpperCase()) throw new Error("Payment currency must match booking currency");
     if (!Number.isInteger(data.amountMinor) || data.amountMinor <= 0) throw new Error("Payment amount must be positive");
     const paid = await this.repo.first<{ verified_paid_minor: number }>(
       "SELECT COALESCE(SUM(amount_minor), 0) - COALESCE(SUM(refunded_amount_minor), 0) AS verified_paid_minor FROM payments WHERE booking_id = ? AND status = 'verified'",
@@ -2497,7 +2521,7 @@ export class AdminService {
       const paymentReference = await this.repo.allocatePaymentReference();
       try {
         const res = await this.repo.run(
-          "INSERT INTO payments (booking_id, resident_id, payment_reference, status, amount_minor, currency, method, paid_at, notes) VALUES (?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
+          GUARDED_PAYMENT_INSERT,
           data.bookingId,
           data.residentId,
           paymentReference,
@@ -2505,9 +2529,12 @@ export class AdminService {
           data.currency ?? "GHS",
           data.method,
           data.paidAt ?? null,
-          data.notes ?? null
+          data.notes ?? null,
+          data.bookingId, data.residentId, historicalSettlement ? 1 : 0, String(data.currency ?? "GHS").toUpperCase(), data.amountMinor,
+          data.amountMinor,data.method,data.paidAt??null,data.notes??null
         );
-        await this.repo.audit(actor.id, actor.staffId, "admin.payment.create", "payment", res.meta.last_row_id, { bookingId: data.bookingId, amountMinor: data.amountMinor });
+        if (Number(res.meta.changes) !== 1) throw new Error("Payment is ineligible, already pending, or would exceed the remaining obligation");
+        await this.repo.audit(actor.id, actor.staffId, "admin.payment.create", "payment", res.meta.last_row_id, { bookingId: data.bookingId, amountMinor: data.amountMinor, historicalSettlementReason: historicalSettlement ? data.historicalSettlementReason!.trim() : null });
         return this.get("payments", Number(res.meta.last_row_id));
       } catch (error) {
         if (String((error as Error).message).includes("payment_reference") && attempt < 2) continue;
@@ -2713,7 +2740,9 @@ export class AdminService {
       ? "document_type IN ('student_card', 'ghana_card')"
       : "document_type = 'student_card'";
     const rows = await this.repo.all<Record<string, unknown>>(
-      `SELECT id, resident_id, document_type, status, original_filename, content_type, size_bytes, created_at
+      `SELECT id, resident_id, document_type, status, rejection_reason, verified_at,
+           (SELECT u.display_name FROM staff s JOIN users u ON u.id=s.user_id WHERE s.id=documents.verified_by_staff_id) AS reviewer_name,
+           original_filename, content_type, size_bytes, created_at
          FROM documents
         WHERE ${typeClause}
           AND status NOT IN ('deleted', 'archived')
@@ -2785,7 +2814,9 @@ export class AdminService {
 
   private async loadIdentityDocumentMeta(id: number, includeSensitive: boolean) {
     const doc = await this.repo.first<Record<string, unknown>>(
-      `SELECT id, resident_id, document_type, status, original_filename, content_type, size_bytes, created_at
+      `SELECT id, resident_id, document_type, status, rejection_reason, verified_at,
+           (SELECT u.display_name FROM staff s JOIN users u ON u.id=s.user_id WHERE s.id=documents.verified_by_staff_id) AS reviewer_name,
+           original_filename, content_type, size_bytes, created_at
          FROM documents
         WHERE id = ? AND document_type IN ('student_card', 'ghana_card') AND status NOT IN ('deleted')`,
       id
@@ -2839,11 +2870,51 @@ export class AdminService {
   }
 
   async updateIdentityDocumentStatus(actor: AuthUser, id: number, status: "verified" | "rejected", reason?: string | null) {
-    const doc = await this.repo.first<Record<string, unknown>>("SELECT id, document_type FROM documents WHERE id = ? AND document_type IN ('student_card', 'ghana_card')", id);
+    if (!actor.staffId || !hasPermission(actor.role, "document:write")) throw new Error("Forbidden");
+    const doc = await this.repo.first<Record<string, unknown>>("SELECT id, document_type, status FROM documents WHERE id = ? AND document_type IN ('student_card', 'ghana_card')", id);
     if (!doc) throw new Error("Document not found");
-    await this.repo.run("UPDATE documents SET status = ?, verified_by_staff_id = ?, verified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?", status, actor.staffId, id);
-    await this.repo.audit(actor.id, actor.staffId, `admin.identity_document.${status}`, "document", id, { documentType: doc.document_type, reason });
-    return this.repo.first("SELECT id, resident_id, document_type, status, original_filename, content_type, size_bytes, created_at, verified_at FROM documents WHERE id = ?", id);
+    if (doc.document_type === "ghana_card" && !hasPermission(actor.role, "document:ghana_card")) throw new Error("Forbidden");
+    if (!["uploaded", "verified", "rejected"].includes(String(doc.status))) throw new Error("Invalid document state");
+    if (status === "rejected" && !reason?.trim()) throw new Error("Document rejection reason is required");
+    if (doc.status === status) return this.repo.first("SELECT id,resident_id,document_type,status,rejection_reason,original_filename,content_type,size_bytes,created_at,verified_at FROM documents WHERE id=?",id);
+    const result = await this.repo.run(`UPDATE documents SET status = ?, rejection_reason = ?, verified_by_staff_id = ?, verified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?`, status, status === "rejected" ? reason!.trim() : null, actor.staffId, id, doc.status);
+    if (Number(result.meta.changes) !== 1) throw new Error("Document changed; refresh before reviewing again");
+    await this.repo.audit(actor.id, actor.staffId, `admin.identity_document.${status}`, "document", id, { documentType: doc.document_type, reason: status === "rejected" ? reason!.trim() : null });
+    return this.repo.first("SELECT id, resident_id, document_type, status, rejection_reason, original_filename, content_type, size_bytes, created_at, verified_at FROM documents WHERE id = ?", id);
+  }
+
+  async documentHistory(actor: AuthUser, id: number) {
+    await this.identityDocument(actor, id, hasPermission(actor.role, "document:ghana_card"));
+    return this.repo.all(`SELECT dd.id, dd.status, dd.reason, dd.created_at, u.display_name AS reviewer_name
+      FROM document_decisions dd JOIN staff s ON s.id=dd.staff_id JOIN users u ON u.id=s.user_id
+      WHERE dd.document_id=? ORDER BY dd.id DESC`, id);
+  }
+
+  async completeLegacyDocumentReview(actor: AuthUser,id:number,reason:string) {
+    if(!actor.staffId||!hasPermission(actor.role,"application:write"))throw new Error("Forbidden");
+    if(!reason.trim())throw new Error("Application review reason is required");
+    const result=await this.repo.run(`UPDATE legacy_document_reviews SET status='reviewed',reviewed_by_staff_id=?,reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),reason=?
+      WHERE application_id=? AND status='needs_review'
+      AND EXISTS(SELECT 1 FROM applications a WHERE a.id=application_id
+        AND EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=a.resident_id AND d.document_type='ghana_card' AND d.status='verified')
+        AND (NOT EXISTS(SELECT 1 FROM residents r WHERE r.id=a.resident_id AND r.resident_kind='student')
+          OR EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=a.resident_id AND d.document_type='student_card' AND d.status='verified')))`,actor.staffId,reason.trim(),id);
+    if(Number(result.meta.changes)!==1)throw new Error("Application legacy review requires all mandatory documents to be verified");
+    await this.repo.audit(actor.id,actor.staffId,"admin.application.legacy_documents_reviewed","application",id,{reason:reason.trim()});
+    return this.applicationReviewDetails(id);
+  }
+
+  async applicationReviewDetails(id: number) {
+    const application = await this.repo.first<Record<string, unknown>>(`SELECT a.*, u.display_name AS reviewer_name,
+      CASE WHEN EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=a.resident_id AND d.document_type='ghana_card' AND d.status='verified')
+        AND (NOT EXISTS(SELECT 1 FROM residents r WHERE r.id=a.resident_id AND r.resident_kind='student')
+          OR EXISTS(SELECT 1 FROM documents d WHERE d.resident_id=a.resident_id AND d.document_type='student_card' AND d.status='verified')) THEN 1 ELSE 0 END AS mandatory_documents_verified,
+      (SELECT b.id FROM bookings b WHERE b.application_id=a.id AND b.status IN ('pending','confirmed') ORDER BY b.id DESC LIMIT 1) AS linked_booking_id,
+      lr.status AS legacy_document_review_status
+      FROM applications a LEFT JOIN staff s ON s.id=a.reviewed_by_staff_id LEFT JOIN users u ON u.id=s.user_id
+      LEFT JOIN legacy_document_reviews lr ON lr.application_id=a.id WHERE a.id=?`, id);
+    if (!application) throw new Error("Application not found");
+    return application;
   }
 
   async createMaintenance(actor: AuthUser, data: { residentId?: number | null; roomId?: number | null; bedId?: number | null; category: string; priority?: string; title: string; description?: string | null }) {

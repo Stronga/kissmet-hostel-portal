@@ -81,6 +81,7 @@ class PolicyRepo {
     return { results: [] as T[] };
   }
   async first<T>(sql: string, ...binds: unknown[]): Promise<T | null> {
+    if(sql.includes("FROM payment_instructions")) return {method:binds[0]} as T;
     if (sql.includes("FROM lease_periods") || (sql.includes("lease_periods") && sql.includes("id = ?"))) {
       return (this.rows.lease_periods.find((r) => r.id === binds[0]) ?? null) as T;
     }

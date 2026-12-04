@@ -36,7 +36,7 @@ class Repo {
     sessions: [],
     documents: [],
     applications: [],
-    bookings: [{ id: 1, resident_id: 1, academic_session_id: 1, application_id: 1, booking_number: "KSM-BKG-0001", status: "pending", total_amount_minor: 250000, currency: "GHS", priced_room_id: 1, payment_attention_required: 0, maintenance_fee_minor: null, partial_payment_authorized: 0, payment_requirement_type: "full" }],
+    bookings: [{ id: 1, resident_id: 1, academic_session_id: 1, application_id: 1, booking_number: "KSM-BKG-0001", status: "pending", total_amount_minor: 250000, currency: "GHS", priced_room_id: 1, priced_room_rate_id: 1, payment_attention_required: 0, maintenance_fee_minor: null, partial_payment_authorized: 0, payment_requirement_type: "full" }],
     payments: [],
     receipts: [],
     payment_confirmation_settings: [{ id: 1, requirement_type: "full", fixed_amount_minor: null, percentage_basis_points: null, status: "active" }],
@@ -93,6 +93,7 @@ class Repo {
     return { results: [] as T[] };
   }
   async first<T>(sql: string, ...binds: unknown[]): Promise<T | null> {
+    if(sql.includes("FROM payment_instructions")) return {method:binds[0]} as T;
     if (sql.includes("FROM institutions")) return (this.rows.institutions.find((i) => String(i.code).toLowerCase() === String(binds[0]).toLowerCase() && i.status === "active") ?? null) as T;
     if (sql.includes("FROM academic_sessions WHERE status = 'active'")) return (this.rows.academic_sessions.find((s) => s.status === "active") ?? null) as T;
     if (sql.includes("FROM academic_sessions WHERE id")) return (this.rows.academic_sessions.find((s) => s.id === binds[0] && s.status === "active") ?? null) as T;

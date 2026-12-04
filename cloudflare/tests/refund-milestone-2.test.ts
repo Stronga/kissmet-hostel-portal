@@ -109,13 +109,16 @@ async function seed(): Promise<Fx> {
   const resUser = Number(get<{ id: number }>(db, "SELECT id FROM users WHERE email = 'res1@example.com'")!.id);
   run(db, "INSERT INTO sessions (user_id, session_token_hash, status, expires_at) VALUES (?, ?, 'active', '2099-01-01T00:00:00.000Z')", [resUser, await sha256Hex(token("resident"))]);
   const sessionId = Number(get<{ id: number }>(db, "SELECT id FROM academic_sessions")!.id);
+  run(db,"INSERT INTO lease_periods(kind,code,name,starts_on,ends_on,status,academic_session_id) VALUES('academic_calendar','SYN-DEBT','Synthetic debt','2026-01-01','2099-12-31','active',?)",[sessionId]);
   const repo = new AdminRepository(createSqlJsD1(db));
   const svc = new AdminService(repo);
   return { db, svc, refunds: new RefundService(repo, svc), users, residentId, otherResidentId, sessionId };
 }
 
 function booking(f: Fx, number: string, status = "confirmed", total = 250000, residentId = f.residentId) {
-  run(f.db, "INSERT INTO bookings (resident_id, academic_session_id, booking_number, status, total_amount_minor, currency) VALUES (?, ?, ?, ?, ?, 'GHS')", [residentId, f.sessionId, number, status, total]);
+  run(f.db,"INSERT INTO applications(resident_id,academic_session_id,application_number,status) VALUES(?,?,?,'archived')",[residentId,f.sessionId,`APP-${number}`]);
+  const applicationId=Number(get<{id:number}>(f.db,"SELECT id FROM applications WHERE application_number=?",[`APP-${number}`])!.id);
+  run(f.db,"INSERT INTO bookings(resident_id,academic_session_id,application_id,lease_period_id,booking_number,status,total_amount_minor,currency) VALUES(?,?,?,1,?,?,?,'GHS')",[residentId,f.sessionId,applicationId,number,status,total]);
   return Number(get<{ id: number }>(f.db, "SELECT id FROM bookings WHERE booking_number = ?", [number])!.id);
 }
 function verifiedPayment(f: Fx, ref: string, bookingId: number | null, amount = 250000, residentId = f.residentId) {

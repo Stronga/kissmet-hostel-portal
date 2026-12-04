@@ -116,7 +116,7 @@ class WorkflowRepo {
       return { meta: { last_row_id: id, changes: 1 } };
     }
     if (sql.startsWith("UPDATE applications")) {
-      const row = this.rows.applications.find((a) => a.id === binds[binds.length - 1]);
+      const row = this.rows.applications.find((a) => a.id === binds[binds.length - 2] && a.status === binds[binds.length - 1]);
       if (row) Object.assign(row, { status: binds[0], reviewed_by_staff_id: binds[3], decision_notes: binds[5] ?? row.decision_notes });
     }
     if (sql.startsWith("INSERT INTO bookings")) {
@@ -137,7 +137,7 @@ class WorkflowRepo {
       return { meta: { changes: row ? 1 : 0 } };
     }
     if (sql.startsWith("UPDATE bookings")) {
-      const row = this.rows.bookings.find((b) => b.id === binds[3]);
+      const row = this.rows.bookings.find((b) => b.id === binds[3] && b.status === binds[4]);
       if (row) Object.assign(row, { status: binds[0] });
     }
     if (sql.startsWith("INSERT INTO payments")) {

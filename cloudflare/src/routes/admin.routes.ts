@@ -145,7 +145,9 @@ routes.get("/payments", requirePermission("payment:read"), async (c) => {
   try {
     const url = new URL(c.req.url);
     const p = pagination(url);
-    const result = await centre(c).listPayments({ ...readScope(url), status: url.searchParams.get("status"), queue: url.searchParams.get("queue"), method: url.searchParams.get("method"), search: url.searchParams.get("search"), ...p });
+    const bookingId=Number(url.searchParams.get("bookingId")??0);
+    if(url.searchParams.has("bookingId")&&(!Number.isSafeInteger(bookingId)||bookingId<=0))throw new Error("Invalid booking scope");
+    const result = await centre(c).listPayments({ bookingId:bookingId||undefined, ...readScope(url), status: url.searchParams.get("status"), queue: url.searchParams.get("queue"), method: url.searchParams.get("method"), search: url.searchParams.get("search"), ...p });
     return c.json(paged(result, p));
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
@@ -596,7 +598,16 @@ routes.post("/applications", requirePermission("application:write"), async (c) =
     })), 201);
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
-routes.get("/applications/:id", requirePermission("application:read"), async (c) => c.json(ok(await service(c).get("applications", Number(c.req.param("id"))))));
+routes.get("/applications/legacy-document-reviews",requirePermission("application:read"),async(c)=>{
+ try{return c.json(ok((await new AdminRepository(c.env.DB).all(`SELECT a.id,a.application_number,r.first_name,r.last_name,lr.status
+ FROM legacy_document_reviews lr JOIN applications a ON a.id=lr.application_id JOIN residents r ON r.id=a.resident_id WHERE lr.status='needs_review' ORDER BY a.id`)).results??[]));}
+ catch(e){const h=handle(e);return c.json(h.body,h.status);}
+});
+routes.post("/applications/:id/legacy-document-review",requirePermission("application:write"),async(c)=>{
+ try{const input=await body(c);return c.json(ok(await service(c).completeLegacyDocumentReview(c.get("authUser"),Number(c.req.param("id")),stringField(input,"reason",true,2000)!)));}
+ catch(e){const h=handle(e);return c.json(h.body,h.status);}
+});
+routes.get("/applications/:id", requirePermission("application:read"), async (c) => c.json(ok(await service(c).applicationReviewDetails(Number(c.req.param("id"))))));
 routes.patch("/applications/:id/status", requirePermission("application:write"), async (c) => {
   try {
     const input = await body(c);
@@ -624,7 +635,8 @@ routes.post("/bookings/from-rate-card", requirePermission("admin:write"), async 
     const input = await body(c);
     const created = await service(c).createBookingFromRateCard(c.get("authUser"), {
       applicationId: intField(input, "applicationId")!,
-      roomId: intField(input, "roomId")!,
+      roomTypeId: intField(input,"roomTypeId",false),
+      roomId: intField(input, "roomId", false),
       leasePeriodId: intField(input, "leasePeriodId")!,
       occupancyCapacity: intField(input, "occupancyCapacity", false) ?? undefined,
       maintenanceFeeMinor: intField(input, "maintenanceFeeMinor", false),
@@ -639,7 +651,7 @@ routes.post("/bookings/from-rate-card", requirePermission("admin:write"), async 
       priorBookingId: intField(input, "priorBookingId", false)
     });
     const bookingId = Number((created as { booking?: { id?: number } }).booking?.id);
-    if (bookingId) await touch(c, [{ type: "booking", id: bookingId }]);
+    if (bookingId) await touch(c, [{ type: "booking", id: bookingId }, { type: "application", id: intField(input, "applicationId")! }]);
     return c.json(ok(created), 201);
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
@@ -847,7 +859,8 @@ routes.post("/payments", requirePermission("payment:write"), async (c) => {
       currency: stringField(input, "currency", false, 3) ?? undefined,
       method: stringField(input, "method")!,
       paidAt: stringField(input, "paidAt", false, 64),
-      notes: stringField(input, "notes", false, 2000)
+      notes: stringField(input, "notes", false, 2000),
+      historicalSettlementReason: stringField(input, "historicalSettlementReason", false, 2000)
     }) as { id?: number } | null;
     if (created?.id) await touch(c, [{ type: "payment", id: Number(created.id) }]);
     return c.json(ok(created), 201);
@@ -1008,6 +1021,25 @@ routes.post("/receipts/:id/void", requirePermission("receipt:write"), async (c) 
   catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 
+routes.get("/payment-instructions", requirePermission("settings:read"), async(c)=> {
+ try{return c.json(ok((await new AdminRepository(c.env.DB).all("SELECT method,title,instructions,enabled,updated_at FROM payment_instructions ORDER BY method")).results??[]));}
+ catch(e){const h=handle(e);return c.json(h.body,h.status);}
+});
+routes.put("/payment-instructions/:method",requirePermission("admin:write"),async(c)=>{
+ try{
+  const input=await body(c);const method=c.req.param("method")??"";
+  if(!["cash","bank_transfer","mobile_money","card","other"].includes(method))throw new Error("Invalid payment method");
+  if(typeof input.enabled!=="boolean")throw new Error("Invalid enabled value");
+  const title=stringField(input,"title",true,120)!.trim();const instructions=stringField(input,"instructions",true,4000)!.trim();
+  if(!title||!instructions)throw new Error("Payment instructions and title are required");
+  const repo=new AdminRepository(c.env.DB);const actor=c.get("authUser");
+  await repo.run(`INSERT INTO payment_instructions(method,title,instructions,enabled,updated_by_staff_id)
+    VALUES(?,?,?,?,?) ON CONFLICT(method) DO UPDATE SET title=excluded.title,instructions=excluded.instructions,
+    enabled=excluded.enabled,updated_by_staff_id=excluded.updated_by_staff_id,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')`,method,title,instructions,input.enabled?1:0,actor.staffId);
+  await repo.audit(actor.id,actor.staffId,"admin.payment_instructions.updated","payment_instructions",null,{method,enabled:input.enabled});
+  return c.json(ok({method,enabled:input.enabled}));
+ }catch(e){const h=handle(e);return c.json(h.body,h.status);}
+});
 routes.get("/documents", requirePermission("document:read"), async (c) => {
   try {
     const allowGhana = hasPermission(c.get("authUser").role, "document:ghana_card");
@@ -1028,12 +1060,16 @@ routes.get("/documents/:id/content", requirePermission("document:read"), async (
     return new Response(result.object.body, { headers: documentDownloadHeaders(filename, result.document.content_type as string | null) });
   } catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
+routes.get("/documents/:id/history", requirePermission("document:read"), async (c) => {
+  try { return c.json(ok((await service(c).documentHistory(c.get("authUser"), Number(c.req.param("id")))).results ?? [])); }
+  catch (e) { const h=handle(e); return c.json(h.body,h.status); }
+});
 routes.post("/documents/:id/verify", requirePermission("document:write"), async (c) => {
   try { return c.json(ok(await service(c).updateIdentityDocumentStatus(c.get("authUser"), Number(c.req.param("id")), "verified"))); }
   catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 routes.post("/documents/:id/reject", requirePermission("document:write"), async (c) => {
-  try { const input = await body(c); return c.json(ok(await service(c).updateIdentityDocumentStatus(c.get("authUser"), Number(c.req.param("id")), "rejected", stringField(input, "reason", false, 1000)))); }
+  try { const input = await body(c); return c.json(ok(await service(c).updateIdentityDocumentStatus(c.get("authUser"), Number(c.req.param("id")), "rejected", stringField(input, "reason", true, 1000)))); }
   catch (e) { const h = handle(e); return c.json(h.body, h.status); }
 });
 
