@@ -1,0 +1,131 @@
+{
+  "captured_utc": "2026-12-04T13:44:41.406130+00:00",
+  "scope": "Non-secret auth audit metadata and message/integration aggregate counts; no codes, token hashes, sessions or credentials read",
+  "audit": [
+    {
+      "id": 106,
+      "actor_user_id": 5,
+      "actor_staff_id": 2,
+      "action": "auth.staff.login_succeeded",
+      "entity_type": "user",
+      "entity_id": 5,
+      "created_at": "2026-12-04T13:24:29.388Z"
+    },
+    {
+      "id": 107,
+      "actor_user_id": 5,
+      "actor_staff_id": 2,
+      "action": "auth.staff.password_changed",
+      "entity_type": "user",
+      "entity_id": 5,
+      "created_at": "2026-12-04T13:25:45.856Z"
+    },
+    {
+      "id": 108,
+      "actor_user_id": 5,
+      "actor_staff_id": 2,
+      "action": "auth.staff.login_succeeded",
+      "entity_type": "user",
+      "entity_id": 5,
+      "created_at": "2026-12-04T13:30:21.842Z"
+    },
+    {
+      "id": 109,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:30:27.008Z"
+    },
+    {
+      "id": 110,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:31:48.878Z"
+    },
+    {
+      "id": 111,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:34:34.438Z"
+    },
+    {
+      "id": 112,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_failed",
+      "entity_type": "otp_code",
+      "entity_id": 12,
+      "created_at": "2026-12-04T13:34:44.737Z"
+    },
+    {
+      "id": 113,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:40:31.078Z"
+    },
+    {
+      "id": 114,
+      "actor_user_id": 2,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 1,
+      "created_at": "2026-12-04T13:41:56.182Z"
+    },
+    {
+      "id": 115,
+      "actor_user_id": 4,
+      "actor_staff_id": null,
+      "action": "auth.resident.otp_requested",
+      "entity_type": "resident",
+      "entity_id": 3,
+      "created_at": "2026-12-04T13:41:57.664Z"
+    },
+    {
+      "id": 116,
+      "actor_user_id": 4,
+      "actor_staff_id": null,
+      "action": "auth.resident.login_succeeded",
+      "entity_type": "resident",
+      "entity_id": 3,
+      "created_at": "2026-12-04T13:43:11.475Z"
+    }
+  ],
+  "side_effect_counts": [
+    {
+      "table_name": "message_channels",
+      "new_rows": 0
+    },
+    {
+      "table_name": "message_delivery_attempts",
+      "new_rows": 0
+    },
+    {
+      "table_name": "message_recipient_snapshots",
+      "new_rows": 0
+    },
+    {
+      "table_name": "messages",
+      "new_rows": 0
+    },
+    {
+      "table_name": "portal_message_deliveries",
+      "new_rows": 0
+    },
+    {
+      "table_name": "resident_internet_accounts",
+      "new_rows": 0
+    }
+  ]
+}

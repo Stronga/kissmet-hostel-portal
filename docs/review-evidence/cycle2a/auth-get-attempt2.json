@@ -1,0 +1,61 @@
+{
+  "scope": "Owner-authorized exact staging GET matrix; normal API authentication only; credentials/tokens never saved",
+  "base_url": "https://staging-api.kissmetgroup.org",
+  "tests": [
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/auth/me",
+      "timestamp_utc": "2026-12-04T13:30:24.030346+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "identity user5/staff2; role reception; no private fields retained",
+      "result": "PASS"
+    },
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/admin/academic-sessions?limit=1",
+      "timestamp_utc": "2026-12-04T13:30:24.122195+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "permitted academic metadata list; values omitted",
+      "result": "PASS"
+    },
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/admin/settings",
+      "timestamp_utc": "2026-12-04T13:30:24.252966+00:00",
+      "expected_http_status": 403,
+      "http_status": 403,
+      "response_classification": "safe forbidden response; no settings data",
+      "result": "PASS"
+    }
+  ],
+  "authentication": [
+    {
+      "actor": "RECEPTION",
+      "path": "/auth/staff/login",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-04T13:30:24.029347+00:00"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "path": "/auth/resident/request-otp",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-04T13:34:36.642285+00:00"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "path": "/auth/resident/verify-otp",
+      "http_status": 401,
+      "timestamp_utc": "2026-12-04T13:34:46.935396+00:00"
+    }
+  ],
+  "verifier_correction": "Original attempt retained separately. Own-application DTO omits resident_id by design; validate id/reference/draft after actor identity and independently verified ownership mapping, plus same-ID owner/cross-owner controls. Original FAIL is an invalid verifier assertion, not an established authorization defect.",
+  "stop_reason": "RESIDENT_A OTP/session unavailable; BLOCKED \u2014 NOT FAILED"
+}
