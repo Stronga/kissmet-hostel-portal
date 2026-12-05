@@ -14,7 +14,7 @@ export function BookingPaymentSummary({ booking, summary, error }: { booking: Bo
         <div><dt className="text-xs text-text-secondary">Booking total</dt><dd className="font-medium">{formatCurrencyMinor(summary.bookingTotalMinor, booking.currency)}</dd></div>
         <div><dt className="text-xs text-text-secondary">Verified</dt><dd className="font-medium">{formatCurrencyMinor(summary.verifiedPaidMinor, booking.currency)}</dd></div>
         <div><dt className="text-xs text-text-secondary">Outstanding</dt><dd className="font-medium">{formatCurrencyMinor(summary.balanceMinor, booking.currency)}</dd></div>
-        <div><dt className="text-xs text-text-secondary">Pending/submitted</dt><dd className="font-medium">Not exposed by current API</dd></div>
+        <div><dt className="text-xs text-text-secondary">Pending/submitted</dt><dd className="font-medium">{formatCurrencyMinor(Number(summary.pendingMinor??0)+Number(summary.submittedMinor??0),booking.currency)}</dd></div>
         <div><dt className="text-xs text-text-secondary">Confirmation threshold</dt><dd className="font-medium">{formatCurrencyMinor(summary.requiredConfirmationAmountMinor, booking.currency)}</dd></div>
         <div><dt className="text-xs text-text-secondary">Eligible to confirm</dt><dd className="font-medium">{summary.confirmationRequirementMet ? "Yes" : "No"}</dd></div>
       </dl>

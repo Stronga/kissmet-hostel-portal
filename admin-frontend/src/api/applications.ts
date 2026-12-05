@@ -45,3 +45,10 @@ export async function downloadIdentityDocument(id: number) {
 
 export { getResident };
 export type { Resident };
+
+export async function decideIdentityDocument(id:number,status:"verified"|"rejected",reason?:string){
+ return apiRequest(`/admin/documents/${id}/${status==="verified"?"verify":"reject"}`,{method:"POST",body:JSON.stringify({reason})});
+}
+export async function identityDocumentHistory(id:number){
+ return (await apiRequest<DataEnvelope<Array<{id:number;status:string;reason:string|null;reviewer_name:string;created_at:string}>>>(`/admin/documents/${id}/history`)).data;
+}

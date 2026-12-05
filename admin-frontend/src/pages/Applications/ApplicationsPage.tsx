@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { availableApplicationActions } from "./ApplicationReviewActions";
 import { ApplicationDetail } from "./ApplicationDetail";
 import { ApplicationTable } from "./ApplicationTable";
@@ -218,7 +218,7 @@ export function ApplicationsPage() {
       </div>
 
       <ConfirmDialog
-        open={Boolean(selected) || detailLoading || Boolean(recordError)}
+        open={(Boolean(selected) || detailLoading || Boolean(recordError)) && !agreementOpen}
         title="Application Details"
         description={selected ? `${selected.application_number}${selectedSession ? ` · ${selectedSession.name}` : ""}` : undefined}
         size="wide"
@@ -230,7 +230,8 @@ export function ApplicationsPage() {
               <button type="button" className="km-btn km-btn--secondary" disabled={pendingStatus} onClick={() => requestAction("archived")}>Archive</button>
             ) : <span />}
             <button type="button" className="km-btn km-btn--secondary" onClick={() => { setSelected(null); setRecordError(null); setDecisionStatus(null); setTransitionError(null); setAgreementOpen(false); writeQuery({ record: null }); }}>Close</button>
-            {selected.status === "approved" && canCreateAgreement ? (
+            {selected.linked_booking_id ? <Link to={`/bookings?record=${selected.linked_booking_id}`} className="km-btn km-btn--primary">View Agreement</Link> : null}
+            {selected.status === "approved" && canCreateAgreement && !selected.linked_booking_id ? (
               <button type="button" className="km-btn km-btn--primary" disabled={pendingStatus || agreementSaving} onClick={() => { setAgreementError(null); setAgreementOpen(true); }}>Create Agreement</button>
             ) : null}
           </>
@@ -245,6 +246,7 @@ export function ApplicationsPage() {
             leasePeriods={leasePeriods}
             documents={selectedDocuments}
             hasRestrictedDocuments={selected ? restrictedResidentIds.includes(selected.resident_id) : false}
+            onDocumentsChanged={()=>void (async()=>{const docs=await listIdentityDocuments();setDocuments(docs.documents);setSelected(await getApplication(selected.id));})()}
             canManage={canManage}
             canCreateAgreement={canCreateAgreement}
             pending={pendingStatus || agreementSaving}
@@ -258,6 +260,8 @@ export function ApplicationsPage() {
         <CreateAgreementDialog
           open={agreementOpen}
           application={selected}
+          sessionName={selectedSession?.name}
+          sessions={sessions}
           leasePeriods={leasePeriods}
           rooms={rooms}
           residentGender={selectedResident ? selectedResident.gender ?? null : undefined}
@@ -291,6 +295,7 @@ export function ApplicationsPage() {
                 await createBookingFromRateCard({
                   applicationId: selected.id,
                   roomId: input.roomId,
+                  roomTypeId: input.roomTypeId,
                   leasePeriodId: input.leasePeriodId,
                   occupancyCapacity: input.occupancyCapacity,
                   maintenanceFeeMinor: input.maintenanceFeeMinor,
@@ -300,6 +305,9 @@ export function ApplicationsPage() {
                   endsOn: input.endsOn
                 });
                 setAgreementOpen(false);
+                setSelected(await getApplication(selected.id));
+                await load();
+                window.dispatchEvent(new Event("kissmet:workflow-updated"));
               } catch (err) {
                 setAgreementError(err instanceof Error ? err.message : "Unable to create agreement.");
               } finally {

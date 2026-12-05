@@ -46,6 +46,7 @@ export function ApplicationDetail({
   canManage,
   canCreateAgreement,
   pending,
+  onDocumentsChanged,
   onAction
 }: {
   application: Application;
@@ -58,6 +59,7 @@ export function ApplicationDetail({
   canManage: boolean;
   canCreateAgreement: boolean;
   pending: boolean;
+  onDocumentsChanged?: () => void;
   onAction: (status: ApplicationStatus) => void;
   onCreateAgreement: () => void;
 }) {
@@ -68,7 +70,8 @@ export function ApplicationDetail({
   const name = residentName(resident);
   return (
     <div className="km-detail">
-      <GuidedWorkflow subjectType="application" subjectId={application.id} />
+      <GuidedWorkflow key={`${application.id}:${application.status}:${application.linked_booking_id??0}:${documents.map(d=>`${d.id}-${d.status}`).join(",")}`} subjectType="application" subjectId={application.id} />
+      {application.legacy_document_review_status==="needs_review"?<p className="rounded-lg bg-amber-50 p-3 text-sm">Previously approved application. Its approval remains valid; management must complete the legacy document review.</p>:null}
       <div className="km-detail__identity">
         <div className="km-detail__avatar" aria-hidden="true">{initials(resident)}</div>
         <div>
@@ -96,8 +99,8 @@ export function ApplicationDetail({
           <h3>Accommodation request</h3>
           <dl>
             <Field label="Requested term" value={requestedTermLabel(application.lease_kind)} />
-            <Field label="Requested lease period" value={requestedPeriod?.name ?? (application.lease_period_id ? `#${application.lease_period_id}` : "Not linked")} />
-            <Field label="Academic session" value={application.academic_session_id == null ? "Not applicable for this request" : (session?.name ?? `Session #${application.academic_session_id}`)} />
+            <Field label="Requested lease period" value={requestedPeriod?.name ?? (application.lease_period_id ? "Period unavailable" : "Not linked")} />
+            <Field label="Academic session" value={application.academic_session_id == null ? "Not applicable for this request" : (session?.name ?? "Session unavailable")} />
           </dl>
           <p className="km-detail__note">REQUEST (applicant intent — not the final agreement)</p>
           <p className="km-detail__note">Applicant preference only. Final lease terms are determined by management.</p>
@@ -105,26 +108,24 @@ export function ApplicationDetail({
       </div>
       <section className="km-detail__card">
         <h3>Supporting documents <span className="km-page-head__description">{documents.length ? `${documents.length} on file` : "None on file"}</span></h3>
-        <DocumentReviewSection documents={documents} hasRestrictedDocuments={hasRestrictedDocuments} />
+        <DocumentReviewSection documents={documents} hasRestrictedDocuments={hasRestrictedDocuments} onChanged={onDocumentsChanged} />
       </section>
       <div className="km-detail__grid">
         <section className="km-detail__card">
           <h3>Application review</h3>
           <dl>
-            <Field label="Reviewed by" value={application.reviewed_by_staff_id ? `Staff ID: ${application.reviewed_by_staff_id}` : "Not reviewed"} />
+            <Field label="Reviewed by" value={application.reviewer_name ?? (application.reviewed_by_staff_id ? "Staff review recorded" : "Not reviewed")} />
             <Field label="Reviewed on" value={application.reviewed_at ? formatDateTime(application.reviewed_at) : "Not reviewed"} />
           </dl>
           <p className="km-detail__note">Decision notes: {application.decision_notes || "None recorded"}</p>
           <div className="mt-3">
-            <ApplicationReviewActions application={application} canManage={canManage} pending={pending} omit={["archived"]} onAction={onAction} />
+            <ApplicationReviewActions application={application} canManage={canManage} pending={pending} canApprove={Number(application.mandatory_documents_verified)===1} omit={["archived"]} onAction={onAction} />
           </div>
         </section>
         <section className="km-detail__card">
           <h3>Lease agreement</h3>
           <p className="km-detail__note">
-            {application.status === "approved" ? "Eligible to create agreement. " : "Approve the application before creating an agreement. "}
-            Approval does not create a booking, confirm a booking, allocate a bed, or change payments.
-            Management chooses the approved lease period, room, rate, agreed amount, and maintenance fee.
+            {application.linked_booking_id ? "Agreement ready. Review the linked booking for payment and allocation progress." : application.status === "approved" ? "Prepare the accommodation agreement. Room and bed assignment follows booking confirmation." : "Approve the application before creating an agreement."}
           </p>
           {application.status === "approved" && !canCreateAgreement ? (
             <p className="mt-2 text-xs text-text-secondary">Only Super Admin / Manager can create agreements.</p>

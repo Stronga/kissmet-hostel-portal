@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import { BrandMark } from "../../design-system/react/BrandMark";
 import type { RoleCode } from "../../types/api";
 import { navGroups } from "./navigation";
@@ -17,6 +18,9 @@ export function Sidebar({
   onNavigate?: () => void;
   onToggleCollapsed?: () => void;
 }) {
+  const location=useLocation();
+  const navRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({block:"nearest"});},[location.pathname]);
   const groups = navGroups
     .map((group) => ({
       ...group,
@@ -26,7 +30,7 @@ export function Sidebar({
 
   return (
     <div className={`flex h-full flex-col justify-between bg-white ${collapsed ? "sidebar-collapsed" : ""}`}>
-      <div className="space-y-6 overflow-y-auto p-3.5">
+      <div ref={navRef} className="min-h-0 flex-1 space-y-6 overflow-y-auto p-3.5">
         {groups.map((group) => (
           <div key={group.label}>
             <div className={`mb-2.5 px-3 text-xs font-bold uppercase tracking-wider text-slate-400 ${collapsed ? "sr-only" : ""}`}>{group.label}</div>

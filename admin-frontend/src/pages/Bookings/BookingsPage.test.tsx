@@ -157,8 +157,10 @@ describe("BookingsPage", () => {
     expect(screen.getByText(/A1 - Aster/)).toBeInTheDocument();
     expect(screen.getByText("A1-2026")).toBeInTheDocument();
     expect(screen.getByText("Agreement / financial basis")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab",{name:"Payments"}));
     expect(screen.getByText("Eligible to confirm")).toBeInTheDocument();
-    expect(screen.getByText("Bookings never create allocations in this phase")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab",{name:"Allocation"}));
+    expect(screen.getByText("Booking confirmation required")).toBeInTheDocument();
   });
 
   it("creates a booking from an approved application without generating booking number in frontend", async () => {
@@ -180,6 +182,7 @@ describe("BookingsPage", () => {
   it("does not present confirm when payment threshold is insufficient", async () => {
     renderBookings({ paymentSummary: insufficientSummary });
     await openDetail();
+    await userEvent.click(screen.getByRole("tab",{name:"Payments"}));
     expect(screen.getByText("No")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
   });
@@ -187,7 +190,7 @@ describe("BookingsPage", () => {
   it("confirms an eligible pending booking without creating an allocation", async () => {
     renderBookings();
     await openDetail();
-    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
     expect(screen.getByText("Payment requirements must be satisfied. Confirming the booking does not allocate a bed automatically.")).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: "Confirm" }).at(-1)!);
     await waitFor(() => expect(vi.mocked(globalThis.fetch).mock.calls.some(([url]) => String(url).endsWith("/admin/bookings/21/status"))).toBe(true));
@@ -197,7 +200,7 @@ describe("BookingsPage", () => {
   it("shows confirmation failure", async () => {
     renderBookings({ patchFails: true });
     await openDetail();
-    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
     await userEvent.click(screen.getAllByRole("button", { name: "Confirm" }).at(-1)!);
     expect(await screen.findByRole("alert")).toHaveTextContent("Payment confirmation requirement not satisfied");
   });
@@ -323,7 +326,7 @@ describe("BookingsPage", () => {
   it("hides renew/extend lifecycle controls for maintenance role", async () => {
     renderBookings({ role: "maintenance", bookings: [flexibleBooking] });
     await userEvent.click(await screen.findByRole("button", { name: "View" }));
-    expect(await screen.findByText(/Only Super Admin \/ Manager can renew or extend/i)).toBeInTheDocument();
+    expect(screen.getByRole("tab",{name:"Agreement"})).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Renew Agreement" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Extend Agreement" })).not.toBeInTheDocument();
   });

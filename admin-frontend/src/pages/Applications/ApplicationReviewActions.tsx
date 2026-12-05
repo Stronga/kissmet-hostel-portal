@@ -30,12 +30,14 @@ function actionLabel(status: ApplicationStatus) {
 export function ApplicationReviewActions({
   application,
   canManage,
+  canApprove = true,
   pending,
   onAction,
   omit = []
 }: {
   application: Application;
   canManage: boolean;
+  canApprove?: boolean;
   pending: boolean;
   onAction: (status: ApplicationStatus) => void;
   omit?: ApplicationStatus[];
@@ -53,7 +55,7 @@ export function ApplicationReviewActions({
         <button
           key={status}
           type="button"
-          disabled={pending}
+          disabled={pending || (status === "approved" && !canApprove)}
           onClick={() => onAction(status)}
           className={status === "approved" ? "rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-50" : "rounded-md border border-border px-3 py-2 text-sm font-semibold text-text-primary hover:bg-muted disabled:opacity-50"}
         >

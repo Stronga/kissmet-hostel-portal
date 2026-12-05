@@ -205,3 +205,23 @@
 }
 .km-nest__row strong { color: #142526; font-size: 0.8125rem; }
 .km-nest__row span { color: #65736d; font-size: 0.75rem; }
+
+/* STR2-017,029-032: connected workflow and bounded scrolling surfaces. */
+.km-connected-steps{list-style:none;display:flex;gap:0;padding:16px 0;margin:0;}
+.km-connected-steps li{position:relative;flex:1;min-width:0;text-align:center;font-size:12px;}
+.km-connected-steps li:before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:2px;background:#dce3df;}
+.km-connected-steps li:first-child:before{display:none;}
+.km-connected-steps li[data-state="complete"]:before{background:#064b36;}
+.km-connected-steps__dot{position:relative;display:grid;place-items:center;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;background:#e7ece9;color:#65736d;}
+.km-connected-steps li[data-state="complete"] .km-connected-steps__dot{background:#064b36;color:white;}
+.km-connected-steps li[data-state="current"] .km-connected-steps__dot{background:#e0f0e8;border:2px solid #064b36;color:#064b36;}
+.km-connected-steps li[data-state="blocked"] .km-connected-steps__dot{background:#fff2e8;border:2px solid #a94420;color:#a94420;}
+.km-connected-steps small{display:block;color:#65736d;font-size:11px;overflow-wrap:anywhere;}
+.km-modal__panel{display:flex;flex-direction:column;max-height:90dvh;overflow:hidden;}
+.km-modal__header,.km-modal__footer{flex-shrink:0;background:white;}
+.km-modal__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+.km-detail__card{border-color:transparent!important;border-radius:12px!important;background:white;}
+.km-review-tabs{display:flex;gap:18px;border-bottom:1px solid #edf0ee;flex-wrap:wrap;}
+.km-review-tabs button{padding:10px 4px;border-bottom:2px solid transparent;color:#65736d;}
+.km-review-tabs button[aria-selected="true"]{border-color:#064b36;color:#064b36;font-weight:600;}
+@media(max-width:650px){.km-connected-steps{flex-direction:column;gap:12px}.km-connected-steps li{display:flex;gap:12px;text-align:left}.km-connected-steps li:before{display:none}.km-connected-steps__dot{margin:0;flex-shrink:0}}

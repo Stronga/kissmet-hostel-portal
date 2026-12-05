@@ -11,7 +11,7 @@ const institution = { id: 1, code: "ug", name: "University of Ghana", status: "a
 const session = { id: 1, code: "2026", name: "2026/2027", status: "active" };
 const resident = { id: 7, user_id: 20, institution_id: 1, resident_code: "KSM-RES-0007", student_id: "UG-100", first_name: "Ama", last_name: "Mensah", gender: "female", status: "applicant" , resident_kind: "student" };
 const submittedApplication = { id: 11, resident_id: 7, academic_session_id: 1, lease_period_id: null, lease_kind: "academic_calendar", application_number: "KSM-APP-0011", status: "submitted", submitted_at: "2026-08-20T10:00:00.000Z", created_at: "2026-08-19T09:15:00.000Z", updated_at: "2026-08-20T10:00:00.000Z", decision_notes: null };
-const reviewApplication = { ...submittedApplication, id: 12, application_number: "KSM-APP-0012", status: "under_review" };
+const reviewApplication = { ...submittedApplication, mandatory_documents_verified: 1, id: 12, application_number: "KSM-APP-0012", status: "under_review" };
 const approvedApplication = { ...submittedApplication, id: 13, application_number: "KSM-APP-0013", status: "approved", lease_kind: "short_term", lease_period_id: 3, academic_session_id: null };
 const documentRow = { id: 30, resident_id: 7, document_type: "student_card", status: "uploaded", original_filename: "student-card.pdf", content_type: "application/pdf", size_bytes: 1200 };
 const leasePeriods = [
@@ -125,8 +125,8 @@ describe("ApplicationsPage", () => {
     await openOnlyViewButton();
     expect(screen.getByText("student-card.pdf")).toBeInTheDocument();
     expect(screen.getByText("19 Aug 2026, 9:15 AM")).toBeInTheDocument();
-    expect(screen.getByText(/Private R2 file content is never exposed/)).toBeInTheDocument();
-    expect(screen.getByText(/Approval does not create a booking/)).toBeInTheDocument();
+    expect(screen.getByRole("button",{name:"View Student Card"})).toBeInTheDocument();
+    expect(screen.getByText(/Approve the application before creating an agreement/)).toBeInTheDocument();
     expect(screen.queryByText(/Final booking still requires an academic session/)).not.toBeInTheDocument();
   });
 
@@ -224,19 +224,19 @@ describe("ApplicationsPage", () => {
     expect(screen.getAllByText("Short-Term").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: "Create Agreement" }));
     expect(await screen.findByRole("heading", { name: "Create Agreement" })).toBeInTheDocument();
-    expect(screen.getByText("MANAGEMENT AGREEMENT")).toBeInTheDocument();
+    expect(screen.getByText("Accommodation request")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Lease Period"), "3");
-    await userEvent.selectOptions(screen.getByLabelText("Room"), "1");
+    await userEvent.selectOptions(screen.getByLabelText("Occupancy category"), "2");
     await waitFor(() => expect(screen.getByText(/ST-2P/)).toBeInTheDocument());
     expect(screen.getByText(/Academic Session not required/)).toBeInTheDocument();
-    await userEvent.clear(screen.getByLabelText(/Maintenance Fee/));
-    await userEvent.type(screen.getByLabelText(/Maintenance Fee/), "15000");
+    await userEvent.clear(screen.getByLabelText(/Maintenance fee/));
+    await userEvent.type(screen.getByLabelText(/Maintenance fee/), "150.00");
     await userEvent.click(screen.getByRole("button", { name: "Save Agreement" }));
     await waitFor(() => {
       const post = vi.mocked(globalThis.fetch).mock.calls.find(([url, init]) => String(url).endsWith("/admin/bookings/from-rate-card") && init?.method === "POST");
       expect(post).toBeTruthy();
       expect(String(post?.[1]?.body)).toContain('"leasePeriodId":3');
-      expect(String(post?.[1]?.body)).toContain('"roomId":1');
+      expect(String(post?.[1]?.body)).toContain('"roomId":null');
       expect(String(post?.[1]?.body)).toContain('"maintenanceFeeMinor":15000');
     });
   });
