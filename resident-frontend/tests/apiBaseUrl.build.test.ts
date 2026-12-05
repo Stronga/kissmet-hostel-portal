@@ -6,11 +6,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const viteBin = path.join(root, "node_modules/.bin/vite");
+const viteBin = path.join(root, "node_modules/vite/bin/vite.js");
 
 function runProductionBuild(env: NodeJS.ProcessEnv) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "kissmet-api-base-guard-"));
-  const result = spawnSync(viteBin, ["build", "--outDir", outDir, "--emptyOutDir"], {
+  const result = spawnSync(process.execPath, [viteBin, "build", "--outDir", outDir, "--emptyOutDir"], {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, ...env },
