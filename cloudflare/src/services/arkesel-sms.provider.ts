@@ -16,12 +16,13 @@ export type ArkeselSmsConfig = {
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
   beforeSend?: () => Promise<void>;
+  stagingPolicy?: { allowedRecipients: string[]; liveUntilMs: number };
 };
 
 type ArkeselSendResponse = {
   status?: string;
   message?: string;
-  data?: Array<{ recipient?: string; id?: string } | { "invalid numbers"?: string[] }>;
+  data?: Array<{ recipient?: string; id?: string } | { "invalid numbers"?: string[] }> | { recipient?: string; id?: string };
 };
 
 export function buildOtpSmsMessage(code: string, expiresInMinutes: number): string {
@@ -57,6 +58,10 @@ export class ArkeselSmsProvider implements SmsProvider {
       senderId: (env.ARKESEL_SENDER_ID ?? "").trim(),
       endpoint: (env.ARKESEL_SMS_ENDPOINT ?? "").trim() || ARKESEL_SMS_SEND_URL,
       timeoutMs: ARKESEL_REQUEST_TIMEOUT_MS,
+      stagingPolicy: env.APP_ENV === "staging" ? {
+        allowedRecipients: (env.STAGING_SMS_ALLOWED_RECIPIENTS ?? "").split(",").map(value => value.trim()).filter(Boolean),
+        liveUntilMs: (env.STAGING_SMS_LIVE_UNTIL ?? "").endsWith("Z") ? Date.parse(env.STAGING_SMS_LIVE_UNTIL!) : NaN
+      } : undefined,
       fetchImpl,
       beforeSend: () => assertMaintenanceInactive(env)
     });
@@ -81,6 +86,19 @@ export class ArkeselSmsProvider implements SmsProvider {
     if (!phone.ok) {
       this.logSafe({ correlationId, success: false, errorCategory: "invalid_phone", detail: phone.reason });
       return { ok: false, provider: this.name, errorCategory: "invalid_phone", correlationId };
+    }
+
+    const policy = this.config.stagingPolicy;
+    if (policy) {
+      const remainingMs = policy.liveUntilMs - Date.now();
+      const allowed = policy.allowedRecipients.some(value => {
+        const candidate = normalizeGhanaPhoneForSms(value);
+        return candidate.ok && candidate.e164Digits === phone.e164Digits;
+      });
+      if (!Number.isFinite(remainingMs) || remainingMs <= 0 || remainingMs > 48 * 60 * 60 * 1000 || !allowed) {
+        this.logSafe({ correlationId, success: false, errorCategory: "config", detail: "staging_policy_denied", maskedPhone: phone.masked });
+        return { ok: false, provider: this.name, errorCategory: "config", correlationId };
+      }
     }
 
     const endpoint = this.config.endpoint ?? ARKESEL_SMS_SEND_URL;
@@ -125,23 +143,20 @@ export class ArkeselSmsProvider implements SmsProvider {
       payload = null;
     }
 
-    if (!response.ok || (payload?.status && payload.status !== "success")) {
+    const rawItems = Array.isArray(payload?.data) ? payload.data : payload?.data ? [payload.data] : [];
+    const malformedItems = rawItems.some(item => !item || typeof item !== "object" || Array.isArray(item));
+    const items = rawItems.filter(item => item && typeof item === "object" && !Array.isArray(item));
+    const first = items[0];
+    const providerMessageId = first && typeof first === "object" && "id" in first ? safeProviderMessageId(first.id) : undefined;
+    const invalidNumbers = items.some(item => item && "invalid numbers" in item && (!Array.isArray(item["invalid numbers"]) || item["invalid numbers"]!.length > 0));
+    const returnedRecipient = first && "recipient" in first ? first.recipient : undefined;
+    const normalizedRecipient = typeof returnedRecipient === "string" ? normalizeGhanaPhoneForSms(returnedRecipient) : undefined;
+    const recipientMatches = returnedRecipient === undefined || Boolean(normalizedRecipient?.ok && normalizedRecipient.e164Digits === phone.e164Digits);
+    if (!response.ok || payload?.status !== "success" || !providerMessageId || malformedItems || invalidNumbers || !recipientMatches) {
       const errorCategory = categorizeHttpStatus(response.status);
-      this.logSafe({
-        correlationId,
-        success: false,
-        errorCategory,
-        maskedPhone: phone.masked,
-        httpStatus: response.status
-      });
+      this.logSafe({ correlationId, success: false, errorCategory, maskedPhone: phone.masked, httpStatus: response.status });
       return { ok: false, provider: this.name, errorCategory, correlationId };
     }
-
-    const first = Array.isArray(payload?.data) ? payload.data[0] : undefined;
-    const providerMessageId =
-      first && typeof first === "object" && "id" in first
-        ? safeProviderMessageId((first as { id?: string }).id)
-        : undefined;
 
     this.logSafe({
       correlationId,

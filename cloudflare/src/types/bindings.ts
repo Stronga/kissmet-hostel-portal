@@ -51,6 +51,10 @@ export interface Env {
    * Non-secret var; set after NCA/business approval. Missing → fail-closed send.
    */
   ARKESEL_SENDER_ID?: string;
+  /** Staging live-SMS safety policy: secret CSV of owner-approved recipient numbers. */
+  STAGING_SMS_ALLOWED_RECIPIENTS?: string;
+  /** Required staging-only UTC ISO expiry, no more than 48 hours ahead. */
+  STAGING_SMS_LIVE_UNTIL?: string;
   /** Optional override of Arkesel SMS send URL (tests). Defaults to official V2 endpoint. */
   ARKESEL_SMS_ENDPOINT?: string;
   /**
