@@ -842,7 +842,8 @@ export class ResidentService {
         AND (b.status <> 'pending' OR b.expires_at IS NULL OR julianday(b.expires_at) > julianday('now'))
         AND (SELECT COALESCE(SUM(CASE WHEN p.status = 'verified' THEN p.amount_minor - p.refunded_amount_minor ELSE p.amount_minor END), 0)
           FROM payments p WHERE p.booking_id = b.id AND p.status IN ('pending', 'submitted', 'verified')) <= b.total_amount_minor + COALESCE(b.maintenance_fee_minor, 0))`, paymentId, actor.residentId);
-    if (Number(result.meta.changes) !== 1) throw new Error("Payment is no longer eligible for submission");
+    // This UPDATE targets one primary key; D1's count includes notification/task triggers.
+    if (!(Number(result.meta.changes) > 0)) throw new Error("Payment is no longer eligible for submission");
     await this.repo.audit(actor.id, null, "resident.payment.submitted", "payment", paymentId);
     return this.repo.get("payments", paymentId);
   }

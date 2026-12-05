@@ -39,7 +39,8 @@ export async function runAllocationExpiry(repo: AdminRepository, now = new Date(
       `UPDATE allocations SET expired_at = ${NOW}, updated_at = ${NOW} WHERE id = ? AND status = 'active' AND expired_at IS NULL`,
       row.id
     );
-    if (Number(marked.meta?.changes ?? 0) !== 1) continue;
+    // One allocation is targeted; D1 includes its trigger writes in this count.
+    if (!(Number(marked.meta?.changes) > 0)) continue;
     await syncResidentStay(repo, Number(row.resident_id), actor);
     await queueInternetRevocation(repo, Number(row.resident_id));
     await tasks.upsert({

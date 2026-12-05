@@ -315,6 +315,31 @@ describe("STR2-027,056–059 agreement-dependent payment safeguards", () => {
 });
 
 describe("STR2-010,014,036–039,052–053 document review and notifications", () => {
+  it("completes and audits a decision when D1 counts its history and notification trigger writes", async () => {
+    const { raw, admin } = await setup();
+    const before = get<{ n: number }>(raw, "SELECT total_changes() n")!.n;
+    await expect(admin.updateIdentityDocumentStatus(manager, 1, "verified"))
+      .resolves.toMatchObject({ id: 1, status: "verified" });
+    expect(get<{ n: number }>(raw, "SELECT total_changes() n")!.n - before).toBeGreaterThan(1);
+    expect(all(raw, "SELECT id FROM document_decisions WHERE document_id=1")).toHaveLength(1);
+    expect(all(raw, "SELECT id FROM resident_notifications WHERE subject_type='document' AND subject_id=1")).toHaveLength(1);
+    expect(all(raw, "SELECT id FROM audit_logs WHERE entity_type='document' AND entity_id=1 AND action='admin.identity_document.verified'")).toHaveLength(1);
+    await admin.updateIdentityDocumentStatus(manager, 1, "verified");
+    expect(all(raw, "SELECT id FROM document_decisions WHERE document_id=1")).toHaveLength(1);
+    expect(all(raw, "SELECT id FROM audit_logs WHERE entity_type='document' AND entity_id=1 AND action='admin.identity_document.verified'")).toHaveLength(1);
+    raw.close();
+  });
+  it("still rejects a zero-row decision without audit or notification side effects", async () => {
+    const { raw, admin } = await setup();
+    run(raw, "CREATE TRIGGER test_lost_document_update BEFORE UPDATE OF status ON documents WHEN OLD.id=1 BEGIN SELECT RAISE(IGNORE); END");
+    await expect(admin.updateIdentityDocumentStatus(manager, 1, "verified"))
+      .rejects.toThrow("Document changed; refresh before reviewing again");
+    expect(get(raw, "SELECT status FROM documents WHERE id=1")).toEqual({ status: "uploaded" });
+    expect(all(raw, "SELECT id FROM document_decisions WHERE document_id=1")).toHaveLength(0);
+    expect(all(raw, "SELECT id FROM resident_notifications WHERE subject_type='document' AND subject_id=1")).toHaveLength(0);
+    expect(all(raw, "SELECT id FROM audit_logs WHERE entity_type='document' AND entity_id=1")).toHaveLength(0);
+    raw.close();
+  });
   it("requires a rejection reason, enforces sensitive-document permission, and retains decision history", async () => {
     const { raw, admin } = await setup();
     await expect(
