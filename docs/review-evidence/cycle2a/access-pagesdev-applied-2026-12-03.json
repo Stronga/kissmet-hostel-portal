@@ -1,0 +1,822 @@
+{
+ "account": "Kissmet (9265bd10\u2026)",
+ "captured": "2026-12-03 (UTC-4)",
+ "before": {
+  "apps": [
+   {
+    "id": "3da4a60e-714b-4990-8811-5816287fa285",
+    "name": "Kissmet Staging API",
+    "type": "self_hosted",
+    "domain": "staging-api.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "destinations": [
+     "staging-api.kissmetgroup.org"
+    ],
+    "policies": [
+     {
+      "id": "7dcde377-8958-4e6c-b110-5a017b07fcb1",
+      "name": "Bypass API (app handles its own auth)",
+      "decision": "bypass",
+      "include": [
+       {
+        "everyone": {}
+       }
+      ],
+      "exclude": [],
+      "require": [],
+      "precedence": 1
+     },
+     {
+      "id": "bbca77ff-6a79-4c45-adb3-4ccf411069b6",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ],
+      "exclude": [],
+      "require": [],
+      "precedence": 2
+     }
+    ]
+   },
+   {
+    "id": "a61fc345-837c-42b1-9b52-4357e9372f80",
+    "name": "Kissmet Staging Portal",
+    "type": "self_hosted",
+    "domain": "staging-portal.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "destinations": [
+     "staging-portal.kissmetgroup.org"
+    ],
+    "policies": [
+     {
+      "id": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ],
+      "exclude": [],
+      "require": [],
+      "precedence": 1
+     }
+    ]
+   },
+   {
+    "id": "b616b120-9efa-46cf-b64f-a73686839e2e",
+    "name": "Kissmet Staging Admin",
+    "type": "self_hosted",
+    "domain": "staging-admin.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "destinations": [
+     "staging-admin.kissmetgroup.org"
+    ],
+    "policies": [
+     {
+      "id": "2509a056-6c24-47df-a34e-6dba376ebbc0",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ],
+      "exclude": [],
+      "require": [],
+      "precedence": 1
+     }
+    ]
+   }
+  ],
+  "reusable_policies": [],
+  "idps": [
+   {
+    "id": "88765a63-c620-4b44-bfba-d347886ffab0",
+    "name": "One-time PIN login",
+    "type": "onetimepin"
+   },
+   {
+    "id": "aeb91bbe-4d14-4fb9-bde2-cfbca6468ca9",
+    "name": "",
+    "type": "cloudflare"
+   }
+  ],
+  "access_org_auth_domain": "bitter-sky-6d41.cloudflareaccess.com",
+  "pages": {
+   "admin": {
+    "name": "kissmet-admin-staging",
+    "subdomain": "kissmet-admin-staging.pages.dev",
+    "domains": [
+     "kissmet-admin-staging.pages.dev",
+     "staging-admin.kissmetgroup.org"
+    ],
+    "production_branch": "main"
+   },
+   "portal": {
+    "name": "kissmet-portal-staging",
+    "subdomain": "kissmet-portal-staging.pages.dev",
+    "domains": [
+     "kissmet-portal-staging.pages.dev",
+     "staging-portal.kissmetgroup.org"
+    ],
+    "production_branch": "main"
+   }
+  },
+  "matrix": [
+   {
+    "project": "admin",
+    "surface": "custom",
+    "url": "https://staging-admin.kissmetgroup.org/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "custom-deeplink",
+    "url": "https://staging-admin.kissmetgroup.org/bookings",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "root",
+    "url": "https://kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "root-deeplink",
+    "url": "https://kissmet-admin-staging.pages.dev/bookings",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "root-asset-js",
+    "url": "https://kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+    "status": "200",
+    "location": "-",
+    "body": "APP_JS"
+   },
+   {
+    "project": "admin",
+    "surface": "root-asset-css",
+    "url": "https://kissmet-admin-staging.pages.dev/assets/index-BQh9YXuy.css",
+    "status": "200",
+    "location": "-",
+    "body": "APP_CSS"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://e0c8d93f.kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://69bb0c8d.kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://1da8550c.kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "hash-asset",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+    "status": "200",
+    "location": "-",
+    "body": "APP_JS"
+   },
+   {
+    "project": "admin",
+    "surface": "hash-deeplink",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/residents",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias",
+    "url": "https://main.kissmet-admin-staging.pages.dev/",
+    "status": "404",
+    "location": "-",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias",
+    "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias-asset",
+    "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/index.html",
+    "status": "308",
+    "location": "/",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "custom",
+    "url": "https://staging-portal.kissmetgroup.org/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "custom-deeplink",
+    "url": "https://staging-portal.kissmetgroup.org/login",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "root",
+    "url": "https://kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "root-deeplink",
+    "url": "https://kissmet-portal-staging.pages.dev/login",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "root-asset-js",
+    "url": "https://kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+    "status": "200",
+    "location": "-",
+    "body": "APP_JS"
+   },
+   {
+    "project": "portal",
+    "surface": "root-asset-css",
+    "url": "https://kissmet-portal-staging.pages.dev/assets/index-DBfJ8612.css",
+    "status": "200",
+    "location": "-",
+    "body": "APP_CSS"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://b3bfd3d1.kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://358f06bf.kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://13661bb3.kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "hash-asset",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+    "status": "000",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "hash-deeplink",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/dashboard",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias",
+    "url": "https://main.kissmet-portal-staging.pages.dev/",
+    "status": "404",
+    "location": "-",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias",
+    "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/",
+    "status": "200",
+    "location": "-",
+    "body": "APP_HTML"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias-asset",
+    "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/index.html",
+    "status": "308",
+    "location": "/",
+    "body": "none"
+   }
+  ]
+ },
+ "after": {
+  "apps": [
+   {
+    "id": "ef8a4e51-529e-4c84-8a94-716038eed806",
+    "name": "Kissmet Staging Portal (pages.dev previews)",
+    "domain": "*.kissmet-portal-staging.pages.dev",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "2736c058-5ef8-434e-bea9-304bcf17e5c8",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bde62707-e47a-4576-9d39-3769282bfd7f",
+    "name": "Kissmet Staging Portal (pages.dev root)",
+    "domain": "kissmet-portal-staging.pages.dev",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+    "name": "Kissmet Staging Admin (pages.dev previews)",
+    "domain": "*.kissmet-admin-staging.pages.dev",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+    "name": "Kissmet Staging Admin (pages.dev root)",
+    "domain": "kissmet-admin-staging.pages.dev",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "3f9dab12-2fd7-410b-ab77-2d5bb22972bc",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "3da4a60e-714b-4990-8811-5816287fa285",
+    "name": "Kissmet Staging API",
+    "domain": "staging-api.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "7dcde377-8958-4e6c-b110-5a017b07fcb1",
+      "name": "Bypass API (app handles its own auth)",
+      "decision": "bypass",
+      "include": [
+       {
+        "everyone": {}
+       }
+      ]
+     },
+     {
+      "id": "bbca77ff-6a79-4c45-adb3-4ccf411069b6",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "a61fc345-837c-42b1-9b52-4357e9372f80",
+    "name": "Kissmet Staging Portal",
+    "domain": "staging-portal.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b616b120-9efa-46cf-b64f-a73686839e2e",
+    "name": "Kissmet Staging Admin",
+    "domain": "staging-admin.kissmetgroup.org",
+    "allowed_idps": [
+     "88765a63-c620-4b44-bfba-d347886ffab0"
+    ],
+    "auto_redirect_to_identity": true,
+    "session_duration": "24h",
+    "policies": [
+     {
+      "id": "2509a056-6c24-47df-a34e-6dba376ebbc0",
+      "name": "Allow lfcoogle@gmail.com",
+      "decision": "allow",
+      "include": [
+       {
+        "email": {
+         "email": "lfcoogle@gmail.com"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "matrix": [
+   {
+    "project": "admin",
+    "surface": "custom",
+    "url": "https://staging-admin.kissmetgroup.org/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "custom-deeplink",
+    "url": "https://staging-admin.kissmetgroup.org/bookings",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "root",
+    "url": "https://kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "root-deeplink",
+    "url": "https://kissmet-admin-staging.pages.dev/bookings",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "root-asset-js",
+    "url": "https://kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "root-asset-css",
+    "url": "https://kissmet-admin-staging.pages.dev/assets/index-BQh9YXuy.css",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://e0c8d93f.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://69bb0c8d.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash",
+    "url": "https://1da8550c.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash-asset",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "hash-deeplink",
+    "url": "https://47de7baa.kissmet-admin-staging.pages.dev/residents",
+    "status": "302",
+    "location": "-",
+    "body": "none",
+    "note": "retried after box network timeout"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias",
+    "url": "https://main.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias",
+    "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "admin",
+    "surface": "branch-alias-asset",
+    "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/index.html",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "custom",
+    "url": "https://staging-portal.kissmetgroup.org/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "custom-deeplink",
+    "url": "https://staging-portal.kissmetgroup.org/login",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "root",
+    "url": "https://kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "root-deeplink",
+    "url": "https://kissmet-portal-staging.pages.dev/login",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "root-asset-js",
+    "url": "https://kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "root-asset-css",
+    "url": "https://kissmet-portal-staging.pages.dev/assets/index-DBfJ8612.css",
+    "status": "302",
+    "location": "-",
+    "body": "none",
+    "note": "retried after box network timeout"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://b3bfd3d1.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://358f06bf.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "-",
+    "body": "none",
+    "note": "retried after box network timeout"
+   },
+   {
+    "project": "portal",
+    "surface": "hash",
+    "url": "https://13661bb3.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "hash-asset",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "hash-deeplink",
+    "url": "https://400f55ed.kissmet-portal-staging.pages.dev/dashboard",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias",
+    "url": "https://main.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias",
+    "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   },
+   {
+    "project": "portal",
+    "surface": "branch-alias-asset",
+    "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/index.html",
+    "status": "302",
+    "location": "https://bitter-sky-6d41.cloudflareaccess.com/\u2026",
+    "body": "none"
+   }
+  ]
+ },
+ "denied_email_test": {
+  "identity": "Grok Bot agent inbox (not on allowlist)",
+  "surface": "kissmet-admin-staging.pages.dev",
+  "result": "Access shows its standard non-enumerating \"code has been emailed\" page; no OTP email arrived in the inbox or spam within the observation window; no session obtained"
+ }
+}

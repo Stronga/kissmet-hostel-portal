@@ -1,0 +1,21 @@
+{
+  "captured_utc": "2026-12-03T13:42:32.306847+00:00",
+  "created_now": true,
+  "project": {
+    "id": "710b5423-6b58-4466-9d24-6e7604fa344b",
+    "name": "kissmet-www-staging",
+    "subdomain": "kissmet-www-staging.pages.dev",
+    "production_branch": "staging",
+    "domains": [
+      "kissmet-www-staging.pages.dev"
+    ],
+    "source": null
+  },
+  "deployments": 0,
+  "artifacts_uploaded": false,
+  "access_changes": false,
+  "dns_changes": false,
+  "custom_domain_attached": false,
+  "domain_blocker": "Account DNS inventory permission denied; do not attach or overwrite DNS without verified conflict check",
+  "production_changes": false
+}

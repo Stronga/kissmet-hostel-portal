@@ -1,3 +1,4 @@
+import { maintenanceActive } from "../maintenance";
 import type { Env } from "../types/bindings";
 import { sha256Hex, timingSafeEqualHex } from "../auth/crypto";
 import { maskPhone, normalizeGhanaPhoneForSms } from "./phone";
@@ -46,10 +47,15 @@ export async function persistStagingOtp(
   request: { phone: string; code: string; expiresInMinutes: number }
 ): Promise<void> {
   if (!isStagingOtpTestPathEnabled(env) || !env?.DB) return;
+  if (await maintenanceActive(env as Env)) return;
   const expiresAt = new Date(Date.now() + Math.max(1, request.expiresInMinutes) * 60_000).toISOString();
   try {
     await env.DB.prepare(STAGING_OTP_INBOX_DDL).run();
     await env.DB.prepare(STAGING_OTP_INBOX_INDEX_DDL).run();
+    // Staging-only, lazily created table: never add it to production migrations.
+    for (const operation of ["INSERT","UPDATE","DELETE"]) {
+      await env.DB.prepare(`CREATE TRIGGER IF NOT EXISTS freeze_staging_otp_inbox_${operation.toLowerCase()} BEFORE ${operation} ON staging_otp_inbox BEGIN SELECT CASE WHEN COALESCE((SELECT active FROM deployment_maintenance WHERE id=1),1)=1 THEN RAISE(ABORT,'DEPLOYMENT_MAINTENANCE') END; END`).run();
+    }
     await env.DB
       .prepare(
         "INSERT INTO staging_otp_inbox (destination, otp, purpose, expires_at) VALUES (?, ?, ?, ?)"

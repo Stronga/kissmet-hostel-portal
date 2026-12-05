@@ -1,5 +1,7 @@
 # Cycle 2A — review follow-up
 
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 PRs #47–#50 remain drafts. No merge, remote migration, deployment, production
 change, live SMS/payment, or hardware operation is authorized or performed.
 

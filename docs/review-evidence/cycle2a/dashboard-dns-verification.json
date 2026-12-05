@@ -1,0 +1,30 @@
+{
+  "method": "independent read-only native Chrome dashboard inspection; existing authenticated session; no credential permissions changed",
+  "zone": "kissmetgroup.org",
+  "zoneId": "31eec9512dd53fcbd12932898af47c14",
+  "recordCount": 18,
+  "recordNames": [
+    "AAAA record: api",
+    "AAAA record: staging-api",
+    "CNAME record: admin",
+    "CNAME record: autoconfig",
+    "CNAME record: _dmarc",
+    "CNAME record: @",
+    "CNAME record: purelymail1._domainkey",
+    "CNAME record: purelymail2._domainkey",
+    "CNAME record: purelymail3._domainkey",
+    "CNAME record: rsend.mail",
+    "CNAME record: send.mail",
+    "CNAME record: staging-admin",
+    "CNAME record: staging-portal",
+    "CNAME record: www",
+    "MX record: @",
+    "TXT record: @",
+    "TXT record: @",
+    "TXT record: resend._domainkey.mail"
+  ],
+  "exactStagingRecordPresent": false,
+  "wildcardRecordPresent": false,
+  "changesMade": false,
+  "capturedUtc": "2026-12-03T13:54:57.085Z"
+}

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchMe, logout as logoutRequest } from "../api/auth";
-import { onUnauthorized, setAuthToken } from "../api/client";
+import { isMaintenanceError, onUnauthorized, setAuthToken } from "../api/client";
 import type { AuthUser } from "../types/api";
 import { markSessionExpired } from "./sessionExpiry";
 
@@ -49,8 +49,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const current = await fetchMe();
       setUser(requireResidentUser(current.user));
-    } catch {
-      clearSession();
+    } catch (error) {
+      if (!isMaintenanceError(error)) clearSession();
     } finally {
       setIsLoading(false);
     }
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const current = await fetchMe();
       setUser(requireResidentUser(current.user));
     } catch (error) {
-      clearSession();
+      if (!isMaintenanceError(error)) clearSession();
       throw error;
     }
   }, [clearSession, requireResidentUser]);

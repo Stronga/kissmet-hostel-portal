@@ -1,0 +1,591 @@
+{
+  "captured_utc": "2026-12-03T17:16:47.806761+00:00",
+  "scope": "LOCAL synthetic populated pre-0024 restore path through 0033; not a production backup or staging export",
+  "runner": "Wrangler D1 migrations apply --local; fresh isolated persistence and fake database ID",
+  "remote_operations": false,
+  "existing_regression": "cycle2a-safeguards.test.ts: 0024 D1 transaction relationship preservation; 2 passed, 18 unrelated skipped",
+  "inbound_application_foreign_keys": [
+    {
+      "table": "bookings",
+      "column": "application_id",
+      "target_column": "id"
+    },
+    {
+      "table": "documents",
+      "column": "application_id",
+      "target_column": "id"
+    }
+  ],
+  "pre0024_table_count": 47,
+  "comparison_after0024": [
+    {
+      "table": "academic_sessions",
+      "original_rows": 1,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "allocations",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcement_channels",
+      "original_rows": 0,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcement_delivery_attempts",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcements",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "application_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "applications",
+      "original_rows": 2,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "audit_logs",
+      "original_rows": 0,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "auth_rate_limits",
+      "original_rows": 0,
+      "original_columns": 4,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "beds",
+      "original_rows": 0,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "booking_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "bookings",
+      "original_rows": 1,
+      "original_columns": 29,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "connector_heartbeats",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "credit_note_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "credit_notes",
+      "original_rows": 0,
+      "original_columns": 16,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "documents",
+      "original_rows": 2,
+      "original_columns": 21,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "institutions",
+      "original_rows": 0,
+      "original_columns": 7,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "lease_periods",
+      "original_rows": 1,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "maintenance_request_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "maintenance_requests",
+      "original_rows": 0,
+      "original_columns": 18,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_channels",
+      "original_rows": 0,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_delivery_attempts",
+      "original_rows": 0,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_recipient_snapshots",
+      "original_rows": 0,
+      "original_columns": 17,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "messages",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "otp_codes",
+      "original_rows": 0,
+      "original_columns": 18,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payment_confirmation_settings",
+      "original_rows": 1,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payment_reference_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payments",
+      "original_rows": 0,
+      "original_columns": 17,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "portal_message_deliveries",
+      "original_rows": 0,
+      "original_columns": 9,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "rate_cards",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "receipt_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "receipts",
+      "original_rows": 0,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "refund_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "refunds",
+      "original_rows": 0,
+      "original_columns": 25,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "resident_code_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "resident_internet_accounts",
+      "original_rows": 0,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "residents",
+      "original_rows": 2,
+      "original_columns": 22,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "roles",
+      "original_rows": 1,
+      "original_columns": 7,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "room_rates",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "rooms",
+      "original_rows": 0,
+      "original_columns": 11,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "sessions",
+      "original_rows": 0,
+      "original_columns": 11,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff",
+      "original_rows": 1,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff_task_reads",
+      "original_rows": 0,
+      "original_columns": 3,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff_tasks",
+      "original_rows": 0,
+      "original_columns": 15,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "system_settings",
+      "original_rows": 1,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "users",
+      "original_rows": 3,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    }
+  ],
+  "comparison_after_remaining_migrations": [
+    {
+      "table": "academic_sessions",
+      "original_rows": 1,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "allocations",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcement_channels",
+      "original_rows": 0,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcement_delivery_attempts",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "announcements",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "application_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "applications",
+      "original_rows": 2,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "audit_logs",
+      "original_rows": 0,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "auth_rate_limits",
+      "original_rows": 0,
+      "original_columns": 4,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "beds",
+      "original_rows": 0,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "booking_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "bookings",
+      "original_rows": 1,
+      "original_columns": 29,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "connector_heartbeats",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "credit_note_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "credit_notes",
+      "original_rows": 0,
+      "original_columns": 16,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "documents",
+      "original_rows": 2,
+      "original_columns": 21,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "institutions",
+      "original_rows": 0,
+      "original_columns": 7,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "lease_periods",
+      "original_rows": 1,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "maintenance_request_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "maintenance_requests",
+      "original_rows": 0,
+      "original_columns": 18,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_channels",
+      "original_rows": 0,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_delivery_attempts",
+      "original_rows": 0,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "message_recipient_snapshots",
+      "original_rows": 0,
+      "original_columns": 17,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "messages",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "otp_codes",
+      "original_rows": 0,
+      "original_columns": 18,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payment_confirmation_settings",
+      "original_rows": 1,
+      "original_columns": 8,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payment_reference_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "payments",
+      "original_rows": 0,
+      "original_columns": 17,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "portal_message_deliveries",
+      "original_rows": 0,
+      "original_columns": 9,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "rate_cards",
+      "original_rows": 0,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "receipt_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "receipts",
+      "original_rows": 0,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "refund_number_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "refunds",
+      "original_rows": 0,
+      "original_columns": 25,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "resident_code_sequence",
+      "original_rows": 1,
+      "original_columns": 5,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "resident_internet_accounts",
+      "original_rows": 0,
+      "original_columns": 12,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "residents",
+      "original_rows": 2,
+      "original_columns": 22,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "roles",
+      "original_rows": 1,
+      "original_columns": 7,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "room_rates",
+      "original_rows": 0,
+      "original_columns": 13,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "rooms",
+      "original_rows": 0,
+      "original_columns": 11,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "sessions",
+      "original_rows": 0,
+      "original_columns": 11,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff",
+      "original_rows": 1,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff_task_reads",
+      "original_rows": 0,
+      "original_columns": 3,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "staff_tasks",
+      "original_rows": 0,
+      "original_columns": 15,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "system_settings",
+      "original_rows": 1,
+      "original_columns": 10,
+      "all_original_values_preserved": true
+    },
+    {
+      "table": "users",
+      "original_rows": 3,
+      "original_columns": 14,
+      "all_original_values_preserved": true
+    }
+  ],
+  "foreign_key_check_after0024": [],
+  "foreign_key_check_final": [],
+  "integrity_after0024": [
+    [
+      "ok"
+    ]
+  ],
+  "integrity_final": [
+    [
+      "ok"
+    ]
+  ],
+  "migration0024_ledger_entries": 1,
+  "scratch_tables_remaining": false,
+  "limitations": "Synthetic populated rehearsal does not replace fresh frozen staging backup rehearsal or future production-specific backup/restore/rehearsal."
+}

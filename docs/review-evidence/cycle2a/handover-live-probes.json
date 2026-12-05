@@ -1,0 +1,290 @@
+{
+  "remote_business_writes": false,
+  "results": [
+    {
+      "url": "https://staging-admin.kissmetgroup.org/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/staging-admin.kissmetgroup.org",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://staging-admin.kissmetgroup.org/bookings",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/staging-admin.kissmetgroup.org",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-admin-staging.pages.dev/bookings",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-admin-staging.pages.dev/assets/index-BQh9YXuy.css",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://47de7baa.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/47de7baa.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://e0c8d93f.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/e0c8d93f.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://69bb0c8d.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/69bb0c8d.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://1da8550c.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/1da8550c.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://47de7baa.kissmet-admin-staging.pages.dev/assets/index-DU6milSr.js",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/47de7baa.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://47de7baa.kissmet-admin-staging.pages.dev/residents",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/47de7baa.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://main.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/main.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/chore-staging-env.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-admin-staging.pages.dev/index.html",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/chore-staging-env.kissmet-admin-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://staging-portal.kissmetgroup.org/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/staging-portal.kissmetgroup.org",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://staging-portal.kissmetgroup.org/login",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/staging-portal.kissmetgroup.org",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-portal-staging.pages.dev/login",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://kissmet-portal-staging.pages.dev/assets/index-DBfJ8612.css",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://400f55ed.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/400f55ed.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://b3bfd3d1.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/b3bfd3d1.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://358f06bf.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/358f06bf.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://13661bb3.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/13661bb3.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://400f55ed.kissmet-portal-staging.pages.dev/assets/index-ChgfC3gi.js",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/400f55ed.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://400f55ed.kissmet-portal-staging.pages.dev/dashboard",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/400f55ed.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://main.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/main.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/chore-staging-env.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://chore-staging-env.kissmet-portal-staging.pages.dev/index.html",
+      "label": "access-anonymous",
+      "status": 302,
+      "location": "https://bitter-sky-6d41.cloudflareaccess.com/cdn-cgi/access/login/chore-staging-env.kissmet-portal-staging.pages.dev",
+      "access_redirect": true,
+      "body_contains_app": false
+    },
+    {
+      "url": "https://staging-api.kissmetgroup.org/health",
+      "label": "api-readonly",
+      "status": 200,
+      "location": null,
+      "access_redirect": false,
+      "body_contains_app": false,
+      "response_excerpt": "{\"ok\":true,\"service\":\"Kissmet Hostel Portal API\",\"environment\":\"staging\",\"version\":\"0.1.0\"}"
+    },
+    {
+      "url": "https://staging-api.kissmetgroup.org/auth/me",
+      "label": "api-readonly",
+      "status": 401,
+      "location": null,
+      "access_redirect": false,
+      "body_contains_app": false,
+      "response_excerpt": "{\"error\":\"Unauthorized\"}"
+    },
+    {
+      "url": "https://staging-api.kissmetgroup.org/admin/residents",
+      "label": "api-readonly",
+      "status": 401,
+      "location": null,
+      "access_redirect": false,
+      "body_contains_app": false,
+      "response_excerpt": "{\"error\":\"Unauthorized\"}"
+    },
+    {
+      "url": "https://staging-api.kissmetgroup.org/resident/me",
+      "label": "api-readonly",
+      "status": 401,
+      "location": null,
+      "access_redirect": false,
+      "body_contains_app": false,
+      "response_excerpt": "{\"error\":\"Unauthorized\"}"
+    },
+    {
+      "url": "https://staging-api.kissmetgroup.org/maintenance/verify",
+      "label": "api-readonly",
+      "status": 404,
+      "location": null,
+      "access_redirect": false,
+      "body_contains_app": false,
+      "response_excerpt": "404 Not Found"
+    }
+  ]
+}

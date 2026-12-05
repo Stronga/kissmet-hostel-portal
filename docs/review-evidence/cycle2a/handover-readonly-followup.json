@@ -1,0 +1,80 @@
+{
+  "remote_business_writes": false,
+  "pages_inventory": {
+    "status": 200,
+    "success": true,
+    "result_info": {
+      "page": 1,
+      "per_page": 10,
+      "count": 4,
+      "total_count": 4,
+      "total_pages": 1
+    },
+    "projects": [
+      {
+        "name": "kissmet-portal-staging",
+        "domains": [
+          "kissmet-portal-staging.pages.dev",
+          "staging-portal.kissmetgroup.org"
+        ],
+        "source": null
+      },
+      {
+        "name": "kissmet-admin-staging",
+        "domains": [
+          "kissmet-admin-staging.pages.dev",
+          "staging-admin.kissmetgroup.org"
+        ],
+        "source": null
+      }
+    ]
+  },
+  "public_dns": {
+    "A": {
+      "http_status": 200,
+      "dns_status": 3,
+      "answers": []
+    },
+    "AAAA": {
+      "http_status": 200,
+      "dns_status": 3,
+      "answers": []
+    },
+    "CNAME": {
+      "http_status": 200,
+      "dns_status": 3,
+      "answers": []
+    },
+    "TXT": {
+      "http_status": 200,
+      "dns_status": 3,
+      "answers": []
+    }
+  },
+  "cors": [
+    {
+      "origin": "https://staging-portal.kissmetgroup.org",
+      "status": 200,
+      "allow_origin": "https://staging-portal.kissmetgroup.org",
+      "body_is_json": true
+    },
+    {
+      "origin": "https://kissmet-portal-staging.pages.dev",
+      "status": 200,
+      "allow_origin": null,
+      "body_is_json": true
+    },
+    {
+      "origin": "https://400f55ed.kissmet-portal-staging.pages.dev",
+      "status": 200,
+      "allow_origin": null,
+      "body_is_json": true
+    },
+    {
+      "origin": "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+      "status": 200,
+      "allow_origin": null,
+      "body_is_json": true
+    }
+  ]
+}

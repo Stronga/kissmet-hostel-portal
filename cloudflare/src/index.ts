@@ -1,3 +1,4 @@
+import { maintenanceGate, maintenanceActive } from "./maintenance";
 import { Hono } from "hono";
 import type { Env } from "./types/bindings";
 import { healthRoutes } from "./routes/health.routes";
@@ -16,6 +17,7 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", corsMiddleware);
 app.use("*", securityHeadersMiddleware);
+app.use("*", maintenanceGate);
 
 app.get("/", (c) => {
   return c.json({
@@ -35,6 +37,7 @@ app.route("/connector", connectorRoutes);
 app.route("/staging", stagingRoutes);
 
 export async function scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+  if (await maintenanceActive(env)) return;
   const repo = new AdminRepository(env.DB);
   ctx.waitUntil(runAllocationExpiry(repo));
 }

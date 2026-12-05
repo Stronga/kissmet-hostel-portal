@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "file": "DENIAL_EVIDENCE.md",
+      "bytes": 7471,
+      "sha256": "1f3743798afce3067adb1f9dddfa3ee4f4828a67100732b2a8227d61481b4bb3",
+      "provenance": "owner-supplied sanitized external administrative evidence; preserved byte-for-byte"
+    },
+    {
+      "file": "denial-evidence-2026-12-03.json",
+      "bytes": 25625,
+      "sha256": "7d4a7e4b62e28f89d79a8d4e10494f19735c74661924ac56f2d423a9d5a743c6",
+      "provenance": "owner-supplied sanitized external administrative evidence; preserved byte-for-byte"
+    }
+  ],
+  "review": {
+    "policy_config_pass": 6,
+    "positive_policy_controls_pass": 6,
+    "retained_successful_reviewer_logins": 10,
+    "completed_negative_authentication": "UNVERIFIED",
+    "residual_acceptance_recorded": false,
+    "no_new_cloudflare_investigation": true
+  }
+}

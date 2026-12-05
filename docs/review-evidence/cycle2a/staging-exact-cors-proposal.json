@@ -1,0 +1,153 @@
+{
+  "source": "read-only complete Pages deployment inventory",
+  "roles": {
+    "admin": [
+      "https://1da8550c.kissmet-admin-staging.pages.dev",
+      "https://47de7baa.kissmet-admin-staging.pages.dev",
+      "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+      "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+      "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+      "https://kissmet-admin-staging.pages.dev",
+      "https://staging-admin.kissmetgroup.org"
+    ],
+    "resident": [
+      "https://13661bb3.kissmet-portal-staging.pages.dev",
+      "https://358f06bf.kissmet-portal-staging.pages.dev",
+      "https://400f55ed.kissmet-portal-staging.pages.dev",
+      "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+      "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+      "https://kissmet-portal-staging.pages.dev",
+      "https://staging-portal.kissmetgroup.org"
+    ]
+  },
+  "configuration_diff": {
+    "staging-maintenance.wrangler.toml": {
+      "before": [
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging.kissmetgroup.org"
+      ],
+      "after": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://staging.kissmetgroup.org"
+      ],
+      "added": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev"
+      ]
+    },
+    "staging-frozen.wrangler.toml": {
+      "before": [
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging.kissmetgroup.org",
+        "https://www.staging.kissmetgroup.org"
+      ],
+      "after": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://staging.kissmetgroup.org",
+        "https://www.staging.kissmetgroup.org"
+      ],
+      "added": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev"
+      ]
+    },
+    "staging-resume.wrangler.toml": {
+      "before": [
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging.kissmetgroup.org",
+        "https://www.staging.kissmetgroup.org"
+      ],
+      "after": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev",
+        "https://kissmet-www-staging.pages.dev",
+        "https://staging-admin.kissmetgroup.org",
+        "https://staging-portal.kissmetgroup.org",
+        "https://staging.kissmetgroup.org",
+        "https://www.staging.kissmetgroup.org"
+      ],
+      "added": [
+        "https://13661bb3.kissmet-portal-staging.pages.dev",
+        "https://1da8550c.kissmet-admin-staging.pages.dev",
+        "https://358f06bf.kissmet-portal-staging.pages.dev",
+        "https://400f55ed.kissmet-portal-staging.pages.dev",
+        "https://47de7baa.kissmet-admin-staging.pages.dev",
+        "https://69bb0c8d.kissmet-admin-staging.pages.dev",
+        "https://b3bfd3d1.kissmet-portal-staging.pages.dev",
+        "https://chore-staging-env.kissmet-admin-staging.pages.dev",
+        "https://chore-staging-env.kissmet-portal-staging.pages.dev",
+        "https://e0c8d93f.kissmet-admin-staging.pages.dev",
+        "https://kissmet-admin-staging.pages.dev",
+        "https://kissmet-portal-staging.pages.dev"
+      ]
+    }
+  },
+  "canonical_wrangler_sha256": "2950c4221a3dfb744eac4696b3012f8402e7736a50458cdde6dbe3e10ab1975a",
+  "remote_configuration_changes": false,
+  "canonical_wrangler_local_bytes_sha256": "1bb55dea09bb1cecc4ff100f6dd96694d7404fdb97a5d2b48b98186576360765",
+  "hash_note": "canonical_wrangler_sha256 normalizes CRLF to LF for cross-platform CI; local bytes digest is retained separately"
+}

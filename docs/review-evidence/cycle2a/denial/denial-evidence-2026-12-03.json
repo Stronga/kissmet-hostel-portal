@@ -1,0 +1,645 @@
+{
+  "title": "Kissmet staging Access \u2014 denial evidence for websstuffs@gmail.com",
+  "account": "Kissmet",
+  "account_id": "9265bd10baf9262f5fa79264e8db2d84",
+  "queried_at": {
+    "utc": "2026-12-03T14:18:00Z",
+    "utc_minus_4": "2026-12-03 10:18 AM \u2013 10:22 AM UTC-4",
+    "note": "Read-only investigation. No policies, apps, IdPs, permissions, DNS, deployments or Pages-managed Access settings were changed."
+  },
+  "authorization": "t205u / pt205u \u2014 inspect logs and policy evaluation only",
+  "target_identity": "websstuffs@gmail.com",
+  "positive_control_identity": "lfcoogle@gmail.com",
+  "apps_in_scope": [
+    {
+      "app_id": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+      "name": "Kissmet Staging Admin (pages.dev root)",
+      "hostname": "kissmet-admin-staging.pages.dev",
+      "policy_id": "3f9dab12-2fd7-410b-ab77-2d5bb22972bc"
+    },
+    {
+      "app_id": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+      "name": "Kissmet Staging Admin (pages.dev previews)",
+      "hostname": "*.kissmet-admin-staging.pages.dev",
+      "policy_id": "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d"
+    },
+    {
+      "app_id": "bde62707-e47a-4576-9d39-3769282bfd7f",
+      "name": "Kissmet Staging Portal (pages.dev root)",
+      "hostname": "kissmet-portal-staging.pages.dev",
+      "policy_id": "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511"
+    },
+    {
+      "app_id": "ef8a4e51-529e-4c84-8a94-716038eed806",
+      "name": "Kissmet Staging Portal (pages.dev previews)",
+      "hostname": "*.kissmet-portal-staging.pages.dev",
+      "policy_id": "2736c058-5ef8-434e-bea9-304bcf17e5c8"
+    },
+    {
+      "app_id": "b616b120-9efa-46cf-b64f-a73686839e2e",
+      "name": "Kissmet Staging Admin",
+      "hostname": "staging-admin.kissmetgroup.org",
+      "policy_id": "2509a056-6c24-47df-a34e-6dba376ebbc0"
+    },
+    {
+      "app_id": "a61fc345-837c-42b1-9b52-4357e9372f80",
+      "name": "Kissmet Staging Portal",
+      "hostname": "staging-portal.kissmetgroup.org",
+      "policy_id": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8"
+    }
+  ],
+  "verdict": {
+    "actual_authentication_denial": "NOT FOUND. There is no Access authentication-log or GraphQL login event for websstuffs@gmail.com. That identity has not reached Access policy evaluation in a way that emits a log row.",
+    "administrative_policy_evaluation": "The Access policy tester can only score identities that already exist as Access users. This account has one Access user, lfcoogle@gmail.com, who is approved (success) on all six staging portal policies. websstuffs@gmail.com is not an Access user, so the tester did not and cannot return a deny result for that identity. Live policy config on all six apps is a single Allow rule whose include is only lfcoogle@gmail.com (no Everyone, no Bypass). That is configuration evidence, not a logged denial."
+  },
+  "a_actual_authentication_denial": {
+    "classification": "actual authentication denial from logs \u2014 none found for websstuffs@gmail.com",
+    "endpoint": "GET /accounts/9265bd10baf9262f5fa79264e8db2d84/access/logs/access_requests",
+    "required_permission_any_of": [
+      "Access: Audit Logs Read",
+      "Zero Trust Read",
+      "Zero Trust Write"
+    ],
+    "this_session": "request succeeded (HTTP 200). Codex's earlier HTTP 403 is explained by a token or OAuth grant missing the permissions above. No token or permission was changed in this investigation.",
+    "queries": [
+      {
+        "filter": "email=websstuffs@gmail.com&email_exact=true&emailOp=eq, since=2026-11-01T00:00:00Z",
+        "result_count": 0,
+        "total_count": 0
+      },
+      {
+        "filter": "email=websstuffs&emailOp=contains, since=2026-11-01T00:00:00Z",
+        "result_count": 0,
+        "total_count": 0
+      },
+      {
+        "filter": "allowed=false&allowedOp=eq, since=2026-01-01T00:00:00Z",
+        "result_count": 0,
+        "total_count": 0
+      },
+      {
+        "filter": "email=gmail.com&emailOp=contains, since=2026-01-01T00:00:00Z",
+        "result_count": 10,
+        "unique_emails": [
+          "lfcoogle@gmail.com"
+        ],
+        "allowed_values": [
+          true
+        ],
+        "actions": [
+          "login"
+        ]
+      },
+      {
+        "filter": "unfiltered, no since, limit=1000 (entire retained log set)",
+        "result_count": 10,
+        "unique_emails": [
+          "lfcoogle@gmail.com"
+        ],
+        "allowed_values": [
+          true
+        ],
+        "actions": [
+          "login"
+        ],
+        "oldest": "2026-12-02T01:12:44Z",
+        "newest": "2026-12-03T13:40:43Z"
+      }
+    ],
+    "access_users_directory": {
+      "endpoint": "GET /accounts/.../access/users",
+      "email=websstuffs@gmail.com": 0,
+      "search=websstuffs": 0,
+      "all_users_count": 1,
+      "only_user": {
+        "email": "lfcoogle@gmail.com",
+        "id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "last_successful_login": "2026-12-03T13:38:48Z",
+        "last_successful_login_utc_minus_4": "2026-12-03 09:38:48 AM UTC-4"
+      }
+    },
+    "graphql": {
+      "endpoint": "POST /graphql dataset accessLoginRequestsAdaptiveGroups",
+      "note": "This dataset has no email dimension or filter (only userUuid). Cf1AccessLoginsRawGroups also has no email field. A 7-day window without a userUuid or cfRayId filter can return empty; queries keyed by known ray ID or userUuid return rows.",
+      "unsuccessful_in_reviewer_window": {
+        "filter": "datetime 2026-12-03T13:00:00Z\u201315:00:00Z and isSuccessfulLogin=0",
+        "result": "empty"
+      },
+      "empty_userUuid_in_same_window": "empty",
+      "successful_for_lfcoogle_userUuid_13_00_to_14_00_Z": "rows present; isSuccessfulLogin=1; identityProvider=onetimepin; userUuid=2617fd21-8f0d-5b79-805e-794ca548ce36; matches the audit-log reviewer logins below"
+    },
+    "all_retained_authentication_log_events": [
+      {
+        "created_at": "2026-12-03T13:38:48Z",
+        "app_name": "Kissmet Staging Admin (pages.dev root)",
+        "app_uid": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+        "app_domain": "kissmet-admin-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642f95079955a70",
+        "approving_policy_id_from_graphql": "3f9dab12-2fd7-410b-ab77-2d5bb22972bc",
+        "timestamps": {
+          "utc": "2026-12-03T13:38:48Z",
+          "utc_minus_4": "2026-12-03 09:38:48 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:39:28Z",
+        "app_name": "Kissmet Staging Admin (pages.dev previews)",
+        "app_uid": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+        "app_domain": "47de7baa.kissmet-admin-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fa4c1ece5a70",
+        "approving_policy_id_from_graphql": "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d",
+        "timestamps": {
+          "utc": "2026-12-03T13:39:28Z",
+          "utc_minus_4": "2026-12-03 09:39:28 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:39:41Z",
+        "app_name": "Kissmet Staging Portal (pages.dev root)",
+        "app_uid": "bde62707-e47a-4576-9d39-3769282bfd7f",
+        "app_domain": "kissmet-portal-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fa9b7e725a70",
+        "approving_policy_id_from_graphql": "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511",
+        "timestamps": {
+          "utc": "2026-12-03T13:39:41Z",
+          "utc_minus_4": "2026-12-03 09:39:41 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:39:51Z",
+        "app_name": "Kissmet Staging Portal (pages.dev previews)",
+        "app_uid": "ef8a4e51-529e-4c84-8a94-716038eed806",
+        "app_domain": "400f55ed.kissmet-portal-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fadbad2b5a70",
+        "approving_policy_id_from_graphql": "2736c058-5ef8-434e-bea9-304bcf17e5c8",
+        "timestamps": {
+          "utc": "2026-12-03T13:39:51Z",
+          "utc_minus_4": "2026-12-03 09:39:51 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:40:24Z",
+        "app_name": "Kissmet Staging Admin",
+        "app_uid": "b616b120-9efa-46cf-b64f-a73686839e2e",
+        "app_domain": "staging-admin.kissmetgroup.org",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fba65cd25a70",
+        "approving_policy_id_from_graphql": "2509a056-6c24-47df-a34e-6dba376ebbc0",
+        "timestamps": {
+          "utc": "2026-12-03T13:40:24Z",
+          "utc_minus_4": "2026-12-03 09:40:24 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:40:32Z",
+        "app_name": "Kissmet Staging Portal",
+        "app_uid": "a61fc345-837c-42b1-9b52-4357e9372f80",
+        "app_domain": "staging-portal.kissmetgroup.org",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fbdccd445a70",
+        "approving_policy_id_from_graphql": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8",
+        "timestamps": {
+          "utc": "2026-12-03T13:40:32Z",
+          "utc_minus_4": "2026-12-03 09:40:32 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:40:39Z",
+        "app_name": "Kissmet Staging Admin (pages.dev previews)",
+        "app_uid": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+        "app_domain": "chore-staging-env.kissmet-admin-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fc085c905a70",
+        "approving_policy_id_from_graphql": null,
+        "timestamps": {
+          "utc": "2026-12-03T13:40:39Z",
+          "utc_minus_4": "2026-12-03 09:40:39 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-03T13:40:43Z",
+        "app_name": "Kissmet Staging Portal (pages.dev previews)",
+        "app_uid": "ef8a4e51-529e-4c84-8a94-716038eed806",
+        "app_domain": "chore-staging-env.kissmet-portal-staging.pages.dev",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a642fc1eec505a70",
+        "approving_policy_id_from_graphql": null,
+        "timestamps": {
+          "utc": "2026-12-03T13:40:43Z",
+          "utc_minus_4": "2026-12-03 09:40:43 AM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-02T01:13:04Z",
+        "app_name": "Kissmet Staging Admin",
+        "app_uid": "b616b120-9efa-46cf-b64f-a73686839e2e",
+        "app_domain": "staging-admin.kissmetgroup.org",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a636778ff9bcd287",
+        "approving_policy_id_from_graphql": null,
+        "timestamps": {
+          "utc": "2026-12-02T01:13:04Z",
+          "utc_minus_4": "2026-12-01 09:13:04 PM UTC-4"
+        }
+      },
+      {
+        "created_at": "2026-12-02T01:12:44Z",
+        "app_name": "Kissmet Staging Portal",
+        "app_uid": "a61fc345-837c-42b1-9b52-4357e9372f80",
+        "app_domain": "staging-portal.kissmetgroup.org",
+        "allowed": true,
+        "action": "login",
+        "user_email": "lfcoogle@gmail.com",
+        "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+        "connection": "onetimepin",
+        "ray_id": "a63677146b61d287",
+        "approving_policy_id_from_graphql": null,
+        "timestamps": {
+          "utc": "2026-12-02T01:12:44Z",
+          "utc_minus_4": "2026-12-01 09:12:44 PM UTC-4"
+        }
+      }
+    ],
+    "conclusion": "No log row exists for websstuffs@gmail.com on any of the six staging portal apps, or anywhere else in the retained Access audit log. There is therefore no actual authentication denial to record (no app, no decision, no timestamp, no ray id for that identity)."
+  },
+  "b_administrative_policy_evaluation": {
+    "classification": "administrative policy evaluation \u2014 not a live authentication denial",
+    "endpoint": "POST /accounts/.../access/policy-tests then GET .../policy-tests/{id} and .../users",
+    "required_permission_to_start": "Access: Policy Test Write",
+    "required_permission_to_read": [
+      "Access: Policy Test Write",
+      "Access: Policy Test Read"
+    ],
+    "this_session": "requests succeeded. These calls create a test job only; they do not modify policies, apps or IdPs.",
+    "tester_limitation": "Cloudflare's Access policy tester evaluates identities that already exist in the account Access user directory. It does not accept an arbitrary email that has never authenticated. Because websstuffs@gmail.com is not an Access user, the tester cannot return a deny result for that identity.",
+    "combined_test_all_six_policies": {
+      "test_id": "94ccefa6afb3a5e534dab650eb7b87391095370d177a77df6caafa82b1a5874e",
+      "policies_submitted": [
+        "3f9dab12-2fd7-410b-ab77-2d5bb22972bc",
+        "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d",
+        "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511",
+        "2736c058-5ef8-434e-bea9-304bcf17e5c8",
+        "2509a056-6c24-47df-a34e-6dba376ebbc0",
+        "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8"
+      ],
+      "status": "complete",
+      "total_users": 1,
+      "users_approved": 1,
+      "users_blocked": 0,
+      "users_errored": 0,
+      "evaluated": [
+        {
+          "email": "lfcoogle@gmail.com",
+          "status": "success",
+          "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36"
+        }
+      ],
+      "not_evaluated": [
+        "websstuffs@gmail.com"
+      ]
+    },
+    "per_policy_tests": [
+      {
+        "app_name": "Kissmet Staging Admin (pages.dev root)",
+        "app_id": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+        "hostname": "kissmet-admin-staging.pages.dev",
+        "policy_id": "3f9dab12-2fd7-410b-ab77-2d5bb22972bc",
+        "test_id": "5f6dc1c508d16a5bda731bd52b63590cca85d978d0d94a578e56c1d96973451c",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      },
+      {
+        "app_name": "Kissmet Staging Admin (pages.dev previews)",
+        "app_id": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+        "hostname": "*.kissmet-admin-staging.pages.dev",
+        "policy_id": "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d",
+        "test_id": "15e5e9d08d202689248e600d87f611087d243c984e36c7ef4f3585cc3c7be58d",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      },
+      {
+        "app_name": "Kissmet Staging Portal (pages.dev root)",
+        "app_id": "bde62707-e47a-4576-9d39-3769282bfd7f",
+        "hostname": "kissmet-portal-staging.pages.dev",
+        "policy_id": "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511",
+        "test_id": "88b2400601ba28fe0b8ef6cbbfd84be0282a4e22a7d128cffa168b26041b3b1d",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      },
+      {
+        "app_name": "Kissmet Staging Portal (pages.dev previews)",
+        "app_id": "ef8a4e51-529e-4c84-8a94-716038eed806",
+        "hostname": "*.kissmet-portal-staging.pages.dev",
+        "policy_id": "2736c058-5ef8-434e-bea9-304bcf17e5c8",
+        "test_id": "736a77a610f7e222f18112a05d9daf59defdf398ce789712280b12d19b5be111",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      },
+      {
+        "app_name": "Kissmet Staging Admin",
+        "app_id": "b616b120-9efa-46cf-b64f-a73686839e2e",
+        "hostname": "staging-admin.kissmetgroup.org",
+        "policy_id": "2509a056-6c24-47df-a34e-6dba376ebbc0",
+        "test_id": "4f7cd3a455dfb6094d05702a79321f5c974e79fe83b09f2bee25a0dee431a0c7",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      },
+      {
+        "app_name": "Kissmet Staging Portal",
+        "app_id": "a61fc345-837c-42b1-9b52-4357e9372f80",
+        "hostname": "staging-portal.kissmetgroup.org",
+        "policy_id": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8",
+        "test_id": "91055a290c34cdab9e9671b0c8779c17441bbd632b82143dc0772be7bb4c6714",
+        "status": "complete",
+        "total_users": 1,
+        "users_approved": 1,
+        "users_blocked": 0,
+        "users_errored": 0,
+        "evaluated_identities": [
+          {
+            "email": "lfcoogle@gmail.com",
+            "user_id": "2617fd21-8f0d-5b79-805e-794ca548ce36",
+            "status": "success",
+            "classification": "positive control \u2014 existing Access user"
+          }
+        ],
+        "websstuffs@gmail.com": "not evaluated \u2014 identity is not an Access user on this account"
+      }
+    ],
+    "live_policy_configuration_read_only": {
+      "note": "Configuration snapshot only. Access default-deny applies when no Allow policy matches. This is not a logged authentication event.",
+      "apps": [
+        {
+          "app_id": "9d473d67-f2e4-4115-b2c6-01fac8bc4c65",
+          "name": "Kissmet Staging Admin (pages.dev root)",
+          "hostname": "kissmet-admin-staging.pages.dev",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "3f9dab12-2fd7-410b-ab77-2d5bb22972bc",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        },
+        {
+          "app_id": "8f623652-d834-4cbd-a5d3-39fade3d2d5a",
+          "name": "Kissmet Staging Admin (pages.dev previews)",
+          "hostname": "*.kissmet-admin-staging.pages.dev",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "bf0fa332-6ac0-4c06-96b3-dba4fa1ed42d",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        },
+        {
+          "app_id": "bde62707-e47a-4576-9d39-3769282bfd7f",
+          "name": "Kissmet Staging Portal (pages.dev root)",
+          "hostname": "kissmet-portal-staging.pages.dev",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "6ce4acd3-f9f9-45f4-a9ad-dccd043e5511",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        },
+        {
+          "app_id": "ef8a4e51-529e-4c84-8a94-716038eed806",
+          "name": "Kissmet Staging Portal (pages.dev previews)",
+          "hostname": "*.kissmet-portal-staging.pages.dev",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "2736c058-5ef8-434e-bea9-304bcf17e5c8",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        },
+        {
+          "app_id": "b616b120-9efa-46cf-b64f-a73686839e2e",
+          "name": "Kissmet Staging Admin",
+          "hostname": "staging-admin.kissmetgroup.org",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "2509a056-6c24-47df-a34e-6dba376ebbc0",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        },
+        {
+          "app_id": "a61fc345-837c-42b1-9b52-4357e9372f80",
+          "name": "Kissmet Staging Portal",
+          "hostname": "staging-portal.kissmetgroup.org",
+          "allowed_idps": [
+            "88765a63-c620-4b44-bfba-d347886ffab0"
+          ],
+          "idp_name": "One-Time PIN",
+          "auto_redirect_to_identity": true,
+          "session_duration": "24h",
+          "policies": [
+            {
+              "id": "10ec4ae3-77b8-487b-8d7c-e4e7f568fbb8",
+              "name": "Allow lfcoogle@gmail.com",
+              "decision": "allow",
+              "include": [
+                {
+                  "email": {
+                    "email": "lfcoogle@gmail.com"
+                  }
+                }
+              ],
+              "exclude": [],
+              "require": [],
+              "precedence": 1
+            }
+          ]
+        }
+      ],
+      "inference": "If websstuffs@gmail.com completed One-Time PIN authentication, no Allow include rule would match, so Access should deny by default. That inference is not a substitute for a log row with allowed=false."
+    }
+  },
+  "sanitization": "IP addresses omitted. No tokens, cookies or OTPs recorded. Emails retained as requested."
+}

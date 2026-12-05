@@ -1,0 +1,15 @@
+{
+  "method": "native authenticated Cloudflare dashboard; existing session, no permission changes",
+  "zone": "kissmetgroup.org",
+  "newRecord": {
+    "type": "CNAME",
+    "name": "staging.kissmetgroup.org",
+    "target": "kissmet-www-staging.pages.dev",
+    "proxied": true,
+    "ttl": "Auto"
+  },
+  "priorConflictCheck": "all 18 original records inspected; no staging name or wildcard; no other Pages association",
+  "operation": "created one new record; no existing records edited",
+  "capturedUtc": "2026-12-03T13:59:37.816Z",
+  "productionChanges": false
+}

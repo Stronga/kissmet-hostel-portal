@@ -1,4 +1,17 @@
 # Kissmet Hostel — Second staging review register
+
+> CURRENT AUTHORIZATION RESULTS (4 December 2026): [13/13 approved live staging GET checks PASS](CYCLE_2A_LIVE_AUTHORIZATION_RESULTS.md), including Reception role/permission denials and both owner/cross-owner application pairs. Normal owner-operated Reception onboarding is complete; fixtures accepted. Earlier statements that testing/onboarding is unauthorized or blocked are historical and superseded for this exact completed scope. Stop for owner review; release NO-GO, G1–G7 NOT AUTHORIZED, PRs #47–#51 draft. Candidate-window repetition remains required.
+
+
+> CURRENT STATE (4 December 2026): [authorized fixture provisioning verification](CYCLE_2A_FIXTURE_PROVISIONING_VERIFICATION.md) records Reception staff 2 and draft applications 3/4 for existing Residents 1/3. Owner accepted the negative-Access gap for staging only; classification remains UNVERIFIED. Earlier pending-provisioning/residual-decision statements below are historical and superseded. Live authorization testing is still NOT AUTHORIZED; G1–G7 remain NOT AUTHORIZED.
+
+
+> FINAL REVIEW PACKAGE: [current classifications, repository review and owner decisions](CYCLE_2A_FINAL_RELEASE_REVIEW.md). Negative authentication remains UNVERIFIED; residual treatment requires explicit owner acceptance and is not an independent blocker once accepted. Application-role/ownership tests remain BLOCKED — NOT FAILED until legitimate fixtures are approved. No further Cloudflare investigation, OTP flow or permission expansion is requested. Earlier independent negative-test blocker statements are superseded by this classification.
+
+> CURRENT FOLLOW-UP: [remaining blockers and exact staging CORS diff](CYCLE_2A_REMAINING_BLOCKERS.md). DNS inspection was resolved via the existing authenticated dashboard; the authorized staging domain and new CNAME are active. Exact CORS proposals are locally verified but undeployed; live role/ownership and definitive negative-identity checks remain open. Historical blocker states below are superseded by that report.
+
+> CURRENT HANDOVER: Access root and wildcard applications already exist. **Do not enable Pages-managed Access, recreate applications, or execute historical deletion/rollback examples.** Earlier setup proposals below are historical. See [current reconciliation, evidence and release gates](CYCLE_2A_HANDOVER_RECONCILIATION.md). No Access modifications are authorized.
+
 Correction cycle 2A · 1 December 2026 · Review baseline, not deployment approval.
 
 IDs 001–009 are reserved: original wording could not be recovered. Reconcile with the reviewer before closing the register. Known stabilization findings are recorded separately below; do not assign guessed IDs.
@@ -73,3 +86,19 @@ IDs 001–009 are reserved: original wording could not be recovered. Reconcile w
 
 ## Release gate
 Focused PRs, tests, typechecks, builds, audits, migration rehearsal, actual screenshots and reviewer approval before merge/redeploy. No production, live SMS/payment gateway, Pi or MikroTik changes. No staging reset or synthetic seed. Formal agreement acceptance before payment remains undecided.
+
+## Release stabilization addendum
+
+See [Cycle 2A release stabilization](CYCLE_2A_RELEASE_STABILIZATION.md) for maintenance enforcement, proposed staging-only infrastructure impact, ordered release and rollback steps, evidence and outstanding gates. This addendum does not allocate STR2-001–009. Printable HTML receipts are accepted; native PDF generation is a future enhancement. No remote changes or merge are authorized.
+
+## Authorized public staging corrections completed locally
+
+The two public-site artifact blockers are resolved locally: generated noindex metadata/headers and an anonymous enquiry form using the existing public staging API and reception workflow. Production files are unchanged. See [corrections and verification evidence](CYCLE_2A_PUBLIC_STAGING_CORRECTIONS.md), including the exact future dashboard steps. Earlier descriptions of these two blockers are historical; deployed verification and administrative changes remain pending explicit approval. The legacy Access API 403 remains a tooling limitation, not evidence of absent applications. STR2-001–009 stay reserved.
+
+## Remaining-blocker follow-up
+
+See the current report and scoped evidence. PRs #47–#51 remain draft; no merge, migration, Worker/Pages deployment or business-record mutation is authorized. Existing Access apps and production remain unchanged.
+
+## Owner follow-up: existing fixtures and 0024 safety
+
+See [verified fixture reuse, local corrected-0024 rehearsal and remaining owner decisions](CYCLE_2A_OWNER_REVIEW_FOLLOWUP.md). Staging already applied 0024 and must not replay it or alter the ledger/repair. Pending 0032 then 0033 requires fresh frozen rehearsal and approval. Future production requires its own fresh backup, isolated restoration, corrected pending-path rehearsal and all-value/relationship checks. G1–G7 remain unauthorized; PRs #47–#51 draft; STR2-001–009 reserved.

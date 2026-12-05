@@ -2,6 +2,9 @@
 export type AppEnv = "local" | "staging" | "production";
 
 export interface Env {
+  /** Operator controls only; never exposed through an application mutation endpoint. */
+  MAINTENANCE_MODE?: string;
+  MAINTENANCE_VERIFICATION_KEY?: string;
   DB: D1Database;
   DOCUMENTS: R2Bucket;
   APP_NAME: string;

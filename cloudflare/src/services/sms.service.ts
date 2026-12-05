@@ -1,3 +1,4 @@
+import { assertMaintenanceInactive } from "../maintenance";
 import type { Env } from "../types/bindings";
 import {
   ArkeselSmsProvider,
@@ -108,6 +109,7 @@ export class MockSmsProvider implements SmsProvider {
   constructor(private readonly env?: DevOtpCaptureEnv & { DB?: D1Database }) {}
 
   async sendOtp(request: OtpDeliveryRequest): Promise<OtpDeliveryResult> {
+    if (this.env?.DB) await assertMaintenanceInactive(this.env as Env);
     this.lastMessage = {
       phone: request.phone,
       code: request.code,

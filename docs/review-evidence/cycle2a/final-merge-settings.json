@@ -1,0 +1,10 @@
+{
+  "merge_methods": {
+    "allow_merge_commit": true,
+    "allow_squash_merge": true,
+    "allow_rebase_merge": true
+  },
+  "main_protected": false,
+  "main_head": "5260998fd54cdd1f6d6039ffac1dd66992a339f6",
+  "settings_changed": false
+}

@@ -1,0 +1,42 @@
+{
+  "remote_mutations": false,
+  "access_success": true,
+  "access_status": null,
+  "access_count": 0,
+  "organization": {
+    "name": null,
+    "auth_domain": null
+  },
+  "zone_access": {
+    "31eec9512dd53fcbd12932898af47c14": {
+      "success": false,
+      "status": 403,
+      "apps": []
+    }
+  },
+  "apps": [],
+  "pages": {
+    "kissmet-admin-staging": {
+      "name": "kissmet-admin-staging",
+      "subdomain": "kissmet-admin-staging.pages.dev",
+      "domains": [
+        "kissmet-admin-staging.pages.dev",
+        "staging-admin.kissmetgroup.org"
+      ],
+      "production_branch": "main",
+      "source": null,
+      "preview_access": null
+    },
+    "kissmet-portal-staging": {
+      "name": "kissmet-portal-staging",
+      "subdomain": "kissmet-portal-staging.pages.dev",
+      "domains": [
+        "kissmet-portal-staging.pages.dev",
+        "staging-portal.kissmetgroup.org"
+      ],
+      "production_branch": "main",
+      "source": null,
+      "preview_access": null
+    }
+  }
+}

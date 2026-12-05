@@ -1,0 +1,104 @@
+{
+  "scope": "Owner-authorized exact staging GET matrix; normal API authentication only; credentials/tokens never saved",
+  "base_url": "https://staging-api.kissmetgroup.org",
+  "tests": [
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/auth/me",
+      "timestamp_utc": "2026-12-04T13:30:24.030346+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "identity user5/staff2; role reception; no private fields retained",
+      "result": "PASS"
+    },
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/admin/academic-sessions?limit=1",
+      "timestamp_utc": "2026-12-04T13:30:24.122195+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "permitted academic metadata list; values omitted",
+      "result": "PASS"
+    },
+    {
+      "actor": "RECEPTION",
+      "expected_role": "reception",
+      "method": "GET",
+      "path": "/admin/settings",
+      "timestamp_utc": "2026-12-04T13:30:24.252966+00:00",
+      "expected_http_status": 403,
+      "http_status": 403,
+      "response_classification": "safe forbidden response; no settings data",
+      "result": "PASS"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "expected_role": "resident",
+      "method": "GET",
+      "path": "/auth/me",
+      "timestamp_utc": "2026-12-04T13:31:51.068397+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "approved distinct Resident identity; private fields omitted",
+      "result": "PASS"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "expected_role": "resident",
+      "method": "GET",
+      "path": "/resident/me",
+      "timestamp_utc": "2026-12-04T13:31:51.177768+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "own approved Resident profile; private fields omitted",
+      "result": "PASS"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "expected_role": "resident",
+      "method": "GET",
+      "path": "/admin/residents?limit=1",
+      "timestamp_utc": "2026-12-04T13:31:51.359447+00:00",
+      "expected_http_status": 403,
+      "http_status": 403,
+      "response_classification": "safe forbidden response; no Admin data",
+      "result": "PASS"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "expected_role": "resident",
+      "method": "GET",
+      "path": "/resident/me/applications/3",
+      "timestamp_utc": "2026-12-04T13:31:51.494471+00:00",
+      "expected_http_status": 200,
+      "http_status": 200,
+      "response_classification": "unexpected response shape or identity; no response body retained",
+      "result": "FAIL"
+    }
+  ],
+  "authentication": [
+    {
+      "actor": "RECEPTION",
+      "path": "/auth/staff/login",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-04T13:30:24.029347+00:00"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "path": "/auth/resident/request-otp",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-04T13:30:29.188297+00:00"
+    },
+    {
+      "actor": "RESIDENT_A",
+      "path": "/auth/resident/verify-otp",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-04T13:31:51.068397+00:00"
+    }
+  ],
+  "stop_reason": "FAIL at RESIDENT_A /resident/me/applications/3; stop for owner review"
+}
