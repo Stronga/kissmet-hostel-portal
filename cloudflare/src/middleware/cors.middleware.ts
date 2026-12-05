@@ -50,7 +50,7 @@ function applyCors(c: Context<{ Bindings: Env }>) {
 
   c.header("Access-Control-Allow-Origin", origin);
   c.header("Vary", "Origin");
-  c.header("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+  c.header("Access-Control-Allow-Methods", c.env.APP_ENV === "staging" ? "GET,POST,PUT,PATCH,OPTIONS" : "GET,POST,PATCH,OPTIONS");
   c.header("Access-Control-Allow-Headers", "Authorization, Content-Type");
   c.header("Access-Control-Max-Age", "86400");
   // Allowlisted origins only — never pair wildcard with credentials.
