@@ -109,8 +109,10 @@ export function createSqlJsD1(db: Database): D1Database {
         return { results: rows as T[], success: true };
       },
       async run() {
+        const before = get<{ n: number }>(db, "SELECT total_changes() AS n")!.n;
         run(db, sql, binds as Array<string | number | null>);
-        const changes = Number(db.getRowsModified());
+        // D1 reports total changes, including writes performed by triggers.
+        const changes = get<{ n: number }>(db, "SELECT total_changes() AS n")!.n - before;
         let lastRowId: number | null = null;
         if (/^\s*INSERT\b/i.test(sql)) {
           const row = get<{ id: number }>(db, `SELECT last_insert_rowid() AS id`);

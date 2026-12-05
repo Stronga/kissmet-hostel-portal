@@ -2149,7 +2149,8 @@ export class AdminService {
       notes ?? null,
       id, current
     );
-    if(Number(transition.meta.changes)!==1)throw new Error("Application changed; refresh before recording a decision");
+    // The primary-key predicate limits the target to one row; D1 also counts trigger writes.
+    if(!(Number(transition.meta.changes)>0))throw new Error("Application changed; refresh before recording a decision");
     const action = status === "under_review" ? "admin.application.review_started" : `admin.application.${status}`;
     await this.repo.audit(actor.id, actor.staffId, action, "application", id, { from: current, to: status });
     return this.get("applications", id);
@@ -2214,7 +2215,7 @@ export class AdminService {
       if (!summary.confirmationRequirementMet) throw new Error("Payment confirmation requirement not satisfied");
     }
     const transition=await this.repo.run("UPDATE bookings SET status = ?, cancelled_at = CASE WHEN ? = 'cancelled' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE cancelled_at END, completed_at = CASE WHEN ? = 'completed' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE completed_at END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ? AND (? IS NULL OR (SELECT COALESCE(SUM(p.amount_minor-p.refunded_amount_minor),0) FROM payments p WHERE p.booking_id=bookings.id AND p.status='verified') >= ?)", status, status, status, id,current,confirmationRequired,confirmationRequired);
-    if(Number(transition.meta.changes)!==1)throw new Error("Booking changed or payment confirmation requirement is no longer satisfied");
+    if(!(Number(transition.meta.changes)>0))throw new Error("Booking changed or payment confirmation requirement is no longer satisfied");
     await this.repo.audit(actor.id, actor.staffId, `admin.booking.${status}`, "booking", id, { from: current, to: status });
     return this.get("bookings", id);
   }
@@ -2445,7 +2446,7 @@ export class AdminService {
       "UPDATE allocations SET status = 'ended', departure_confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ends_on = COALESCE(ends_on, date('now')), released_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'active'",
       id
     );
-    if (Number(updated.meta?.changes ?? 0) !== 1) throw new Error("Invalid workflow transition");
+    if (!(Number(updated.meta?.changes) > 0)) throw new Error("Invalid workflow transition");
     await syncResidentStay(this.repo, Number(allocation.resident_id), { id: actor.id, staffId: actor.staffId ?? null });
     await new StaffTaskService(this.repo).upsert({
       dedupeKey: `allocation:${id}:departure`,
@@ -2581,7 +2582,7 @@ export class AdminService {
     const transition = await this.repo.run(`UPDATE payments SET status = ?, notes = COALESCE(?, notes), submitted_at = CASE WHEN ? = 'submitted' THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE submitted_at END, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?
       AND NOT (? = 'archived' AND status = 'verified' AND EXISTS (SELECT 1 FROM bookings b WHERE b.id = payments.booking_id AND b.status IN ('pending', 'confirmed')))
       AND NOT (? = 'archived' AND status = 'verified' AND EXISTS (SELECT 1 FROM refunds r WHERE r.payment_id = payments.id AND r.status IN ('requested', 'approved')))`, status, notes ?? null, status, id, current, status, status);
-    if (Number(transition?.meta?.changes ?? 0) !== 1) throw new Error("Invalid workflow transition");
+    if (!(Number(transition?.meta?.changes) > 0)) throw new Error("Invalid workflow transition");
     await this.repo.audit(actor.id, actor.staffId, `admin.payment.${status}`, "payment", id, { from: current, to: status });
     if (status === "archived" && current === "verified" && payment.booking_id != null) {
       await this.recalculatePaymentAttention(actor, Number(payment.booking_id), "archive", id);
@@ -2616,7 +2617,7 @@ export class AdminService {
             AND p.id <> ?
         )
     `, actor.staffId, notes ?? null, id, payment.booking_id, payment.amount_minor, payment.booking_id, id);
-    if (update.meta.changes !== 1) throw new Error("Payment would exceed booking total");
+    if (!(Number(update.meta.changes) > 0)) throw new Error("Payment would exceed booking total");
     const after = await this.bookingPaymentSummary(Number(payment.booking_id));
     await this.repo.audit(actor.id, actor.staffId, "admin.payment.verified", "payment", id, { bookingId: payment.booking_id, eligibleForConfirmation: after.confirmationRequirementMet });
     if (!before.confirmationRequirementMet && after.confirmationRequirementMet) {
@@ -2878,7 +2879,7 @@ export class AdminService {
     if (status === "rejected" && !reason?.trim()) throw new Error("Document rejection reason is required");
     if (doc.status === status) return this.repo.first("SELECT id,resident_id,document_type,status,rejection_reason,original_filename,content_type,size_bytes,created_at,verified_at FROM documents WHERE id=?",id);
     const result = await this.repo.run(`UPDATE documents SET status = ?, rejection_reason = ?, verified_by_staff_id = ?, verified_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = ?`, status, status === "rejected" ? reason!.trim() : null, actor.staffId, id, doc.status);
-    if (Number(result.meta.changes) !== 1) throw new Error("Document changed; refresh before reviewing again");
+    if (!(Number(result.meta.changes) > 0)) throw new Error("Document changed; refresh before reviewing again");
     await this.repo.audit(actor.id, actor.staffId, `admin.identity_document.${status}`, "document", id, { documentType: doc.document_type, reason: status === "rejected" ? reason!.trim() : null });
     return this.repo.first("SELECT id, resident_id, document_type, status, rejection_reason, original_filename, content_type, size_bytes, created_at, verified_at FROM documents WHERE id = ?", id);
   }
