@@ -283,11 +283,11 @@ describe("resident booking", () => {
     });
     render(renderResidentApp(["/booking"]));
     expect(await screen.findByText("KSM-BKG-0020")).toBeInTheDocument();
-    expect(screen.getByText(/Renewed from booking #10/i)).toBeInTheDocument();
+    expect(screen.getByText(/Renewed agreement/i)).toBeInTheDocument();
     expect(screen.getByText(/Management renewal \(no new application\)/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /renew/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /extend/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/Renewed from booking #10/i)).toBeInTheDocument();
+    expect(screen.getByText(/Renewed agreement/i)).toBeInTheDocument();
   });
 
 

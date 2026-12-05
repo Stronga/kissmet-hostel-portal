@@ -1,3 +1,4 @@
+import { NotificationCentre } from "./NotificationCentre";
 import { LogOut } from "lucide-react";
 import { Button } from "../common/Button";
 import { portalTitle } from "./navigation";
@@ -17,6 +18,7 @@ export function ResidentHeader({ displayName, onLogout }: ResidentHeaderProps) {
           <h1 className="text-base font-semibold text-text-primary">{portalTitle}</h1>
         </div>
         <div className="flex items-center gap-3">
+          <NotificationCentre/>
           {displayName ? <span className="hidden text-sm text-text-secondary sm:block">{displayName}</span> : null}
           <Button variant="ghost" className="gap-2 px-3" onClick={onLogout} aria-label="Logout">
             <LogOut size={18} />

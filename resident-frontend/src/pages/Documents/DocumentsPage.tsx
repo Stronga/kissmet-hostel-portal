@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PrivateDocumentPreview } from "../../components/common/PrivateDocumentPreview";
 import { Button } from "../../components/common/Button";
 import { Card } from "../../components/common/Card";
 import { ErrorState } from "../../components/common/ErrorState";
@@ -7,6 +8,9 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { downloadResidentDocument, fetchResidentDocuments, fetchResidentProfile, uploadResidentIdentityDocument } from "../../api/resident";
+import { useSearchParams } from "react-router-dom";
+import { apiRequest } from "../../api/client";
+import { useRecordFocus } from "../../hooks/useRecordFocus";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import type { ResidentDocument, ResidentProfile } from "../../types/resident";
 import { canReplaceIdentityDocument, documentActionLabel, documentStatusLabel, documentTypeLabel, formatFileSize, identityDocumentTypes, isDocumentUploaded, latestIdentityDocuments, validateIdentityDocumentFile, type IdentityDocumentType } from "../../utils/documents";
@@ -103,7 +107,8 @@ function DocumentCard({ type, document, state, onUpload, onDownload, downloadErr
         </div>
       ) : null}
       {document ? (
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
+          <PrivateDocumentPreview label={label} load={()=>downloadResidentDocument(document.id)}/>
           <Button type="button" variant="secondary" className="w-full rounded-full sm:w-auto" onClick={() => onDownload(document)}>
             Download {label}
           </Button>
@@ -138,6 +143,10 @@ function DocumentCard({ type, document, state, onUpload, onDownload, downloadErr
 }
 
 export function DocumentsPage() {
+  const [query]=useSearchParams();
+  const recordId=Number(query.get("record")??0);
+  const [linkedDocument,setLinkedDocument]=useState<ResidentDocument|null>(null);
+  useEffect(()=>{setLinkedDocument(null);if(recordId>0)void apiRequest<{ok:true;data:ResidentDocument}>(`/resident/me/documents/${recordId}`).then(r=>setLinkedDocument(r.data)).catch(()=>{});},[recordId]);
   const [documents, setDocuments] = useState<ResidentDocument[]>([]);
   const [profile, setProfile] = useState<ResidentProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -202,6 +211,7 @@ export function DocumentsPage() {
     }
   }
 
+  useRecordFocus(!isLoading && (!recordId || Boolean(linkedDocument)));
   if (isLoading) return <LoadingState label="Loading documents" />;
   if (error) {
     return <ErrorState title="Documents unavailable" message={error} onRetry={() => void load()} />;
@@ -210,10 +220,11 @@ export function DocumentsPage() {
   return (
     <>
       <PageHeader title="Documents" description="Upload required identity documents for your application." />
+      {linkedDocument && !Object.values(identityDocuments).some(d=>d?.id===linkedDocument.id) ? <Card className="mb-5" data-record-id={linkedDocument.id} tabIndex={-1}><h2 className="font-bold">Previous {documentTypeLabel(linkedDocument.document_type)}</h2><p className="mt-2 text-sm">{linkedDocument.original_filename} · {linkedDocument.status}</p>{linkedDocument.rejection_reason ? <p className="mt-2 text-sm">{linkedDocument.rejection_reason}</p> : null}<PrivateDocumentPreview label={documentTypeLabel(linkedDocument.document_type)} load={()=>downloadResidentDocument(linkedDocument.id)}/></Card> : null}
       <RequirementSummary documents={identityDocuments} requiredTypes={requiredTypes} />
       <div className="grid gap-5 lg:grid-cols-2">
         {requiredTypes.map((type) => (
-          <DocumentCard key={type} type={type} document={identityDocuments[type]} state={uploadState[type]} onUpload={(docType, file) => void handleUpload(docType, file)} onDownload={(doc) => void handleDownload(doc)} downloadError={downloadError} />
+          <div key={type} data-record-id={identityDocuments[type]?.id} tabIndex={-1}><DocumentCard type={type} document={identityDocuments[type]} state={uploadState[type]} onUpload={(docType, file) => void handleUpload(docType, file)} onDownload={(doc) => void handleDownload(doc)} downloadError={downloadError} /></div>
         ))}
       </div>
     </>

@@ -16,11 +16,12 @@ export interface NextAction {
 }
 
 function latestApplication(applications: ResidentApplication[]) {
-  return [...applications].sort((a, b) => b.id - a.id)[0] ?? null;
+  const active=applications.filter(a=>["draft","submitted","under_review","corrections_required","approved"].includes(a.status));
+  return [...(active.length?active:applications)].sort((a,b)=>b.id-a.id)[0]??null;
 }
 
 function latestBooking(bookings: ResidentBooking[]) {
-  return [...bookings].sort((a, b) => b.id - a.id)[0] ?? null;
+  return [...bookings].filter(b=>["pending","confirmed"].includes(b.status)).sort((a, b) => b.id - a.id)[0] ?? null;
 }
 
 function isStudentProfile(data: DashboardData) {
@@ -62,6 +63,9 @@ export function buildJourney(data: DashboardData): JourneyStage[] {
 export function nextAction(data: DashboardData): NextAction {
   const app = latestApplication(data.applications);
   const booking = latestBooking(data.bookings);
+  if(booking?.status==='pending' && !data.paymentSummary?.confirmationRequirementMet){
+    return {label:'Review Agreement',description:'Your accommodation agreement is ready. Review its terms and payment requirements.',href:`/booking?record=${booking.id}`};
+  }
   if (!hasRequiredIdentityDocuments(data)) {
     const missing = missingDocumentLabels(data);
     const target = missing.length === 1 ? missing[0] : "required documents";
@@ -71,7 +75,7 @@ export function nextAction(data: DashboardData): NextAction {
   if (app.status === "draft") return { label: "Continue your draft application", description: "Review and submit your draft application.", href: "/application" };
   if (app.status === "submitted" || app.status === "under_review") return { label: "Wait for application review", description: "Kissmet staff will review your submitted application.", href: "/application" };
   if (app.status === "rejected") return { label: "Review your application decision", description: "Check the application area for the latest decision information.", href: "/application" };
-  if (app.status === "approved" && !booking) return { label: "Continue to booking", description: "Approval makes you eligible for booking. It does not assign a room or complete payment.", href: "/booking" };
+  if (app.status === "approved" && !booking) return { label: "Await your accommodation agreement", description: "Your application is approved. Management will prepare your agreement; no new payment is available yet.", href: "/booking" };
   if (booking?.status === "pending" && data.paymentSummary?.confirmationRequirementMet) return { label: "Await booking confirmation", description: "Payment requirement is met. Booking confirmation remains a staff action.", href: "/booking" };
   if (booking?.status === "pending") return { label: "Review your booking and payment requirements", description: "A pending booking requires payment verification before confirmation.", href: "/payments" };
   if (booking?.status === "confirmed" && !data.allocation) return { label: "Wait for room assignment", description: "Your booking is confirmed. Room assignment will appear after allocation.", href: "/room" };

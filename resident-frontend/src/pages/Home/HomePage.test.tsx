@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderResidentApp, residentUser, seedResidentToken } from "../../testUtils";
@@ -76,6 +76,7 @@ describe("resident home dashboard", () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.unstubAllGlobals();
   });
 
@@ -141,7 +142,7 @@ describe("resident home dashboard", () => {
     mockDashboard({ documents: documentSet, applications: [{ id: 3, application_number: "KSM-APP-0003", status: "approved" }] });
     render(renderResidentApp(["/home"]));
 
-    expect(await screen.findByText("Continue to booking")).toBeInTheDocument();
+    expect(await screen.findByText("Await your accommodation agreement")).toBeInTheDocument();
   });
 
   it("shows pending booking and does not treat submitted payment as verified", async () => {
@@ -168,7 +169,7 @@ describe("resident home dashboard", () => {
     });
     render(renderResidentApp(["/home"]));
 
-    expect(await screen.findByText("Review your booking and payment requirements")).toBeInTheDocument();
+    expect(await screen.findByText("Review Agreement")).toBeInTheDocument();
     expect(screen.getAllByText("GHS 1,200.00").length).toBeGreaterThan(0);
     expect(screen.getByText("GHS 400.00")).toBeInTheDocument();
     expect(screen.getByText("GHS 800.00")).toBeInTheDocument();

@@ -132,6 +132,8 @@ export interface ResidentPayment {
 }
 
 export interface ResidentPaymentSummary {
+  newPaymentEligible?: boolean;
+  paymentEligibilityReason?: string | null;
   bookingId: number;
   bookingNumber: string;
   bookingStatus: BookingStatus;

@@ -9,6 +9,7 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { fetchResidentAllocation, fetchResidentAllocations, fetchResidentBookings } from "../../api/resident";
+import { useRecordFocus } from "../../hooks/useRecordFocus";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import type { ResidentAllocation, ResidentBooking } from "../../types/resident";
 import { bookingAmount, currentBooking, latestBooking, pricedRoomLabel } from "../../utils/booking";
@@ -50,7 +51,7 @@ function noAllocationMessage(booking: ResidentBooking | null, latest: ResidentBo
 
 function HistoryCard({ allocation }: { allocation: ResidentAllocation }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div data-record-id={allocation.id} tabIndex={-1} className="rounded-xl border border-border bg-white p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-text-primary">{allocationRoom(allocation)}</p>
@@ -72,6 +73,7 @@ export function RoomPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   usePageTitle("My Room");
+  useRecordFocus(!isLoading);
 
   async function load() {
     setIsLoading(true);
@@ -107,7 +109,7 @@ export function RoomPage() {
 
       {data.allocation ? (
         <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <Card>
+          <Card data-record-id={data.allocation.id} tabIndex={-1}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1 text-sm font-semibold text-text-secondary">

@@ -6,7 +6,6 @@ import { Card } from "../../components/common/Card";
 import { Detail } from "../../components/common/Detail";
 import { ErrorState } from "../../components/common/ErrorState";
 import { FormField } from "../../components/common/FormField";
-import { InfoHelp } from "../../components/common/InfoHelp";
 import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -117,21 +116,6 @@ export function ProfilePage() {
             </div>
           </Card>
 
-          <Card>
-            <h2 className="text-lg font-bold text-text-primary">Personal</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Detail
-                label="Kissmet resident code"
-                value={profile.resident_code}
-                help={
-                  <InfoHelp label="About resident code">
-                    Your Kissmet resident code identifies your portal account. It is assigned by Kissmet and is not editable here.
-                  </InfoHelp>
-                }
-              />
-            </div>
-          </Card>
-
           {(profile.resident_kind ?? "student") === "non_student" ? (
             <Card>
               <h2 className="text-lg font-bold text-text-primary">Institution</h2>
@@ -139,14 +123,13 @@ export function ProfilePage() {
                 <Detail label="Institution" value="Other" />
                 <Detail label="Identifier" value="Ghana Card Number" />
               </div>
-              <p className="mt-3 text-sm text-text-secondary">Other residents use Ghana Card Number as their identifier. Student ID is not required. Ghana Card document upload remains required.</p>
+              <p className="mt-3 text-sm text-text-secondary">Use your Ghana Card number to sign in.</p>
             </Card>
           ) : (
             <Card>
               <h2 className="text-lg font-bold text-text-primary">Institution</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Detail label="Institution" value={profile.institution_name} />
-                <Detail label="Institution code" value={profile.institution_code} />
                 <Detail label="Student ID / School Number" value={profile.student_id} />
               </div>
             </Card>
@@ -164,7 +147,7 @@ export function ProfilePage() {
 
         <Card>
           <h2 className="text-lg font-bold text-text-primary">Edit profile</h2>
-          <p className="mt-1 text-[13px] text-text-secondary">Name, email, and accommodation gender. Gender is not collected at registration.</p>
+          <p className="mt-1 text-[13px] text-text-secondary">Keep your contact details up to date. Verified identity changes may require management review.</p>
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
             <FormField label="First name" name="firstName" autoComplete="given-name" value={form.firstName} onChange={(event) => { const value = event.currentTarget.value; setForm((current) => ({ ...current, firstName: value })); }} disabled={isSaving} />
             <FormField label="Middle name" name="middleName" autoComplete="additional-name" value={form.middleName} onChange={(event) => { const value = event.currentTarget.value; setForm((current) => ({ ...current, middleName: value })); }} disabled={isSaving} />

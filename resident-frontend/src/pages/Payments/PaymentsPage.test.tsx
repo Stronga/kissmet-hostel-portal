@@ -8,6 +8,7 @@ function json(body: unknown, status = 200) {
 }
 
 const summary = {
+  newPaymentEligible: true,
   bookingId: 1,
   bookingNumber: "KSM-BKG-0001",
   bookingStatus: "pending",
@@ -51,6 +52,7 @@ interface MockState {
   failCreate?: boolean;
   failSubmit?: boolean;
   failSlip?: boolean;
+  instructions?: unknown[];
 }
 
 function mockPayments(state: MockState = {}) {
@@ -62,6 +64,7 @@ function mockPayments(state: MockState = {}) {
     let body: unknown = init?.body;
     if (typeof init?.body === "string") body = JSON.parse(init.body);
     requests.push({ url, method, body });
+    if(url.endsWith("/resident/me/payment-instructions"))return json({data:state.instructions??["mobile_money","cash","bank_transfer"].map(method=>({method,title:"Synthetic instructions",instructions:"Synthetic local instructions"}))});
     if (url.endsWith("/auth/me")) return json({ user: residentUser });
     if (url.endsWith("/resident/me/payments/summary")) {
       if (state.failSummary) return json({ error: "Payments unavailable" }, 500);
@@ -101,6 +104,19 @@ describe("resident payments", () => {
     vi.restoreAllMocks();
   });
 
+  it("offers only enabled configured methods and prevents submission when none exist",async()=>{
+    seedResidentToken();const requests=mockPayments({instructions:[]});render(renderResidentApp(["/payments"]));
+    const submit=await screen.findByRole("button",{name:"Record external payment"});expect(submit).toBeDisabled();
+    expect(screen.queryByRole("option",{name:"Mobile Money"})).not.toBeInTheDocument();
+    expect(requests.filter(r=>r.method==="POST"&&r.url.endsWith("/resident/me/payments"))).toHaveLength(0);
+  });
+  it("separates current payments from historical booking groups without transferring balances",async()=>{
+    seedResidentToken();mockPayments({payments:[payments[0],{...payments[1],id:20,booking_id:20,booking_number:"OLD-BOOKING",payment_reference:"OLD-PAY"}]});render(renderResidentApp(["/payments"]));
+    const current=(await screen.findByRole("heading",{name:"Current booking payments"})).closest("section")!;
+    const history=screen.getByRole("heading",{name:"Historical booking payments"}).closest("section")!;
+    expect(within(current).getByText("KSM-PAY-0001")).toBeInTheDocument();expect(within(current).queryByText("OLD-PAY")).not.toBeInTheDocument();
+    expect(within(history).getByText("OLD-PAY")).toBeInTheDocument();expect(within(history).getByRole("heading",{name:"OLD-BOOKING"})).toBeInTheDocument();
+  });
   it("protects /payments", async () => {
     vi.stubGlobal("fetch", vi.fn(() => json({ error: "Unauthorized" }, 401)));
     render(renderResidentApp(["/payments"]));
@@ -124,7 +140,7 @@ describe("resident payments", () => {
 
     expect(await screen.findByText("No current booking")).toBeInTheDocument();
     expect(screen.getByText("Payment cannot be made until a current booking exists.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Create payment record" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record external payment" })).not.toBeInTheDocument();
   });
 
   it("shows resident-safe summary and part-payment totals", async () => {
@@ -132,7 +148,7 @@ describe("resident payments", () => {
     mockPayments({ payments, receipts });
     render(renderResidentApp(["/payments"]));
 
-    expect(await screen.findByText("KSM-BKG-0001")).toBeInTheDocument();
+    expect(await screen.findByRole("heading",{name:"KSM-BKG-0001"})).toBeInTheDocument();
     expect(screen.getByText(/Payment requirement: Full Payment/)).toBeInTheDocument();
     expect(screen.getAllByText("GHS 2,500.00").length).toBeGreaterThan(0); // accommodation
     expect(screen.getAllByText("GHS 500.00").length).toBeGreaterThan(0); // maintenance / submitted
@@ -149,10 +165,10 @@ describe("resident payments", () => {
     const requests = mockPayments({ payments: [] });
     render(renderResidentApp(["/payments"]));
 
-    await screen.findByText("KSM-BKG-0001");
+    await screen.findByRole("heading",{name:"KSM-BKG-0001"});
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "750");
     await userEvent.selectOptions(screen.getByLabelText("Payment method"), "mobile_money");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
 
     expect(await screen.findByText("KSM-PAY-0009")).toBeInTheDocument();
     const create = requests.find((request) => request.url.endsWith("/resident/me/payments") && request.method === "POST");
@@ -166,19 +182,19 @@ describe("resident payments", () => {
     const requests = mockPayments({ failCreate: true });
     render(renderResidentApp(["/payments"]));
 
-    await screen.findByText("KSM-BKG-0001");
+    await screen.findByRole("heading",{name:"KSM-BKG-0001"});
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "0");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Enter an amount greater than zero.")).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText("Amount in GHS"));
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "2500");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Payment amount cannot exceed the outstanding balance.")).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText("Amount in GHS"));
     await userEvent.type(screen.getByLabelText("Amount in GHS"), "750");
-    await userEvent.click(screen.getByRole("button", { name: "Create payment record" }));
+    await userEvent.click(screen.getByRole("button", { name: "Record external payment" }));
     expect(await screen.findByText("Payment would exceed booking total")).toBeInTheDocument();
     expect(requests.filter((request) => request.method === "POST")).toHaveLength(1);
   });
@@ -326,7 +342,7 @@ describe("resident payments", () => {
     mockPayments({ payments, receipts, failRefunds: true });
     render(renderResidentApp(["/payments"]));
 
-    expect(await screen.findByText("KSM-BKG-0001")).toBeInTheDocument();
+    expect(await screen.findByRole("heading",{name:"KSM-BKG-0001"})).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Refunds and credit notes/ })).not.toBeInTheDocument();
   });
 });

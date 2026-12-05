@@ -1,3 +1,4 @@
+import { NotificationCentre, ResidentNotificationProvider } from "./NotificationCentre";
 import { ArrowRight, Headset, LogOut, UserRound } from "lucide-react";
 import kissmetSidebarLogoAvif from "../../assets/kissmet-sidebar-logo.avif";
 import kissmetSidebarLogoWebp from "../../assets/kissmet-sidebar-logo.webp";
@@ -73,7 +74,7 @@ export function ResidentShell() {
   const statusText = chromeStatus ? statusLabel(chromeStatus) : null;
 
   return (
-    <div className="min-h-screen bg-background pb-24 xl:pb-0">
+    <ResidentNotificationProvider><div className="min-h-screen bg-background pb-24 xl:pb-0">
       {/* Mobile/tablet keeps the existing top brand bar. Desktop replaces it with the sidebar Kissmet mark. */}
       <ResidentHeader displayName={user?.displayName} onLogout={handleLogout} />
 
@@ -136,6 +137,7 @@ export function ResidentShell() {
         <main className="min-w-0 overflow-x-clip xl:overflow-y-visible xl:px-10 xl:pb-10 xl:pt-6">
           {/* Desktop user actions — intentional lightweight containers */}
           <div className="mb-6 hidden items-center justify-end gap-2.5 xl:flex">
+            <NotificationCentre/>
             {initials ? (
               <span
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d6eae5] bg-[#ebf8f5] text-sm font-semibold text-primary shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
@@ -175,6 +177,6 @@ export function ResidentShell() {
         onLogout={handleLogout}
         allowedHrefs={allowedHrefs}
       />
-    </div>
+    </div></ResidentNotificationProvider>
   );
 }

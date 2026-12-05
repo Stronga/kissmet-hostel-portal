@@ -9,6 +9,7 @@ import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { createResidentMaintenance, fetchResidentMaintenance } from "../../api/resident";
+import { useRecordFocus } from "../../hooks/useRecordFocus";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import type { MaintenanceCategory, MaintenancePriority, ResidentMaintenanceRequest } from "../../types/resident";
 import { formatDateTime } from "../../utils/format";
@@ -16,7 +17,7 @@ import { maintenanceCategories, maintenanceCategoryLabel, maintenanceLocation, m
 
 function RequestCard({ request }: { request: ResidentMaintenanceRequest }) {
   return (
-    <article className="rounded-xl border border-border bg-white p-4">
+    <article data-record-id={request.id} tabIndex={-1} className="rounded-xl border border-border bg-white p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="break-words text-sm font-semibold text-primary">{request.request_number}</p>
@@ -56,6 +57,7 @@ export function MaintenancePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const inFlight = useRef(false);
   usePageTitle("Maintenance");
+  useRecordFocus(!isLoading);
 
   async function load() {
     setIsLoading(true);
