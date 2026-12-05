@@ -93,3 +93,49 @@ describe("CORS credentials", () => {
     expect(res.headers.get("Access-Control-Allow-Credentials")).toBeNull();
   });
 });
+
+describe("staging payment-instruction PUT preflight", () => {
+  function preflight(origin: string) {
+    return new Request("https://staging-api.kissmetgroup.org/admin/payment-instructions/cash", {
+      method: "OPTIONS",
+      headers: {
+        Origin: origin,
+        "Access-Control-Request-Method": "PUT",
+        "Access-Control-Request-Headers": "authorization,content-type"
+      }
+    });
+  }
+
+  it("permits the authenticated browser PUT method for an exact trusted staging origin", async () => {
+    const origin = "https://kissmet-admin-staging.pages.dev";
+    const { app, env } = appWith({ APP_ENV: "staging", ADMIN_ALLOWED_ORIGINS: origin });
+    const response = await app.fetch(preflight(origin), env);
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(response.headers.get("Access-Control-Allow-Credentials")).toBe("true");
+    expect(response.headers.get("Access-Control-Allow-Methods")?.split(",")).toContain("PUT");
+    expect(response.headers.get("Access-Control-Allow-Methods")?.split(",")).not.toContain("DELETE");
+    expect(response.headers.get("Access-Control-Allow-Headers")).toBe("Authorization, Content-Type");
+    expect(response.headers.get("Vary")).toBe("Origin");
+  });
+
+  it("does not grant an untrusted origin a PUT preflight or credentialed response", async () => {
+    const { app, env } = appWith({ APP_ENV: "staging", ADMIN_ALLOWED_ORIGINS: "https://kissmet-admin-staging.pages.dev" });
+    const response = await app.fetch(preflight("https://untrusted.example"), env);
+    expect(response.status).toBe(204);
+    for (const name of ["Access-Control-Allow-Origin", "Access-Control-Allow-Credentials", "Access-Control-Allow-Methods", "Access-Control-Allow-Headers"]) {
+      expect(response.headers.get(name)).toBeNull();
+    }
+  });
+
+  it.each([
+    { APP_ENV: "production" as const, origin: "https://admin.kissmetgroup.org" },
+    { APP_ENV: "local" as const, origin: "http://localhost:5173" }
+  ])("preserves the existing method contract for $APP_ENV", async ({ APP_ENV, origin }) => {
+    const { app, env } = appWith({ APP_ENV });
+    const response = await app.fetch(preflight(origin), env);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    expect(response.headers.get("Access-Control-Allow-Credentials")).toBe("true");
+    expect(response.headers.get("Access-Control-Allow-Methods")).toBe("GET,POST,PATCH,OPTIONS");
+  });
+});
