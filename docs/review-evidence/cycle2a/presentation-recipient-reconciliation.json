@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-06T08:41:10.925516+00:00",
+  "original_stop_preserved": true,
+  "original_error": "AssertionError; exact failing assertion not instrumented",
+  "new_version": "f3d0ccba-141c-49b2-b2de-5d5eb2d12817",
+  "new_version_source": "api",
+  "created_utc": "2026-12-06T08:36:52.247572Z",
+  "source_and_resource_metadata_equal": true,
+  "interpretation": "Version created during single-recipient secret PUT; duplicate check precedes PUT; no subsequent secret write performed",
+  "recipient_count_submitted": 1,
+  "preexisting_recipient_matches_required": 0,
+  "provider": "mock",
+  "sms_sent": 0
+}

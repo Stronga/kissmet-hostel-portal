@@ -1,5 +1,9 @@
 # Cycle 2A — final repository and staging release review
 
+> CURRENT CLOSEOUT (6 December 2026): Management presentation complete; staging SMS restored to mock, completed demonstration records preserved. [Post-demonstration backlog and outstanding production gates](POST_DEMONSTRATION_BACKLOG.md) supersede historical active-window readiness statements. No new development or production execution is authorized. STR2-001–009 remain reserved.
+
+> CURRENT STAGING DEMO STATE (5 December 2026, UTC−4): [final readiness and exact deployed evidence](MANAGEMENT_DEMO_FINAL_READINESS.md). Core synthetic walkthrough PASS after explicitly approved PR55 deployment; maintenance reopened and SMS mock. This supersedes earlier staging hold states only for completed approved scopes. Unsuccessful direct SMS tests, negative Access authentication UNVERIFIED, original failed checks and hardware limitations remain preserved. Production remains unauthorized.
+
 > CURRENT AUTHORIZATION RESULTS (4 December 2026): [13/13 approved live staging GET checks PASS](CYCLE_2A_LIVE_AUTHORIZATION_RESULTS.md), including Reception role/permission denials and both owner/cross-owner application pairs. Normal owner-operated Reception onboarding is complete; fixtures accepted. Earlier statements that testing/onboarding is unauthorized or blocked are historical and superseded for this exact completed scope. Stop for owner review; release NO-GO, G1–G7 NOT AUTHORIZED, PRs #47–#51 draft. Candidate-window repetition remains required.
 
 

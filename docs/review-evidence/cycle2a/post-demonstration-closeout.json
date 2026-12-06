@@ -1,0 +1,134 @@
+{
+  "status": "CLOSED_MOCK_VERIFIED",
+  "created_utc": "2026-12-06T08:41:10.925516+00:00",
+  "deadline_utc": "2026-12-07T08:41:10Z",
+  "max_messages": 5,
+  "recipient_count": 1,
+  "messages_sent_by_operator": 0,
+  "reserved_operator_actions": [],
+  "source_commit": "56fcadea7011d77b3154686639381d450c8ef79a",
+  "scope": "Actual Resident portal registration/login only; no automatic retries",
+  "budget_enforcement": "Operator controlled; recipient and expiry enforced by Worker",
+  "activated_utc": "2026-12-06T08:41:46.824715+00:00",
+  "worker_version": "def82f3f-6f8f-41f2-bf2a-ba6151562d03",
+  "configuration_verified": true,
+  "source_unchanged": true,
+  "preliminary_sms_sent": 0,
+  "preservation": {
+    "residents": {
+      "rows": 4,
+      "unchanged": true
+    },
+    "applications": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "bookings": {
+      "rows": 3,
+      "unchanged": true
+    },
+    "payments": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "receipts": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "allocations": {
+      "rows": 1,
+      "unchanged": true
+    },
+    "documents": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "rooms": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "beds": {
+      "rows": 10,
+      "unchanged": true
+    },
+    "room_types": {
+      "rows": 1,
+      "unchanged": true
+    },
+    "staff": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "roles": {
+      "rows": 5,
+      "unchanged": true
+    }
+  },
+  "preservation_verified_utc": "2026-12-06T08:42:14.912112+00:00",
+  "closed_utc": "2026-12-06T08:49:36.731881+00:00",
+  "mock_worker_version": "03cd8750-9cc7-4411-b51c-b03c738d4f27",
+  "audit_counts": [],
+  "otp_counts": [],
+  "new_resident_count": 0,
+  "delivery_classification": "No requests observed in renewed window; no delivery claimed",
+  "sms_messages_consumed_observed": 0,
+  "provider_billing_or_carrier_dlr": "Not independently queried",
+  "live_sending_disabled": true,
+  "post_demonstration_preservation": {
+    "residents": {
+      "rows": 4,
+      "unchanged": true
+    },
+    "applications": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "bookings": {
+      "rows": 3,
+      "unchanged": true
+    },
+    "payments": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "receipts": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "allocations": {
+      "rows": 1,
+      "unchanged": true
+    },
+    "documents": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "rooms": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "beds": {
+      "rows": 10,
+      "unchanged": true
+    },
+    "room_types": {
+      "rows": 1,
+      "unchanged": true
+    },
+    "staff": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "roles": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "d1_migrations": {
+      "rows": 32,
+      "unchanged": true
+    }
+  },
+  "verified_utc": "2026-12-06T08:51:05.384551+00:00",
+  "local_controller_stopped": true,
+  "private_recipient_form_stopped": true
+}
