@@ -1,5 +1,7 @@
 # Management demo — rate-card allocation correction
 
+> RESOLVED FOR APPROVED STAGING SCOPE: PR55 was subsequently approved, merged and deployed with fresh backup/restoration and preservation checks. Allocation 1 now links only resident 4/booking 3 to bed 10/room 5. See [final readiness and evidence](MANAGEMENT_DEMO_FINAL_READINESS.md). The safety stop and proposed-stage statements below remain historical evidence.
+
 ## Observed result and safety stop
 
 The deployed document correction at `0563e47bde8503fa797f2fbe3ac8f0e2ec227f12` successfully completed Ghana document 5 verification, including its durable decision, notification and service audit. Student document 4's earlier false conflict and missing service audit remain a separate preserved incident. Application 5 (`KSM-APP-0005`) was approved through the supported Admin workflow.

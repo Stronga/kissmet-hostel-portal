@@ -1,0 +1,194 @@
+{
+  "utc": "2026-12-06T02:44:20.077078+00:00",
+  "status": "CORE_SYNTHETIC_STAGING_WALKTHROUGH_PASS",
+  "source_commit": "56fcadea7011d77b3154686639381d450c8ef79a",
+  "worker_version": "ca303fc3-fac4-4b7b-b0cf-6216b73afa81",
+  "main_ci": "https://github.com/Stronga/kissmet-hostel-portal/actions/runs/47598997998",
+  "backup_restoration": "PASS",
+  "backup_sha256": "a492c0f6f5af1e3245c3997bf160fab4341065da105675e986baaccecc0f3127",
+  "maintenance": false,
+  "maintenance_generation": 12,
+  "sms": "mock",
+  "allocation": {
+    "id": 1,
+    "resident_id": 4,
+    "booking_id": 3,
+    "bed_id": 10,
+    "status": "active",
+    "starts_on": "2026-09-01",
+    "ends_on": "2027-08-31"
+  },
+  "authorized_room_id": 5,
+  "protected_tables": {
+    "d1_migrations": {
+      "rows": 32,
+      "unchanged": true
+    },
+    "roles": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "staff": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "residents": {
+      "protected_rows": 3,
+      "unchanged": true
+    },
+    "rooms": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "beds": {
+      "rows": 10,
+      "unchanged": true
+    },
+    "payments": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "receipts": {
+      "rows": 2,
+      "unchanged": true
+    },
+    "documents": {
+      "rows": 5,
+      "unchanged": true
+    },
+    "bookings": {
+      "rows": 3,
+      "unchanged": true
+    },
+    "applications": {
+      "protected_rows": 4,
+      "unchanged": true
+    },
+    "room_types": {
+      "rows": 1,
+      "unchanged": true
+    },
+    "payment_instructions": {
+      "rows": 1,
+      "unchanged": true
+    }
+  },
+  "changed_tables": {
+    "residents": {
+      "before": 4,
+      "after": 4
+    },
+    "audit_logs": {
+      "before": 175,
+      "after": 177
+    },
+    "allocations": {
+      "before": 0,
+      "after": 1
+    },
+    "staff_tasks": {
+      "before": 5,
+      "after": 5
+    },
+    "deployment_maintenance": {
+      "before": 1,
+      "after": 1
+    },
+    "resident_notifications": {
+      "before": 7,
+      "after": 8
+    },
+    "resident_notification_events": {
+      "before": 7,
+      "after": 8
+    }
+  },
+  "financial_minor": {
+    "all_period_obligations": 301000,
+    "verified_payments": 200000,
+    "outstanding": 101000,
+    "demo_obligation": 100000,
+    "demo_verified": 100000,
+    "demo_balance": 0
+  },
+  "occupancy": {
+    "active_allocations": 1,
+    "beds": 10,
+    "open_beds": 9,
+    "percent": 10
+  },
+  "receipt": {
+    "id": 2,
+    "number": "KSM-RCP-0002",
+    "resident_view": "PASS",
+    "download": "PASS",
+    "format": "Branded printable HTML",
+    "sha256": "adadf4500a316c4b4cc39e557869a9caa840c9208a49ab30b4cf479986cf5f7e",
+    "bytes": 1819
+  },
+  "notifications": [
+    {
+      "event_key": "document_decision:4:1",
+      "subject_type": "document",
+      "subject_id": 4,
+      "href": "/documents?record=4",
+      "read_at": "2026-12-06T02:41:03.375Z"
+    },
+    {
+      "event_key": "document_decision:5:1",
+      "subject_type": "document",
+      "subject_id": 5,
+      "href": "/documents?record=5",
+      "read_at": "2026-12-06T02:41:02.345Z"
+    },
+    {
+      "event_key": "application_decision:5:1",
+      "subject_type": "application",
+      "subject_id": 5,
+      "href": "/application?record=5",
+      "read_at": "2026-12-06T02:41:01.202Z"
+    },
+    {
+      "event_key": "agreement_ready:3",
+      "subject_type": "booking",
+      "subject_id": 3,
+      "href": "/booking?record=3",
+      "read_at": "2026-12-06T02:40:57.059Z"
+    },
+    {
+      "event_key": "payment_verified:2:1",
+      "subject_type": "payment",
+      "subject_id": 2,
+      "href": "/payments?record=2",
+      "read_at": "2026-12-06T02:40:43.251Z"
+    },
+    {
+      "event_key": "receipt_issued:2",
+      "subject_type": "receipt",
+      "subject_id": 2,
+      "href": "/payments?receipt=2",
+      "read_at": "2026-12-06T02:40:14.934Z"
+    },
+    {
+      "event_key": "booking_confirmation:3:1",
+      "subject_type": "booking",
+      "subject_id": 3,
+      "href": "/booking?record=3",
+      "read_at": "2026-12-06T02:40:34.455Z"
+    },
+    {
+      "event_key": "room_allocated:1",
+      "subject_type": "allocation",
+      "subject_id": 1,
+      "href": "/room?record=1",
+      "read_at": "2026-12-06T02:40:25.723Z"
+    }
+  ],
+  "notification_context_actions": "8/8 PASS; read metadata only",
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "schema_and_migration_ledger_unchanged": true,
+  "physical_internet_hardware": "NOT VERIFIED; connector not configured",
+  "direct_reviewer_sms": "UNVERIFIED; two failed direct tests preserved, second HTTP403; no additional send",
+  "no_production_operations": true
+}

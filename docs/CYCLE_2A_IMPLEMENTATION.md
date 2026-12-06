@@ -1,5 +1,7 @@
 # Correction Cycle 2A — implementation and review evidence
 
+> CURRENT STAGING DEMO STATE (5 December 2026, UTC−4): [final readiness, walkthrough and preserved evidence](MANAGEMENT_DEMO_FINAL_READINESS.md). Approved PR55 is merged/deployed at `56fcadea7011d77b3154686639381d450c8ef79a`; core synthetic workflow, receipt download, allocation and eight notification actions PASS. Staging reopened; SMS mock; protected records and financial history preserved. Earlier holds/authorization statements below remain historical. Live reviewer SMS and hardware verification remain unresolved; production is not authorized. STR2-001–009 remain reserved.
+
 > CURRENT AUTHORIZATION RESULTS (4 December 2026): [13/13 approved live staging GET checks PASS](CYCLE_2A_LIVE_AUTHORIZATION_RESULTS.md), including Reception role/permission denials and both owner/cross-owner application pairs. Normal owner-operated Reception onboarding is complete; fixtures accepted. Earlier statements that testing/onboarding is unauthorized or blocked are historical and superseded for this exact completed scope. Stop for owner review; release NO-GO, G1–G7 NOT AUTHORIZED, PRs #47–#51 draft. Candidate-window repetition remains required.
 
 
