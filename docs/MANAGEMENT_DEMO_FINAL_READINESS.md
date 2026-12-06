@@ -1,5 +1,18 @@
 # Management demonstration — final staging readiness
 
+## Current SMS override — 6 December 2026
+
+The owner accepted working portal delivery and deferred the separate temporary helper failure. The renewed portal-only window supersedes historical mock-only statements below while active. Worker `def82f3f-6f8f-41f2-bf2a-ba6151562d03` retains accepted PR55 code. KISSMET sender, one privately confirmed consenting phone, five additional operator-controlled messages, no preliminary sends. Deadline: **7 December 2026 08:41:10 UTC (04:41:10 UTC−4)**. All 12 checked demonstration tables remain unchanged after activation. Existing Arkesel key preserved without reading/replacing it; no production changes.
+
+Recipient and expiry restrictions are enforced in the Worker. Five messages is an operator-controlled allowance, not a durable server quota. The local deadline/completion controller is armed to restore mock using the current PR55 bundle. Expiry blocks sending even if the controller is unavailable; actual mock restoration still requires verification. No automatic retries or background notification SMS are authorized.
+
+1. Open the restricted Resident portal with the existing approved Access session. Register using only the privately confirmed phone and synthetic details. Request one OTP (message 1), read the newest handset code privately and complete verification. Do not create an accommodation application or alter the completed demo records.
+2. Sign out of the Resident application. Log in with that same phone, requesting one OTP (message 2). Enter the handset code privately and confirm the correct test dashboard.
+3. Reserve the remaining three messages for explicit operator actions. Each resend consumes another message. Record requests/outcomes without secrets. Stop on uncertain delivery or safety failure; no automatic retries.
+4. Restore mock immediately after the presentation, at five messages, at expiry or on material safety failure, whichever occurs first. Tell the operator when the presentation is finished.
+
+The private recipient form's original AssertionError stop remains preserved. A new secret-update version appeared during submission; source and resource metadata matched the prior version. The single-recipient PUT follows a zero-existing-Resident check. No repeat secret write was performed. The exact failed assertion was not instrumented and remains unproven.
+
 Verified 5 December 2026 (UTC−4), with machine evidence timestamps retained in UTC. This report supersedes earlier demo safety-hold states for the completed scopes below; it does not erase their evidence or authorize production.
 
 **GO for a controlled, authenticated walkthrough of the completed synthetic accommodation journey. Live SMS, unrestricted remote-reviewer onboarding and physical internet hardware remain outside that readiness verdict.** SMS is mock; maintenance is safely reopened (generation 12). No production changes were made.
