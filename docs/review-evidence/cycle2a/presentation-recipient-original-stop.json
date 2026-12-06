@@ -1,0 +1,7 @@
+{
+  "utc": "2026-12-06T08:36:51.613411+00:00",
+  "status": "STOPPED_NO_ACTIVATION",
+  "recipient_values_retained": false,
+  "messages_sent": 0,
+  "error_type": "AssertionError"
+}

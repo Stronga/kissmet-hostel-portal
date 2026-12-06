@@ -1,6 +1,8 @@
 # Management demonstration — final staging readiness
 
-## Current SMS override — 6 December 2026
+## Closed SMS window — historical activation evidence
+
+**Presentation complete. SMS restored to mock at 08:48:57 UTC on 6 December.** Current Worker `03cd8750-9cc7-4411-b51c-b03c738d4f27`; code unchanged, live sending disabled. Zero OTP requests observed in the renewed window; no new delivery success claimed. All 13 checked business/configuration-ledger tables preserved. See [post-demonstration closeout, prioritized backlog and production gates](POST_DEMONSTRATION_BACKLOG.md). All activation instructions below are historical and do not authorize another window.
 
 The owner accepted working portal delivery and deferred the separate temporary helper failure. The renewed portal-only window supersedes historical mock-only statements below while active. Worker `def82f3f-6f8f-41f2-bf2a-ba6151562d03` retains accepted PR55 code. KISSMET sender, one privately confirmed consenting phone, five additional operator-controlled messages, no preliminary sends. Deadline: **7 December 2026 08:41:10 UTC (04:41:10 UTC−4)**. All 12 checked demonstration tables remain unchanged after activation. Existing Arkesel key preserved without reading/replacing it; no production changes.
 
@@ -73,7 +75,7 @@ Keep authentication secrets private. Do not create more accounts, reset credenti
 
 ## Remaining findings and separate work
 
-The owner accepted the controlled staging demonstration milestone and prioritized the [immediate Arkesel 403 investigation and renewed activation proposal](ARKESEL_403_INVESTIGATION.md). This investigation proceeds before the management presentation, without changing the accepted accommodation/payment/receipt/allocation implementation. SMS remains mock until the cause is identified/corrected and a renewed controlled window is approved.
+The owner accepted the controlled staging demonstration milestone and prioritized the [immediate Arkesel 403 investigation and renewed activation proposal](ARKESEL_403_INVESTIGATION.md). The owner subsequently deferred the temporary helper failure, accepted actual portal delivery and authorized a renewed window. That window is now closed with mock restoration verified; no further sends are authorized.
 
 - **SMS:** earlier owner handset registration/login tests succeeded. Two later direct reviewer tests did not establish delivery; the second returned HTTP403. Both attempts remain preserved, with no automatic retries or additional messages. Mock restoration was independently verified. A read-only unauthenticated provider balance probe returned HTTP401 JSON; that does not identify the cause of the sending-key HTTP403. Provider sending permissions, gateway/sender status and any key restrictions require private Arkesel account inspection. Do not claim bad phone, wrong key, insufficient balance or carrier failure without evidence. No further message is authorized by this report.
 - **Hardware:** internet connector is Not configured; physical Pi/MikroTik enforcement is NOT VERIFIED. Resident internet entitlement remains unactivated. No hardware operation or integration activation occurred.

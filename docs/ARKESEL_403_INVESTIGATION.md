@@ -1,5 +1,7 @@
 # Arkesel HTTP 403 — immediate investigation
 
+> CLOSEOUT (6 December 2026): Presentation complete; renewed portal-only window closed and mock independently verified. Zero OTP requests observed during that window. Earlier successful handset tests and separate helper failures remain preserved. See [post-demonstration review](POST_DEMONSTRATION_BACKLOG.md). No further send or helper investigation is authorized.
+
 > OWNER UPDATE (6 December 2026): Actual portal registration/login live delivery is accepted as demonstrated. The temporary local helper's HTTP403 is a separate unresolved issue, now deferred by explicit owner instruction. Do not modify the working portal integration to resolve that helper. The owner has authorized a new staging-only, portal-only window of up to five additional operator-controlled messages, one privately confirmed consenting test phone, maximum 24 hours, KISSMET, no automatic retries and prompt mock fallback. This supersedes the unapproved two-message proposal below. Activation remains subject to fresh configuration, recipient, expiry and budget checks; this note is not evidence that activation has occurred. Accepted accommodation/payment/receipt/allocation records must remain unchanged.
 
 6 December 2026. Investigation only: no SMS sends/retries, activation, key changes, gateway changes, deployments, migrations or business-record changes are authorized by this document. Preserve the accepted demonstration milestone, current source `56fcadea7011d77b3154686639381d450c8ef79a`, mock SMS and inactive hardware integration.
