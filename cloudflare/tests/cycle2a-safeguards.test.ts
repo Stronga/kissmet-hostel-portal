@@ -102,6 +102,44 @@ const payment = {
 };
 
 describe("STR2-027,056–059 agreement-dependent payment safeguards", () => {
+  it("allocates a room-independent rate-card agreement without legacy room rates and preserves its financial snapshot", async () => {
+    const { raw, admin } = await setup();
+    run(raw, "INSERT INTO rate_cards(id,lease_period_id,occupancy_capacity,rate_code,amount_minor,currency,status) VALUES(1,1,1,'SYN-SINGLE',100000,'GHS','active')");
+    run(raw, "INSERT INTO rooms(id,room_code,capacity,gender_policy,status) VALUES(1,'SYN-SINGLE',1,'any','available'),(2,'SYN-DOUBLE',2,'any','available'),(3,'SYN-FEMALE',1,'female','available')");
+    run(raw, "INSERT INTO beds(id,room_id,bed_code,label,status) VALUES(1,1,'SYN-1','One','available'),(2,2,'SYN-2','Two','available'),(3,3,'SYN-3','Three','available')");
+    await admin.updateIdentityDocumentStatus(manager, 2, "verified");
+    await admin.updateApplicationStatus(manager, 2, "approved");
+    const result = await admin.createBookingFromRateCard(manager, { applicationId: 2, leasePeriodId: 1, occupancyCapacity: 1, maintenanceFeeMinor: 1000 });
+    const bookingId = Number(result.booking.id);
+    await expect(admin.availabilityForAgreement(bookingId, "2026-12-01", "2027-06-30")).rejects.toThrow(/not eligible/);
+    run(raw, "UPDATE bookings SET status='confirmed' WHERE id=?", [bookingId]);
+    expect(all(raw, "SELECT id FROM room_rates")).toHaveLength(0);
+    const before = get(raw, "SELECT * FROM bookings WHERE id=?", [bookingId]);
+    expect(await admin.availabilityForAgreement(bookingId, "2026-12-01", "2027-06-30"))
+      .toEqual([expect.objectContaining({ bed_id: 1, room_id: 1, capacity: 1, amount_minor: 100000, currency: "GHS" })]);
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 2, startsOn: "2026-12-01", endsOn: "2027-06-30" })).rejects.toThrow(/capacity differs/);
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 3, startsOn: "2026-12-01", endsOn: "2027-06-30" })).rejects.toThrow();
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 1, startsOn: "2025-12-01", endsOn: "2027-06-30" })).rejects.toThrow(/before agreement/);
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 1, startsOn: "2026-12-01", endsOn: "2100-01-01" })).rejects.toThrow(/after agreement/);
+    expect(all(raw, "SELECT id FROM allocations")).toHaveLength(0);
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 1, startsOn: "2026-12-01", endsOn: "2027-06-30" }))
+      .resolves.toMatchObject({ resident_id: 2, booking_id: bookingId, bed_id: 1, status: "active" });
+    expect(await admin.availabilityForAgreement(bookingId, "2026-12-01", "2027-06-30")).toEqual([]);
+    await expect(admin.createAllocation(manager, { bookingId, bedId: 1, startsOn: "2026-12-01", endsOn: "2027-06-30" })).rejects.toThrow();
+    expect(get(raw, "SELECT * FROM bookings WHERE id=?", [bookingId])).toEqual(before);
+    expect(all(raw, "SELECT id FROM allocations")).toHaveLength(1);
+    raw.close();
+  });
+  it("does not treat an unpriced legacy booking as a room-independent rate-card agreement", async () => {
+    const { raw, admin } = await setup();
+    run(raw, "UPDATE bookings SET status='confirmed' WHERE id=1");
+    await expect(admin.availabilityForAgreement(1, "2026-12-01", "2027-06-30")).rejects.toThrow("Booking has no approved room");
+    run(raw, "INSERT INTO rooms(id,room_code,capacity,gender_policy,status) VALUES(1,'SYN-LEGACY',1,'any','available')");
+    run(raw, "INSERT INTO beds(id,room_id,bed_code,label,status) VALUES(1,1,'SYN-LEGACY-1','One','available')");
+    await expect(admin.createAllocation(manager, { bookingId: 1, bedId: 1, startsOn: "2026-12-01", endsOn: "2027-06-30" })).rejects.toThrow(/Destination room rate differs/);
+    expect(all(raw, "SELECT id FROM allocations")).toHaveLength(0);
+    raw.close();
+  });
   it("creates a priced agreement without selecting or allocating a physical room", async () => {
     const { raw, admin } = await setup();
     run(

@@ -107,6 +107,14 @@ export function dayBeforeIsoDate(isoDate: string): string {
 
 const occupyingAllocationStatuses = ["active", "transferred", "ended"] as const;
 
+/** A snapshotted rate-card agreement can select its physical room at allocation. */
+function unassignedAgreementOccupancy(booking: Record<string, unknown>): number | null {
+  const occupancy = Number(booking.approved_occupancy_capacity);
+  return booking.priced_room_id == null && booking.lease_period_id != null
+    && booking.pricing_rate_card_id != null && isRateCardOccupancyCapacity(occupancy)
+    ? occupancy : null;
+}
+
 export class AdminService {
   constructor(
     private readonly repo: AdminRepository,
@@ -2252,14 +2260,15 @@ export class AdminService {
     const booking = await this.get("bookings", bookingId) as Record<string, unknown> | null;
     if (!booking) throw new Error("Booking not found");
     if (booking.status !== "confirmed") throw new Error("Booking is not eligible for allocation");
-    if (!booking.priced_room_id) throw new Error("Booking has no approved room");
+    const occupancy = unassignedAgreementOccupancy(booking);
+    if (!booking.priced_room_id && occupancy == null) throw new Error("Booking has no approved room");
     if (!startsOn) throw new Error("Allocation start date is required");
     const resolvedEnds = endsOn === undefined ? null : endsOn;
     if (resolvedEnds != null && resolvedEnds !== "" && startsOn > resolvedEnds) throw new Error("Invalid allocation dates: starts_on must be <= ends_on");
 
     const resident = await this.repo.first<{ gender: string | null }>("SELECT gender FROM residents WHERE id = ?", booking.resident_id);
     const eligibleGender = restrictedRoomGender(resident?.gender ?? null);
-    const roomId = Number(booking.priced_room_id);
+    const roomId = booking.priced_room_id == null ? null : Number(booking.priced_room_id);
     const ignoreId = ignoreAllocationId ?? 0;
 
     const rows = await this.repo.all(`
@@ -2270,7 +2279,7 @@ export class AdminService {
       FROM beds b
       JOIN rooms r ON r.id = b.room_id
       JOIN bookings bk ON bk.id = ?
-      WHERE b.room_id = ?
+      WHERE ((? IS NOT NULL AND b.room_id = ?) OR (? IS NOT NULL AND r.capacity = ?))
         AND r.status = 'available'
         AND b.status = 'available'
         AND ${genderEligibleRoomSql("r")}
@@ -2286,7 +2295,7 @@ export class AdminService {
             )
         )
       ORDER BY b.label
-    `, bookingId, roomId, eligibleGender, ignoreId, startsOn, resolvedEnds, resolvedEnds, resolvedEnds);
+    `, bookingId, roomId, roomId, occupancy, occupancy, eligibleGender, ignoreId, startsOn, resolvedEnds, resolvedEnds, resolvedEnds);
     return rows.results ?? [];
   }
 
@@ -3693,8 +3702,8 @@ export class AdminService {
       if (endsOn > agreementEnd) throw new Error("Allocation ends after agreement period");
     }
 
-    const bed = await this.repo.first<{ id: number; status: string; room_id: number; room_status: string; gender_policy: string; gender: string | null }>(`
-      SELECT b.id, b.status, b.room_id, r.status AS room_status, r.gender_policy, res.gender
+    const bed = await this.repo.first<{ id: number; status: string; room_id: number; room_status: string; capacity: number; gender_policy: string; gender: string | null }>(`
+      SELECT b.id, b.status, b.room_id, r.status AS room_status, r.capacity, r.gender_policy, res.gender
       FROM beds b
       JOIN rooms r ON r.id = b.room_id
       JOIN residents res ON res.id = ?
@@ -3721,6 +3730,10 @@ export class AdminService {
       );
       if (!destinationRate || Number(destinationRate.amount_minor) !== Number(booking.total_amount_minor) || destinationRate.currency !== booking.currency) {
         throw new Error("Destination room rate differs from booking financial basis");
+      }
+    } else if (unassignedAgreementOccupancy(booking) != null) {
+      if (Number(bed.capacity) !== unassignedAgreementOccupancy(booking)) {
+        throw new Error("Destination room capacity differs from approved occupancy");
       }
     } else if (pricedRoomId == null) {
       // Legacy bookings without priced_room_id: require matching active room_rate when session present.
