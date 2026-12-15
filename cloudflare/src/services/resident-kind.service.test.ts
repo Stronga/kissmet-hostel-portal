@@ -66,6 +66,24 @@ class AdminRepo {
   async allocateApplicationNumber() {
     return `KSM-APP-${String(this.nextApp++).padStart(4, "0")}`;
   }
+  async batch(statements: Array<{ sql: string; binds: unknown[] }>) {
+    const snapshot = structuredClone(this.rows);
+    try {
+      const results = [];
+      let lastId: unknown;
+      for (const { sql, binds } of statements) {
+        const values = sql.includes("last_insert_rowid()") ? [lastId, ...binds] : binds;
+        const result = await this.run(sql, ...values);
+        lastId = result.meta.last_row_id;
+        results.push(result);
+      }
+      return results;
+    } catch (error) {
+      this.rows = snapshot;
+      throw error;
+    }
+  }
+
   async run(sql: string, ...binds: unknown[]) {
     if (sql.startsWith("INSERT INTO users")) {
       const id = this.rows.users.length + 1;

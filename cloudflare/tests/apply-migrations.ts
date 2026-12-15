@@ -108,7 +108,7 @@ export function createSqlJsD1(db: Database): D1Database {
         const rows = all<Record<string, unknown>>(db, sql, binds as Array<string | number | null>);
         return { results: rows as T[], success: true };
       },
-      async run() {
+      run() {
         const before = get<{ n: number }>(db, "SELECT total_changes() AS n")!.n;
         run(db, sql, binds as Array<string | number | null>);
         // D1 reports total changes, including writes performed by triggers.
@@ -140,12 +140,14 @@ export function createSqlJsD1(db: Database): D1Database {
     },
     // D1 serialises writes and runs each batch as one transaction. Mirror both so two
     // overlapping refunds cannot both pass the refundable check.
-    batch: (statements: Array<{ run(): Promise<unknown> }>) => {
+    batch: (statements: Array<{ run(): unknown }>) => {
       const next = queue.then(async () => {
         db.run("BEGIN");
         try {
           const results = [];
-          for (const statement of statements) results.push(await statement.run());
+          // Execute the whole transaction without yielding: another request cannot
+          // run an audit/sequence write between dependent batch statements on D1.
+          for (const statement of statements) results.push(statement.run());
           db.run("COMMIT");
           return results;
         } catch (error) {

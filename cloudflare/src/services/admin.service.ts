@@ -1778,21 +1778,22 @@ export class AdminService {
 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const residentCode = await this.repo.allocateResidentCode();
-      const user = await this.repo.run("INSERT INTO users (email, phone, display_name, user_type, status) VALUES (?, ?, ?, 'resident', 'active')", data.email ?? null, data.phone ?? null, data.displayName);
       try {
-        const res = await this.repo.run(
-          "INSERT INTO residents (user_id, institution_id, resident_code, student_id, first_name, last_name, gender, status, resident_kind, ghana_card_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-          user.meta.last_row_id,
-          institutionId,
-          residentCode,
-          studentId,
-          data.firstName,
-          data.lastName,
-          data.gender ?? null,
-          data.status ?? "applicant",
-          kindRaw,
-          ghanaCardNumber
-        );
+        // D1 executes a batch sequentially in one SQLite transaction. Keep the
+        // dependent insert in that transaction: uniqueness races must roll back
+        // the new user too, not leave an orphan after a rejected registration.
+        const [, res] = await this.repo.batch([
+          {
+            sql: "INSERT INTO users (email, phone, display_name, user_type, status) VALUES (?, ?, ?, 'resident', 'active')",
+            binds: [data.email ?? null, data.phone ?? null, data.displayName],
+          },
+          {
+            sql: "INSERT INTO residents (user_id, institution_id, resident_code, student_id, first_name, last_name, gender, status, resident_kind, ghana_card_number) VALUES (last_insert_rowid(), ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            binds: [institutionId, residentCode, studentId, data.firstName,
+              data.lastName, data.gender ?? null, data.status ?? "applicant",
+              kindRaw, ghanaCardNumber],
+          },
+        ]);
         // Never put Ghana Card number in audit metadata.
         await this.repo.audit(actor.id, actor.staffId, "admin.resident.create", "resident", res.meta.last_row_id, {
           residentCode,
