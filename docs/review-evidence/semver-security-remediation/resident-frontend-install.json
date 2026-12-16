@@ -1,0 +1,20 @@
+{
+  "package": "resident-frontend",
+  "mode": "install",
+  "started_utc": "2026-12-16T08:09:03.985545+00:00",
+  "ended_utc": "2026-12-16T08:12:52.291532+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ]
+}

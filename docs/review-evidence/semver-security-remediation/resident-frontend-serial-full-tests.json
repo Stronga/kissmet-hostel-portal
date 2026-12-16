@@ -1,0 +1,965 @@
+{
+  "package": "resident-frontend",
+  "started_utc": "2026-12-16T08:22:49.334217+00:00",
+  "ended_utc": "2026-12-16T08:26:07.396771+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 56,
+  "numPassedTestSuites": 56,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 198,
+  "numPassedTests": 198,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "resident-frontend\\tests\\apiBaseUrl.build.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is unset",
+          "status": "passed"
+        },
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is http localhost",
+          "status": "passed"
+        },
+        {
+          "name": "production vite build guard succeeds a production build with an absolute https API URL",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\api\\client.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "apiRequest credentials sends credentials include so Access cookies can ride with Bearer auth",
+          "status": "passed"
+        },
+        {
+          "name": "apiRequest credentials sends credentials include on downloads",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\auth\\AuthContext.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident auth provider restores a valid resident session from GET /auth/me",
+          "status": "passed"
+        },
+        {
+          "name": "resident auth provider clears auth state on 401 and shows a session-expired login message",
+          "status": "passed"
+        },
+        {
+          "name": "resident auth provider rejects a non-resident authenticated user safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident auth provider calls logout, clears the resident token, and redirects",
+          "status": "passed"
+        },
+        {
+          "name": "resident auth provider renders reusable loading and API error states",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\components\\MaintenanceNotice.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "release maintenance notice replaces interactive content during maintenance and restores it when the freeze clears",
+          "status": "passed"
+        },
+        {
+          "name": "release maintenance notice reacts to the explicit API maintenance event without manufacturing a freeze on network failure",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\config\\apiBaseUrl.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "isProductionMode is true only for production",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test falls back to localhost:8787 when unset in development",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test falls back to localhost:8787 when unset in test",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test keeps an explicit dev URL, including http localhost",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production accepts an absolute https URL",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects missing",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects empty",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects whitespace",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects relative",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects protocol-relative",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects not a URL",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects http (not https)",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects localhost http",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects localhost https",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 127.0.0.1 https",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 127.0.0.1 http",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects IPv6 loopback",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 0.0.0.0",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects *.localhost",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard does not run during dev serve or non-production builds",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard fails a production build when the URL is missing or invalid",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard allows a production build with a valid https URL",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\routes\\AppRoutes.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident routes renders the app",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes redirects unauthenticated / to /login",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes redirects authenticated / to /home",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes redirects protected routes when unauthenticated",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes renders the protected resident shell for a valid resident session",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes renders expected mobile primary navigation items",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes renders desktop navigation correctly",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes does not fabricate resident workflow data on Home",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes shows the resident name supplied by auth context",
+          "status": "passed"
+        },
+        {
+          "name": "resident routes opens the mobile More menu with secondary resident routes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\utils\\errors.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "safeAuthError maps delivery failure without calling it an incorrect OTP",
+          "status": "passed"
+        },
+        {
+          "name": "safeAuthError preserves expired OTP mapping for Invalid or expired OTP",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\utils\\format.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident format utilities formats GHS minor units without floating point inputs",
+          "status": "passed"
+        },
+        {
+          "name": "resident format utilities formats readable date/time values",
+          "status": "passed"
+        },
+        {
+          "name": "resident format utilities returns unavailable for missing or invalid dates",
+          "status": "passed"
+        },
+        {
+          "name": "resident format utilities creates readable status labels without changing backend values",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\components\\common\\EmptyState.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "EmptyState renders title and message without action by default",
+          "status": "passed"
+        },
+        {
+          "name": "EmptyState renders an optional next-action link",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\components\\common\\ErrorState.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ErrorState renders message without retry by default",
+          "status": "passed"
+        },
+        {
+          "name": "ErrorState invokes optional retry handler",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\components\\common\\InfoHelp.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "InfoHelp opens on click, closes on Escape, and keeps content out of the way until opened",
+          "status": "passed"
+        },
+        {
+          "name": "InfoHelp closes when clicking outside",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\components\\layout\\MobileNav.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "MobileNav marks More button active on a More-menu route",
+          "status": "passed"
+        },
+        {
+          "name": "MobileNav applies active styles to open More menu links",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Announcements\\AnnouncementsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident announcements protects /announcements",
+          "status": "passed"
+        },
+        {
+          "name": "resident announcements shows loading, retryable error, and empty states",
+          "status": "passed"
+        },
+        {
+          "name": "resident announcements shows published resident and all-audience announcements with severity labels",
+          "status": "passed"
+        },
+        {
+          "name": "resident announcements loads detail through the resident endpoint and fails hidden detail safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident announcements does not display staff IDs audit metadata or internal targeting",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Application\\ApplicationPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident application workflow protects /application",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow shows loading and retryable errors",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow shows no-application state and starts a draft without caller-owned identifiers",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow handles duplicate active application creation failure",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow displays draft readiness and blocks submit until missing requirements are complete",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow submits a ready draft after confirmation and prevents duplicate submission",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow handles backend submission failure without locally changing status",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow shows submitted under review approved rejected and archived lifecycle states safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow shows neutral rejected fallback when no resident-safe reason exists",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow renders timeline only from real timestamps",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow does not invent an academic session for Calendar Year / Short-Term when none is active",
+          "status": "passed"
+        },
+        {
+          "name": "resident application workflow supports Calendar Year and Short-Term accommodation selectors without inventing academic sessions",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Booking\\BookingPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident booking protects /booking",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows loading and retryable error states",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking explains no booking before and after application approval without creating booking",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking displays pending booking details from captured booking amount",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking does not label priced room as actual room assignment",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows confirmed booking without assuming allocation",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows active allocation separately when present",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows payment stage without fake verified totals or admin payment calls",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows payment attention even for confirmed bookings",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows cancelled expired completed and archived bookings in history",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking keeps captured total stable even if mock current rate differs",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking navigates to payments from pending booking",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows calendar year and short-term agreements without requiring academic session",
+          "status": "passed"
+        },
+        {
+          "name": "resident booking shows prior agreement context and no resident lifecycle mutation controls",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Documents\\DocumentsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident documents protects /documents",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents shows loading and retryable error states",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents shows empty required document cards without view links or storage data",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents displays uploaded Student Card and Ghana Card metadata and statuses",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents shows rejected state with resident-safe reason and neutral fallback",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents downloads an uploaded document through the resident content endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents uploads Student Card with authenticated multipart form data and refreshes the list",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents uploads Ghana Card and prevents duplicate upload submission while in progress",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents rejects unsupported and oversized files client-side",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents shows backend upload failure",
+          "status": "passed"
+        },
+        {
+          "name": "resident documents requires Ghana Card only for Other residents",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Enquiry\\EnquiryPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "EnquiryPage posts a public enquiry and shows the reference without sending a message",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Home\\HomePage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident home dashboard renders authenticated resident identity and journey from real mocked API state",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows loading and retryable error states",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard handles partial dashboard failures without losing profile",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard sets next action for missing documents",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard sets next action for one missing identity document",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard sets next action for draft application",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows submitted and under-review application states",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows approved application progression before booking",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows pending booking and does not treat submitted payment as verified",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard does not auto-confirm a pending booking when the payment requirement is met",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows confirmed booking progression as verified-payment-compatible state",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard does not invent a room without active allocation",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows active allocation as assigned state",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard shows latest communication from real resident endpoints without changing journey state",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard keeps core dashboard available when communication loading fails",
+          "status": "passed"
+        },
+        {
+          "name": "resident home dashboard links document next action to the real documents page",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Home\\InternetAccessCard.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Home Internet Access card shows no-access messaging when internet is not activated",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card renders active card with 2 of 3 and connection instructions",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card shows limit message at 3 of 3",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card shows suspended state without unsuspend controls",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card shows pending/failed setup message without connector errors",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card shows temporarily unavailable when live count cannot load",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card locks Refresh while a sessions request is in flight",
+          "status": "passed"
+        },
+        {
+          "name": "Home Internet Access card preserves mobile home shell with internet card present",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Login\\LoginPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident login and OTP authentication loads institutions on the login page",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication validates required institution and student ID",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication requests login OTP and passes login context to verification",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication offers Other and requests OTP with Ghana Card Number",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication shows a safe login OTP request failure",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication blocks duplicate login OTP submission while pending",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication shows invalid and expired OTP messages safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication verifies login OTP, stores token, and redirects home",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication resends login OTP through the backend request endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication fails safely when verification context is missing after refresh",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication redirects public auth routes to home when already authenticated",
+          "status": "passed"
+        },
+        {
+          "name": "resident login and OTP authentication rejects a non-resident auth result during OTP verification",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication renders the registration form and loads institutions",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication validates required registration fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication requests registration OTP and passes registration context to verification",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication shows registration OTP request failure",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication verifies registration OTP, creates a session, and redirects home",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration OTP authentication resends registration OTP with the preserved registration payload",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Maintenance\\MaintenancePage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident maintenance protects /maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance shows loading and retryable error states",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance shows empty active and history states",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance creates a request with backend-generated number and no ownership fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance validates required title and handles backend failures",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance prevents duplicate submissions while a request is in flight",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance separates active and historical statuses with safe fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance shows room and bed labels from request history, not current allocation",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance does not expose staff workflow mutation actions",
+          "status": "passed"
+        },
+        {
+          "name": "resident maintenance links from My Room report action without creating a request automatically",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Messages\\MessagesPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident messages protects /messages",
+          "status": "passed"
+        },
+        {
+          "name": "resident messages shows loading, retryable error, and empty inbox states",
+          "status": "passed"
+        },
+        {
+          "name": "resident messages shows delivered messages chronologically and keeps unread counts real",
+          "status": "passed"
+        },
+        {
+          "name": "resident messages loads detail and marks only the selected resident delivery read",
+          "status": "passed"
+        },
+        {
+          "name": "resident messages does not mark read messages again and handles hidden detail failure safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident messages uses send-time delivery records and does not expose recipients or target internals",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Payments\\PaymentsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident payments offers only enabled configured methods and prevents submission when none exist",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments separates current payments from historical booking groups without transferring balances",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments protects /payments",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows loading and retryable errors",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows no booking state without payment creation",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows resident-safe summary and part-payment totals",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments creates payment with backend-generated reference and no resident-owned identifiers",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments blocks invalid and oversized payment amounts and handles backend creation errors",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments uploads private payment slip with FormData and does not expose storage URLs",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments handles slip validation and upload failure",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments submits pending payment after confirmation without showing verified",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows submitted verified rejected refunded cancelled and archived status labels",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows confirmed booking payment attention as valid",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments displays issued and voided receipts without issue or void actions",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows full payment requirement with accommodation, maintenance, obligation and balance",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows partial payment authorized arrangement as read-only",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments shows read-only refunds and credit notes without staff actions",
+          "status": "passed"
+        },
+        {
+          "name": "resident payments keeps payments visible when refund history fails to load",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Profile\\ProfilePage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident profile is protected by the resident auth route",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile renders real resident identity and safe fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile handles missing optional phone and email safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile updates only backend-supported profile fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile validates editable profile fields for usability",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile shows Other institution path without Student ID requirements",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Register\\RegisterPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident registration Institution/Other boundary enables Other registration with Ghana Card Number and no fake institution row",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration Institution/Other boundary asks for Student ID when a listed institution is selected",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Room\\RoomPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident my room protects /room",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room shows loading and retryable error states",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room shows no booking no-allocation state without fake room data",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room explains pending booking without using priced room as assigned room",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room explains confirmed booking with no allocation",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room handles cancelled and expired bookings as no active assignment",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room displays active room bed session booking and start date from allocation only",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room keeps priced room distinct from assigned room",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room shows payment attention separately while keeping active allocation visible",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room shows previous allocations only in history",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room does not expose allocation mutation or arbitrary resident targeting",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room navigates to booking without duplicating allocation management",
+          "status": "passed"
+        },
+        {
+          "name": "resident my room shows CY allocation with null academic session safely",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

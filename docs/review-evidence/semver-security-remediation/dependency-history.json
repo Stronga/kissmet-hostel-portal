@@ -1,0 +1,42 @@
+[
+  {
+    "workspace": "admin-frontend",
+    "history": [
+      {
+        "commit": "56fcadea7011d77b3154686639381d450c8ef79a",
+        "semver": "6.3.1",
+        "lock_git_blob": "d0eb47a925ba05b9860b7ef466aa8254b4a5411c"
+      },
+      {
+        "commit": "68c45383a9751aa70eabb1eea04e819a111ea89f",
+        "semver": "6.3.1",
+        "lock_git_blob": "d0eb47a925ba05b9860b7ef466aa8254b4a5411c"
+      },
+      {
+        "commit": "2f56968707c05beaa8c234c3d24990bad5e82f60",
+        "semver": "6.3.1",
+        "lock_git_blob": "d0eb47a925ba05b9860b7ef466aa8254b4a5411c"
+      }
+    ]
+  },
+  {
+    "workspace": "resident-frontend",
+    "history": [
+      {
+        "commit": "56fcadea7011d77b3154686639381d450c8ef79a",
+        "semver": "6.3.1",
+        "lock_git_blob": "59c7f8025ce0bd91170fd529d64c4959327fa288"
+      },
+      {
+        "commit": "68c45383a9751aa70eabb1eea04e819a111ea89f",
+        "semver": "6.3.1",
+        "lock_git_blob": "59c7f8025ce0bd91170fd529d64c4959327fa288"
+      },
+      {
+        "commit": "2f56968707c05beaa8c234c3d24990bad5e82f60",
+        "semver": "6.3.1",
+        "lock_git_blob": "59c7f8025ce0bd91170fd529d64c4959327fa288"
+      }
+    ]
+  }
+]

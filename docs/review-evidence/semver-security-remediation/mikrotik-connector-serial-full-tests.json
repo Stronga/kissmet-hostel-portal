@@ -1,0 +1,1541 @@
+{
+  "package": "mikrotik-connector",
+  "started_utc": "2026-12-16T08:17:10.119605+00:00",
+  "ended_utc": "2026-12-16T08:17:28.868153+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 51,
+  "numPassedTestSuites": 51,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 369,
+  "numPassedTests": 349,
+  "numFailedTests": 0,
+  "numPendingTests": 20,
+  "files": [
+    {
+      "name": "mikrotik-connector\\tests\\api.mock.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "mock API: safety preconditions builds through the P0 factory without loading the real RouterOS client",
+          "status": "passed"
+        },
+        {
+          "name": "GET /health (process liveness) is public, does not touch RouterOS, and leaks no config",
+          "status": "passed"
+        },
+        {
+          "name": "GET /health (process liveness) generates a correlation id when none is supplied",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/health (deep health) returns mock router identity without host, port or secrets",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/health (deep health) maps a mock failure to 503 with a fixed, sanitised message",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/ensureResidentProfile creates Kissmet-Residents with shared-users=3 on a fresh router",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/ensureResidentProfile is idempotent: second call returns the same profile and creates nothing",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/ensureResidentProfile never modifies the RouterOS default profile (repeated calls)",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/ensureResidentProfile does not create a default profile when the router has none",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/ensureResidentProfile refuses (409) to alter a conflicting Kissmet-Residents profile",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username creates a user on Kissmet-Residents with the default comment, and the password never leaves the mock",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username stores a custom comment",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username auto-ensures the resident profile before creating the user",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username duplicate create is idempotent: 200, created=false, no duplicate, existing password kept",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username refuses to create a user (409) when Kissmet-Residents conflicts",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username GET returns the user without password fields",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username GET unknown user returns 404 not_found",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users and GET /v1/users/:username there is no list-all-users route: GET /v1/users is 404",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users/:username/disable and /enable disable then enable flips the flag and both are idempotent",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users/:username/disable and /enable disable does not alter password or profile",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users/:username/reset-password applies the new password in the mock and echoes neither password",
+          "status": "passed"
+        },
+        {
+          "name": "POST /v1/users/:username/reset-password rejects missing or empty password with 400 and leaves the old one",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/users/:username/sessions and POST /disconnect lists only the requested user's active sessions",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/users/:username/sessions and POST /disconnect returns an empty list when the user has no sessions",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/users/:username/sessions and POST /disconnect disconnect removes all of the user's sessions and leaves other users alone",
+          "status": "passed"
+        },
+        {
+          "name": "GET /v1/users/:username/sessions and POST /disconnect disconnect with no sessions is a successful no-op",
+          "status": "passed"
+        },
+        {
+          "name": "DELETE /v1/users/:username removes the user, password and sessions",
+          "status": "passed"
+        },
+        {
+          "name": "DELETE /v1/users/:username leaves the resident and default profiles in place",
+          "status": "passed"
+        },
+        {
+          "name": "missing users disable on a missing user returns 404 not_found",
+          "status": "passed"
+        },
+        {
+          "name": "missing users enable on a missing user returns 404 not_found",
+          "status": "passed"
+        },
+        {
+          "name": "missing users reset-password on a missing user returns 404 not_found",
+          "status": "passed"
+        },
+        {
+          "name": "missing users DELETE on a missing user is an idempotent 200 (not 404) \u2014 current behaviour",
+          "status": "passed"
+        },
+        {
+          "name": "missing users sessions on a missing user returns 200 [] (not 404) \u2014 current behaviour",
+          "status": "passed"
+        },
+        {
+          "name": "missing users disconnect on a missing user returns 200 disconnected=0 (not 404) \u2014 current behaviour",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family GET /v1/health (deep health) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/ensureResidentProfile (ensure profile) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family GET /v1/users/KSM-RES-0420 (get user) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/users (create user) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/users/KSM-RES-0420/disable (disable) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/users/KSM-RES-0420/enable (enable) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/users/KSM-RES-0420/reset-password (reset password) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family DELETE /v1/users/KSM-RES-0420 (delete) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family GET /v1/users/KSM-RES-0420/sessions (sessions) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family POST /v1/users/KSM-RES-0420/disconnect (disconnect) rejects all bad credentials with 401 and no side effects",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family rejects ?secret= in the query string even with a valid Bearer header",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family rejects ?token= in the query string even with a valid Bearer header",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family rejects ?Authorization= in the query string even with a valid Bearer header",
+          "status": "passed"
+        },
+        {
+          "name": "authentication on every /v1 route family rejects query-string secret without a header too",
+          "status": "passed"
+        },
+        {
+          "name": "input validation POST /v1/users requires username and password (400)",
+          "status": "passed"
+        },
+        {
+          "name": "input validation POST /v1/users with an empty body is 400",
+          "status": "passed"
+        },
+        {
+          "name": "input validation malformed JSON is 400 invalid_json and nothing is created",
+          "status": "passed"
+        },
+        {
+          "name": "input validation SECURITY F2: JSON null / non-object bodies are 400 invalid_body with a fixed message (no TypeError text)",
+          "status": "passed"
+        },
+        {
+          "name": "input validation SECURITY F3: malformed JSON never echoes the body (leakypassword9)",
+          "status": "passed"
+        },
+        {
+          "name": "input validation SECURITY F3: malformed JSON variants with secret-like content never echo any of it",
+          "status": "passed"
+        },
+        {
+          "name": "input validation SECURITY F1: non-string username/password types are rejected with 400 and nothing is created",
+          "status": "passed"
+        },
+        {
+          "name": "input validation SECURITY F1b: the connector enforces the Worker's KSM-RES- format (admin etc. rejected, never reach RouterOS)",
+          "status": "passed"
+        },
+        {
+          "name": "body size limit 413 when Content-Length exceeds MAX_BODY_BYTES, before the body is parsed",
+          "status": "passed"
+        },
+        {
+          "name": "body size limit 413 when the actual body exceeds the limit even without a Content-Length header",
+          "status": "passed"
+        },
+        {
+          "name": "body size limit a body exactly at the limit is accepted",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/ensureResidentProfile (ensure profile) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping GET /v1/users/KSM-RES-0420 (get user) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/users (create user) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/users/KSM-RES-0420/disable (disable) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/users/KSM-RES-0420/enable (enable) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/users/KSM-RES-0420/reset-password (reset password) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping DELETE /v1/users/KSM-RES-0420 (delete) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping GET /v1/users/KSM-RES-0420/sessions (sessions) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping POST /v1/users/KSM-RES-0420/disconnect (disconnect) \u2192 503 unavailable with a fixed message",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping deep health \u2192 503 with no host/credential detail",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping SECURITY F2: an unexpected (non-RouterOS) error is 500 internal_error with only a correlation id",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping a failure mid-create leaves no partial user behind",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS failure mapping errors are logged without passwords or the connector secret",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) returns 429 after RATE_LIMIT_MAX requests in the window",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) does not rate-limit public /health",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: unauthenticated requests do not consume the authenticated budget",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: rotating spoofed X-Forwarded-For / X-Real-IP / CF-Connecting-IP never yields a fresh bucket (TRUST_PROXY off)",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: spoofed headers cannot reset the failed-auth lockout either",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: after AUTH_FAIL_RATE_LIMIT_MAX failures the key is locked out for the window, even with the right secret",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: an unauthenticated flood from one socket does not block a valid client on another socket",
+          "status": "passed"
+        },
+        {
+          "name": "rate limiting (deterministic, in-process) SECURITY F4: buckets are keyed by the socket address (getConnInfo)",
+          "status": "passed"
+        },
+        {
+          "name": "TRUST_PROXY (opt-in, for cloudflared / local reverse proxy) defaults to off and rejects unsupported values at startup",
+          "status": "passed"
+        },
+        {
+          "name": "TRUST_PROXY (opt-in, for cloudflared / local reverse proxy) off: everything from 127.0.0.1 shares one bucket (documented cloudflared trade-off)",
+          "status": "passed"
+        },
+        {
+          "name": "TRUST_PROXY (opt-in, for cloudflared / local reverse proxy) on: keys by CF-Connecting-IP, so an attacker's failures do not lock out the Worker",
+          "status": "passed"
+        },
+        {
+          "name": "TRUST_PROXY (opt-in, for cloudflared / local reverse proxy) on: without CF-Connecting-IP uses the RIGHT-MOST X-Forwarded-For hop (client-prepended hops are ignored)",
+          "status": "passed"
+        },
+        {
+          "name": "TRUST_PROXY (opt-in, for cloudflared / local reverse proxy) on: non-IP header values are ignored and fall back to the socket address",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\app.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "connector HTTP API rejects missing bearer auth",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API rejects wrong bearer auth",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API rejects secret in query string",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API process health works without auth and without RouterOS",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API authenticated deep health returns redacted RouterOS info",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API deep health maps RouterOS unavailable to 503 without secrets",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API ensures profile with auth",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API maps profile conflict to 409",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API creates, enables, disables, resets, lists sessions, and disconnects",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API maps missing user to 404",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API rejects oversized JSON bodies",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API unknown authenticated route returns 404",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API sets correlation id header",
+          "status": "passed"
+        },
+        {
+          "name": "loadConfig production gates requires CONNECTOR_SECRET",
+          "status": "passed"
+        },
+        {
+          "name": "loadConfig production gates rejects short secrets in production",
+          "status": "passed"
+        },
+        {
+          "name": "loadConfig production gates rejects missing RouterOS password in production",
+          "status": "passed"
+        },
+        {
+          "name": "loadConfig production gates loads local mode with defaults",
+          "status": "passed"
+        },
+        {
+          "name": "log redaction redacts secret-bearing keys and bearer values",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\auth-bypass.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass every protected route returns 401 without auth, for every method",
+          "status": "passed"
+        },
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass encoded, doubled, trailing and dot-segment variants under /v1 still return 401",
+          "status": "passed"
+        },
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass wrong or malformed credentials are rejected on encoded-line-terminator paths",
+          "status": "passed"
+        },
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass unknown /v1 paths are 401 (auth runs before not-found), including encoded line terminators",
+          "status": "passed"
+        },
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass variants that leave /v1 never reach a handler (404 Unknown route, no RouterOS call)",
+          "status": "passed"
+        },
+        {
+          "name": "connector wildcard auth middleware \u2014 no bypass sanity: the same variants with a valid token reach auth-protected behaviour",
+          "status": "passed"
+        },
+        {
+          "name": "connector over @hono/node-server \u2014 raw request-target variants rejects a raw backslash in the path (400) instead of rewriting it to /",
+          "status": "passed"
+        },
+        {
+          "name": "connector over @hono/node-server \u2014 raw request-target variants returns 401 for unauthenticated raw variants under /v1",
+          "status": "passed"
+        },
+        {
+          "name": "connector over @hono/node-server \u2014 raw request-target variants never serves a protected route for raw variants outside /v1",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\deploy-scripts.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "deploy scripts (static) scripts/install.sh passes bash -n",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) scripts/upgrade.sh passes bash -n",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) scripts/lib/common.sh passes bash -n",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) renders the unit for the default dedicated user with no leftover placeholders",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) supports the existing kissmet-svc account",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) unit is hardened and the code tree is read-only to the service",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for root",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for admin login user kissmet",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for pi",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for uppercase / shell metacharacters",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for node under /home (nvm)",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for relative node path",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for install root with traversal",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) refuses to render for env file with sed metacharacter",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) Node version check accepts only 22.x",
+          "status": "skipped"
+        },
+        {
+          "name": "deploy scripts (static) does not hard-code the service user anywhere in the scripts or unit",
+          "status": "skipped"
+        },
+        {
+          "name": "Node.js version pin is consistent package.json engines, .nvmrc, .node-version and REQUIRED_NODE_MAJOR all say 22",
+          "status": "passed"
+        },
+        {
+          "name": "env templates keep TRUST_PROXY scoped to the trusted-proxy deployment .env.example (dev) keeps TRUST_PROXY=false, loopback bind, real driver default",
+          "status": "passed"
+        },
+        {
+          "name": "env templates keep TRUST_PROXY scoped to the trusted-proxy deployment production template: TRUST_PROXY=true, BIND_HOST=127.0.0.1, api-ssl 8729 with CA, real driver",
+          "status": "passed"
+        },
+        {
+          "name": "env templates keep TRUST_PROXY scoped to the trusted-proxy deployment production template refuses to start until placeholders are replaced",
+          "status": "passed"
+        },
+        {
+          "name": "env templates keep TRUST_PROXY scoped to the trusted-proxy deployment production template loads once secrets are filled in (no other edits needed)",
+          "status": "passed"
+        },
+        {
+          "name": "env templates keep TRUST_PROXY scoped to the trusted-proxy deployment staging template is mock-only, loopback, TRUST_PROXY=false, no real router host",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\hotspot.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "HotspotService creates Kissmet-Residents with shared-users=3 when missing",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService returns already-correct profile without mutation",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService fails safely when Kissmet-Residents exists with conflicting shared-users",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService never modifies default profile during ensure",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService creates users idempotently against Kissmet-Residents",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService disable/enable are idempotent",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService lists and disconnects sessions; empty set is success",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService reset password is explicit",
+          "status": "passed"
+        },
+        {
+          "name": "HotspotService health proxies RouterOS identity",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\pre-pi.config.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) preserves defaults when unset",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) accepts valid values",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"0\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"-1\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"1.5\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"abc\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"NaN\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"Infinity\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT=\"1e309\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"0\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"-1\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"1.5\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"abc\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"NaN\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"Infinity\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT=\"1e309\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"0\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"-1\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"1.5\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"abc\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"NaN\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"Infinity\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MAX_BODY_BYTES=\"1e309\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"0\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"-1\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"1.5\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"abc\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"NaN\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"Infinity\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects ROUTEROS_TIMEOUT_MS=\"1e309\" without echoing the value",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects PORT above 65535",
+          "status": "passed"
+        },
+        {
+          "name": "numeric env validation (PORT, MIKROTIK_API_PORT, MAX_BODY_BYTES, ROUTEROS_TIMEOUT_MS) rejects MIKROTIK_API_PORT above 65535",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards isLoopbackHost recognises loopback forms only",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards defaults BIND_HOST to 127.0.0.1 and TRUST_PROXY to false",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards allows TRUST_PROXY=true with a loopback bind",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards refuses TRUST_PROXY=true with BIND_HOST=0.0.0.0",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards refuses TRUST_PROXY=true with BIND_HOST=192.168.88.10",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards refuses TRUST_PROXY=true with BIND_HOST=::",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards still allows a non-loopback bind in local mode with TRUST_PROXY=false (lab only)",
+          "status": "passed"
+        },
+        {
+          "name": "BIND_HOST / TRUST_PROXY loopback guards refuses a non-loopback BIND_HOST in production",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration is off by default (backward compatible) with port 8728",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration defaults the port to 8729 when TLS is on",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration allows a non-default api-ssl port but refuses 8728 with TLS",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration requires a CA file (self-signed certs are rejected without it)",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration refuses insecure skip-verify in production (CONNECTOR_MODE or NODE_ENV)",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration allows insecure skip-verify only in local mode (lab), and the builder disables verification",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration refuses MIKROTIK_API_TLS_* settings when TLS is off",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration rejects an unsupported MIKROTIK_API_TLS value",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration requires an absolute CA path in production",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS api-ssl (MIKROTIK_API_TLS) configuration normalises and validates the SHA-256 pin",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"CONNECTOR_MODE\":\"prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"CONNECTOR_MODE\":\"  PRODUCTION \"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"NODE_ENV\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"NODE_ENV\":\"Prod\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"NODE_ENV\":\"production\",\"CONNECTOR_MODE\":\"local\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext (TLS unset) for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses MIKROTIK_API_TLS=false explicitly for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS without a CA file for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses disabled certificate verification for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses a relative CA path for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses TLS on the plaintext port 8728 for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) accepts TLS on 8729 with an absolute CA file for {\"NODE_ENV\":\"development\",\"CONNECTOR_MODE\":\"production\"}",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) error messages never echo the RouterOS password, connector secret or CA path",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) allows plaintext only when explicitly non-production",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) refuses plaintext when neither CONNECTOR_MODE nor NODE_ENV is set (not explicitly non-production)",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) mock driver needs no TLS in non-production and is still refused in production",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) buildRouterOsTlsOptions refuses a plaintext production config as defence in depth",
+          "status": "passed"
+        },
+        {
+          "name": "encrypted RouterOS API is mandatory in production (either indicator) the shipped production env template satisfies the mandatory-TLS rule",
+          "status": "passed"
+        },
+        {
+          "name": "buildRouterOsTlsOptions verifies the chain against the configured CA only, TLS 1.2+",
+          "status": "passed"
+        },
+        {
+          "name": "buildRouterOsTlsOptions sends SNI when verifying against a DNS servername",
+          "status": "passed"
+        },
+        {
+          "name": "buildRouterOsTlsOptions fails at construction time on unreadable or non-PEM CA files, without echoing paths or contents",
+          "status": "passed"
+        },
+        {
+          "name": "buildRouterOsTlsOptions pin is authoritative when set",
+          "status": "passed"
+        },
+        {
+          "name": "buildRouterOsTlsOptions checks the IP/hostname SAN when no pin is set",
+          "status": "passed"
+        },
+        {
+          "name": "NodeRouterOsClient passes TLS options to node-routeros (mocked, no network) plain mode: no tls option, port 8728",
+          "status": "passed"
+        },
+        {
+          "name": "NodeRouterOsClient passes TLS options to node-routeros (mocked, no network) TLS mode: tls options with CA + verification, port 8729",
+          "status": "passed"
+        },
+        {
+          "name": "NodeRouterOsClient passes TLS options to node-routeros (mocked, no network) construction fails (startup) when the CA file is missing, before any connect",
+          "status": "passed"
+        },
+        {
+          "name": "api-ssl verification against a loopback TLS server accepts the router cert signed by the configured CA (IP SAN)",
+          "status": "skipped"
+        },
+        {
+          "name": "api-ssl verification against a loopback TLS server rejects when the CA does not match (e.g. MITM / wrong router)",
+          "status": "skipped"
+        },
+        {
+          "name": "api-ssl verification against a loopback TLS server rejects a hostname/IP mismatch without a pin",
+          "status": "skipped"
+        },
+        {
+          "name": "api-ssl verification against a loopback TLS server accepts a matching pin and rejects a wrong pin",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\routeros-driver.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ROUTEROS_DRIVER config defaults to the real driver when unset",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config treats an empty ROUTEROS_DRIVER as the real driver",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config accepts explicit real driver in production",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config accepts mock in local mode without RouterOS host or password",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config accepts mock with NODE_ENV=test / development (case-insensitive driver value)",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config rejects mock when CONNECTOR_MODE=production, even with otherwise valid production config",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config rejects mock for production aliases (CONNECTOR_MODE=prod, NODE_ENV=production)",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) rejects NODE_ENV=production even when CONNECTOR_MODE=local",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) rejects CONNECTOR_MODE=production even when NODE_ENV=development",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) rejects NODE_ENV=prod with a non-production CONNECTOR_MODE",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) rejects CONNECTOR_MODE=prod with NODE_ENV=development",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) rejects mixed-case and whitespace-padded production values on either variable",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) allows mock when both indicators are local/development",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config either production indicator rejects mock (conflicting CONNECTOR_MODE / NODE_ENV) leaves the real driver unchanged for NODE_ENV=production + CONNECTOR_MODE=local (CONNECTOR_MODE wins \u2192 local)",
+          "status": "passed"
+        },
+        {
+          "name": "ROUTEROS_DRIVER config rejects unsupported driver values without echoing them",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS client factory mock driver returns an in-memory mock and never loads or constructs the real client",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS client factory refuses a hand-built production + mock config (defence in depth)",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS client factory real driver (default) constructs NodeRouterOsClient (spied; no connection)",
+          "status": "passed"
+        },
+        {
+          "name": "RouterOS client factory dev mock seeds only the RouterOS default profile",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API through ROUTEROS_DRIVER=mock serves process health and authenticated deep health from the mock",
+          "status": "passed"
+        },
+        {
+          "name": "connector HTTP API through ROUTEROS_DRIVER=mock creates, disables, enables and removes a resident HotSpot user end to end",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "mikrotik-connector\\tests\\security.mock.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "F1: username rules match the Worker connector pattern is byte-identical to the Worker's routerUsernameFromResidentCode regex (drift guard)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: username rules match the Worker accepts every Worker-style username and rejects the invalid table",
+          "status": "passed"
+        },
+        {
+          "name": "F1: username rules match the Worker password rules: printable ASCII, 8\u2013128 chars",
+          "status": "passed"
+        },
+        {
+          "name": "F1: username rules match the Worker comment rules: printable ASCII without '=', \u2264128, no leading ?/!",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects empty",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects space",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects admin",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects ADMIN",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects default",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects portal-api",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects prefix only",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects lowercase",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects mixed case",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects equals",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects query prefix",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects newline",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects carriage return",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects NUL",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects tab",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects inner space",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects leading space",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects trailing space",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects underscore",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects slash",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects overlong",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects unicode digit",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects unicode letter",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects fullwidth",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects emoji",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects other prefix",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects non-string username types",
+          "status": "passed"
+        },
+        {
+          "name": "F1: POST /v1/users rejects bad usernames before RouterOS rejects bad passwords and comments with fixed codes, never echoing them",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS GET /v1/users/:username (get)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS POST /v1/users/:username/disable (disable)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS POST /v1/users/:username/enable (enable)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS POST /v1/users/:username/reset-password (reset-password)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS DELETE /v1/users/:username (delete)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS GET /v1/users/:username/sessions (sessions)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS POST /v1/users/:username/disconnect (disconnect)",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS username is validated before the body is even parsed on reset-password",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS reset-password rejects invalid new passwords without touching RouterOS",
+          "status": "passed"
+        },
+        {
+          "name": "F1: every :username route rejects bad usernames before RouterOS an empty username segment does not reach a handler",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end full lifecycle for KSM-RES-0025",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end full lifecycle for KSM-RES-0420",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end full lifecycle for KSM-RES-1",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end full lifecycle for KSM-RES-ABC123",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end full lifecycle for max-length username",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end the Worker's retry comment format is accepted",
+          "status": "passed"
+        },
+        {
+          "name": "F1: valid Worker-style usernames work end to end ensureResidentProfile takes no input: any body is ignored and the call still works",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic deep health: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic ensure profile: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic get user: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic create user: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic disable: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic enable: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic reset password: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic delete: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic sessions: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic disconnect: unknown error \u2192 500 internal_error, no message/stack/secret",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic non-Error throwables (strings, objects) are also generic",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic internal details are logged server-side via the redacting logger, with the correlation id",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic an error thrown outside a route try/catch (global onError) is also generic",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic known mappings are unchanged: 404 not_found, 409 profile_conflict, 503 unavailable",
+          "status": "passed"
+        },
+        {
+          "name": "F2: unexpected errors are generic the 404 for a missing user does not echo the username from a thrown message",
+          "status": "passed"
+        },
+        {
+          "name": "F3: JSON error handling empty body on reset-password is the existing 'password required' 400 (not invalid_json)",
+          "status": "passed"
+        },
+        {
+          "name": "F3: JSON error handling truncated JSON containing a real-looking password is never echoed and never logged",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers defaults when unset: RATE_LIMIT_MAX=120, RATE_LIMIT_WINDOW_MS=60000",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers accepts valid positive integers, including trimmed whitespace",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"0\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"-1\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"1.5\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"abc\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"NaN\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"Infinity\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_MAX=\"1e309\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"0\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"-1\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"1.5\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"abc\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"NaN\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"Infinity\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"\" at startup without echoing secrets",
+          "status": "passed"
+        },
+        {
+          "name": "rate-limit config: RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS are positive integers rejects RATE_LIMIT_WINDOW_MS=\"1e309\" at startup without echoing secrets",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

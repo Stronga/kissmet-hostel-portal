@@ -1,0 +1,18 @@
+{
+  "package": "cloudflare",
+  "mode": "checks",
+  "started_utc": "2026-12-16T08:14:40.423941+00:00",
+  "ended_utc": "2026-12-16T08:15:03.592197+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ]
+}

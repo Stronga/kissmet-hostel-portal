@@ -1,0 +1,11 @@
+{
+  "package": "cloudflare",
+  "scope": "Separate ignored local clean dependency installation; existing linked node_modules preserved",
+  "command": ["npm", "ci", "--no-audit", "--no-fund"],
+  "started_utc": "2026-12-16T08:20:39Z",
+  "status": "BLOCKED_LOCAL_TIMEOUT",
+  "timeout_seconds": 300,
+  "exit_code": 1,
+  "root_cause": "UNKNOWN",
+  "follow_up": "Require successful fresh npm ci in exact-head Linux candidate CI. Existing unchanged installed tree passed all 687 backend regressions locally."
+}

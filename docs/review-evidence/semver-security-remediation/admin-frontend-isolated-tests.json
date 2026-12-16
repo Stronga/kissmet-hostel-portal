@@ -1,0 +1,35 @@
+{
+  "package": "admin-frontend",
+  "started_utc": "2026-12-16T08:23:17.322046+00:00",
+  "ended_utc": "2026-12-16T08:23:50.023399+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 3,
+  "numPassedTests": 3,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "admin-frontend\\tests\\apiBaseUrl.build.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is unset",
+          "status": "passed"
+        },
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is http localhost",
+          "status": "passed"
+        },
+        {
+          "name": "production vite build guard succeeds a production build with an absolute https API URL",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

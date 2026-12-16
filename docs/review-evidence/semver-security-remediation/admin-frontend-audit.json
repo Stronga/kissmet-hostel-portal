@@ -1,0 +1,362 @@
+{
+  "package": "admin-frontend",
+  "mode": "audit",
+  "started_utc": "2026-12-16T08:13:51.464197+00:00",
+  "ended_utc": "2026-12-16T08:13:57.386430+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 73,
+            "dev": 166,
+            "optional": 53,
+            "peer": 8,
+            "peerOptional": 0,
+            "total": 291
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--omit=dev",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 73,
+            "dev": 166,
+            "optional": 53,
+            "peer": 8,
+            "peerOptional": 0,
+            "total": 291
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "explain",
+        "semver",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": [
+        {
+          "name": "semver",
+          "version": "6.3.2",
+          "location": "node_modules/semver",
+          "isWorkspace": false,
+          "dependents": [
+            {
+              "type": "prod",
+              "name": "semver",
+              "spec": "^6.3.1",
+              "from": {
+                "name": "@babel/core",
+                "version": "7.29.7",
+                "location": "node_modules/@babel/core",
+                "isWorkspace": false,
+                "dependents": [
+                  {
+                    "type": "peer",
+                    "name": "@babel/core",
+                    "spec": "^7.0.0",
+                    "from": {
+                      "name": "@babel/helper-module-transforms",
+                      "version": "7.29.7",
+                      "location": "node_modules/@babel/helper-module-transforms",
+                      "isWorkspace": false,
+                      "dependents": [
+                        {
+                          "type": "prod",
+                          "name": "@babel/helper-module-transforms",
+                          "spec": "^7.29.7",
+                          "from": {
+                            "name": "@babel/core",
+                            "version": "7.29.7"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "peer",
+                    "name": "@babel/core",
+                    "spec": "^7.0.0-0",
+                    "from": {
+                      "name": "@babel/plugin-transform-react-jsx-self",
+                      "version": "7.29.7",
+                      "location": "node_modules/@babel/plugin-transform-react-jsx-self",
+                      "isWorkspace": false,
+                      "dependents": [
+                        {
+                          "type": "prod",
+                          "name": "@babel/plugin-transform-react-jsx-self",
+                          "spec": "^7.27.1",
+                          "from": {
+                            "name": "@vitejs/plugin-react",
+                            "version": "4.7.0",
+                            "location": "node_modules/@vitejs/plugin-react",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@vitejs/plugin-react",
+                                "spec": "^4.3.4",
+                                "from": {
+                                  "location": ".\\admin-frontend"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "peer",
+                    "name": "@babel/core",
+                    "spec": "^7.0.0-0",
+                    "from": {
+                      "name": "@babel/plugin-transform-react-jsx-source",
+                      "version": "7.29.7",
+                      "location": "node_modules/@babel/plugin-transform-react-jsx-source",
+                      "isWorkspace": false,
+                      "dependents": [
+                        {
+                          "type": "prod",
+                          "name": "@babel/plugin-transform-react-jsx-source",
+                          "spec": "^7.27.1",
+                          "from": {
+                            "name": "@vitejs/plugin-react",
+                            "version": "4.7.0",
+                            "location": "node_modules/@vitejs/plugin-react",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@vitejs/plugin-react",
+                                "spec": "^4.3.4",
+                                "from": {
+                                  "location": ".\\admin-frontend"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "prod",
+                    "name": "@babel/core",
+                    "spec": "^7.28.0",
+                    "from": {
+                      "name": "@vitejs/plugin-react",
+                      "version": "4.7.0",
+                      "location": "node_modules/@vitejs/plugin-react",
+                      "isWorkspace": false,
+                      "dependents": [
+                        {
+                          "type": "prod",
+                          "name": "@vitejs/plugin-react",
+                          "spec": "^4.3.4",
+                          "from": {
+                            "location": ".\\admin-frontend"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prod",
+              "name": "semver",
+              "spec": "^6.3.1",
+              "from": {
+                "name": "@babel/helper-compilation-targets",
+                "version": "7.29.7",
+                "location": "node_modules/@babel/helper-compilation-targets",
+                "isWorkspace": false,
+                "dependents": [
+                  {
+                    "type": "prod",
+                    "name": "@babel/helper-compilation-targets",
+                    "spec": "^7.29.7",
+                    "from": {
+                      "name": "@babel/core",
+                      "version": "7.29.7",
+                      "location": "node_modules/@babel/core",
+                      "isWorkspace": false,
+                      "dependents": [
+                        {
+                          "type": "peer",
+                          "name": "@babel/core",
+                          "spec": "^7.0.0",
+                          "from": {
+                            "name": "@babel/helper-module-transforms",
+                            "version": "7.29.7",
+                            "location": "node_modules/@babel/helper-module-transforms",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@babel/helper-module-transforms",
+                                "spec": "^7.29.7",
+                                "from": {
+                                  "name": "@babel/core",
+                                  "version": "7.29.7"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "peer",
+                          "name": "@babel/core",
+                          "spec": "^7.0.0-0",
+                          "from": {
+                            "name": "@babel/plugin-transform-react-jsx-self",
+                            "version": "7.29.7",
+                            "location": "node_modules/@babel/plugin-transform-react-jsx-self",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@babel/plugin-transform-react-jsx-self",
+                                "spec": "^7.27.1",
+                                "from": {
+                                  "name": "@vitejs/plugin-react",
+                                  "version": "4.7.0",
+                                  "location": "node_modules/@vitejs/plugin-react",
+                                  "isWorkspace": false,
+                                  "dependents": [
+                                    {
+                                      "type": "prod",
+                                      "name": "@vitejs/plugin-react",
+                                      "spec": "^4.3.4",
+                                      "from": {
+                                        "location": ".\\admin-frontend"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "peer",
+                          "name": "@babel/core",
+                          "spec": "^7.0.0-0",
+                          "from": {
+                            "name": "@babel/plugin-transform-react-jsx-source",
+                            "version": "7.29.7",
+                            "location": "node_modules/@babel/plugin-transform-react-jsx-source",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@babel/plugin-transform-react-jsx-source",
+                                "spec": "^7.27.1",
+                                "from": {
+                                  "name": "@vitejs/plugin-react",
+                                  "version": "4.7.0",
+                                  "location": "node_modules/@vitejs/plugin-react",
+                                  "isWorkspace": false,
+                                  "dependents": [
+                                    {
+                                      "type": "prod",
+                                      "name": "@vitejs/plugin-react",
+                                      "spec": "^4.3.4",
+                                      "from": {
+                                        "location": ".\\admin-frontend"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "prod",
+                          "name": "@babel/core",
+                          "spec": "^7.28.0",
+                          "from": {
+                            "name": "@vitejs/plugin-react",
+                            "version": "4.7.0",
+                            "location": "node_modules/@vitejs/plugin-react",
+                            "isWorkspace": false,
+                            "dependents": [
+                              {
+                                "type": "prod",
+                                "name": "@vitejs/plugin-react",
+                                "spec": "^4.3.4",
+                                "from": {
+                                  "location": ".\\admin-frontend"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "dev": false,
+          "optional": false,
+          "devOptional": false,
+          "peer": false,
+          "bundled": false,
+          "overridden": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1353 @@
+{
+  "package": "admin-frontend",
+  "started_utc": "2026-12-16T08:17:29.266576+00:00",
+  "ended_utc": "2026-12-16T08:22:21.929125+00:00",
+  "node": "v22.23.5",
+  "exit_code": 1,
+  "success": false,
+  "numTotalTestSuites": 85,
+  "numPassedTestSuites": 83,
+  "numFailedTestSuites": 2,
+  "numTotalTests": 280,
+  "numPassedTests": 279,
+  "numFailedTests": 1,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "admin-frontend\\tests\\apiBaseUrl.build.test.ts",
+      "status": "failed",
+      "assertions": [
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is unset",
+          "status": "failed"
+        },
+        {
+          "name": "production vite build guard refuses a production build when VITE_API_BASE_URL is http localhost",
+          "status": "passed"
+        },
+        {
+          "name": "production vite build guard succeeds a production build with an absolute https API URL",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\tests\\staging-headers.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "admin Pages CSP headers keeps production _headers pointed only at the production API",
+          "status": "passed"
+        },
+        {
+          "name": "admin Pages CSP headers uses a staging-specific _headers file that allows only the staging API",
+          "status": "passed"
+        },
+        {
+          "name": "admin Pages CSP headers apply-staging-headers writes the staging CSP into the build output",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\api\\client.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "apiRequest domain error codes maps gender error codes to friendly messages and keeps the code",
+          "status": "passed"
+        },
+        {
+          "name": "apiRequest domain error codes keeps the server message for generic codes",
+          "status": "passed"
+        },
+        {
+          "name": "apiRequest credentials sends credentials include so Access cookies can ride with Bearer auth",
+          "status": "passed"
+        },
+        {
+          "name": "apiRequest credentials sends credentials include on downloads",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\components\\MaintenanceNotice.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "release maintenance notice replaces interactive content during maintenance and restores it when the freeze clears",
+          "status": "passed"
+        },
+        {
+          "name": "release maintenance notice reacts to the explicit API maintenance event without manufacturing a freeze on network failure",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\config\\apiBaseUrl.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "isProductionMode is true only for production",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test falls back to localhost:8787 when unset in development",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test falls back to localhost:8787 when unset in test",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in development and test keeps an explicit dev URL, including http localhost",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production accepts an absolute https URL",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects missing",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects empty",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects whitespace",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects relative",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects protocol-relative",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects not a URL",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects http (not https)",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects localhost http",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects localhost https",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 127.0.0.1 https",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 127.0.0.1 http",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects IPv6 loopback",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects 0.0.0.0",
+          "status": "passed"
+        },
+        {
+          "name": "resolveApiBaseUrl in production rejects *.localhost",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard does not run during dev serve or non-production builds",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard fails a production build when the URL is missing or invalid",
+          "status": "passed"
+        },
+        {
+          "name": "viteApiBaseUrlGuard allows a production build with a valid https URL",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\design-system\\contrast.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Kissmet colour contrast 'primary-text-on-white' meets 4.5:1 ('Primary text and primary buttons\\' in\u2026')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'white-on-primary' meets 4.5:1 ('Label on primary button')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'white-on-primary-hover' meets 4.5:1 ('Label on primary hover')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'primary-on-background' meets 4.5:1 ('Primary text on page background')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'dark-on-white' meets 4.5:1 ('Body text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'dark-on-background' meets 4.5:1 ('Body text on page background')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'secondary-on-white' meets 4.5:1 ('Secondary text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'secondary-on-background' meets 4.5:1 ('Secondary text on page background')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'secondary-on-muted' meets 4.5:1 ('Secondary text on muted surface')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'white-on-danger' meets 4.5:1 ('Label on danger button')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'white-on-danger-hover' meets 4.5:1 ('Label on danger hover')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'danger-on-white' meets 4.5:1 ('Error text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'danger-on-danger-bg' meets 4.5:1 ('Error text on danger surface')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'success-on-success-bg' meets 4.5:1 ('Success badge text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'warning-on-white' meets 4.5:1 ('Warning text. Brand orange #F58220 is\u2026')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'warning-on-warning-bg' meets 4.5:1 ('Warning badge text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'info-on-white' meets 4.5:1 ('Info text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'info-on-info-bg' meets 4.5:1 ('Info badge text')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'dark-on-orange' meets 4.5:1 ('Text on orange accent fill')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'gold-on-dark' meets 4.5:1 ('Gold text on dark brand surface only')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'gold-on-green-ui' meets 3:1 ('Gold as large text or non-text UI on \u2026')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'border-on-white' meets 3:1 ('Input border against surface')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'border-on-background' meets 3:1 ('Input border against page background')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'focus-on-background' meets 3:1 ('Focus ring against page background')",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'gold-on-white' stays below the AA UI threshold",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'gold-on-background' stays below the AA UI threshold",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'orange-on-white' stays below the AA UI threshold",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast 'orange-on-background' stays below the AA UI threshold",
+          "status": "passed"
+        },
+        {
+          "name": "Kissmet colour contrast keeps gold on primary green below body-text contrast",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\routes\\AppRoutes.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AppRoutes redirects protected routes to login",
+          "status": "passed"
+        },
+        {
+          "name": "AppRoutes renders authenticated dashboard route",
+          "status": "passed"
+        },
+        {
+          "name": "AppRoutes logs out from authenticated shell",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\utils\\format.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "format utilities formats integer minor units as Ghana cedi",
+          "status": "passed"
+        },
+        {
+          "name": "format utilities formats backend status names for display",
+          "status": "passed"
+        },
+        {
+          "name": "format utilities formats ISO timestamps for admin display",
+          "status": "passed"
+        },
+        {
+          "name": "format utilities handles missing or invalid timestamps",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\utils\\genderEligibility.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "isRoomGenderEligible mixed rooms accept everyone",
+          "status": "passed"
+        },
+        {
+          "name": "isRoomGenderEligible single-gender rooms accept only the matching recorded gender",
+          "status": "passed"
+        },
+        {
+          "name": "isRoomGenderEligible flags residents restricted to mixed rooms",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\utils\\money.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "money input utilities converts Ghana cedi input to integer minor units without floating point math",
+          "status": "passed"
+        },
+        {
+          "name": "money input utilities rejects invalid money values",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-023 financial input safety rejects rounding ambiguity and unsafe integer amounts",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\components\\internet\\connectorStatus.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "connectorPresence is online under two minutes, stale before the threshold, and offline after it or when never seen",
+          "status": "passed"
+        },
+        {
+          "name": "formatAge and labels formats compact ages",
+          "status": "passed"
+        },
+        {
+          "name": "primaryConnector returns null instead of throwing for a missing or malformed payload",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\components\\internet\\ConnectorStatusCard.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ConnectorStatusCard shows online status, version, and RouterOS without secrets or URLs",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorStatusCard shows a not-configured state",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorStatusCard shows offline when no heartbeat has been received",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorStatusCard shows stale when the heartbeat is past two minutes but within the threshold",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorStatusCard is hidden for roles without internet:read",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorStatusCard runs a rate-limited live probe on demand",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\components\\layout\\Sidebar.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "admin sidebar keeps every authorized route inside the new groups",
+          "status": "passed"
+        },
+        {
+          "name": "admin sidebar preserves role limits while regrouping",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Account\\ChangePasswordPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "password policy mirror matches the backend rules",
+          "status": "passed"
+        },
+        {
+          "name": "ChangePasswordPage forces flagged staff onto the change-password screen from any route",
+          "status": "passed"
+        },
+        {
+          "name": "ChangePasswordPage redirects to the forced screen after a login that requires rotation, then into the portal after changing",
+          "status": "passed"
+        },
+        {
+          "name": "ChangePasswordPage validates locally and shows backend errors (voluntary change)",
+          "status": "passed"
+        },
+        {
+          "name": "ChangePasswordPage is reachable from the top bar for unflagged staff",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Allocations\\AllocationsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AllocationsPage renders allocations list with human-readable dates and currency detail",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage only offers confirmed bookings without duplicate active allocations",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage shows CY/ST agreement context without requiring academic session",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage requires a specific compatible bed and creates allocation without changing booking financial basis",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage supports same-room transfer while preserving old allocation history",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage surfaces transfer rejection from backend",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage supports end/cancel/archive actions where backend status rules allow",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage hides write actions without allocation write permission",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage shows API error states and mutation failures",
+          "status": "passed"
+        },
+        {
+          "name": "AllocationsPage surfaces allocation create failure",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Announcements\\AnnouncementsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AnnouncementsPage renders announcement metrics and real API data",
+          "status": "passed"
+        },
+        {
+          "name": "AnnouncementsPage creates a draft without generating announcement numbers or recipients in the frontend",
+          "status": "passed"
+        },
+        {
+          "name": "AnnouncementsPage requires a high alert confirmation before publish is sent",
+          "status": "passed"
+        },
+        {
+          "name": "AnnouncementsPage hides write actions and disables external channels for read-only announcement roles",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Applications\\ApplicationsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ApplicationsPage loads applications and renders supported API fields",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage opens the exact application from the record query and shows workflow guidance",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage opens application detail with document metadata only",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage does not expose frontend application-number generation or creation",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage moves submitted applications to under review",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage approves under-review applications without booking or allocation requests",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage rejects under-review applications with decision notes",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage hides invalid actions for approved applications",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage hides review actions for roles without application write permission",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage submits server-side application search",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage shows application API error state",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage shows transition failure without closing the decision dialog",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage shows Create Agreement for approved applications and posts management agreement",
+          "status": "passed"
+        },
+        {
+          "name": "ApplicationsPage hides Create Agreement for accounts role",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Applications\\DocumentReviewSection.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "DocumentReviewSection shows a restricted-document notice without Ghana Card metadata",
+          "status": "passed"
+        },
+        {
+          "name": "DocumentReviewSection downloads through the staff API and surfaces a 403 without exposing file bytes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\AuditLogs\\AuditLogsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AuditLogsPage renders audit logs with human-readable timestamps and no mutation actions",
+          "status": "passed"
+        },
+        {
+          "name": "AuditLogsPage sends filter parameters to the backend",
+          "status": "passed"
+        },
+        {
+          "name": "AuditLogsPage opens detail modal with actor target context and redacted metadata",
+          "status": "passed"
+        },
+        {
+          "name": "AuditLogsPage shows missing values and empty states without fabricating information",
+          "status": "passed"
+        },
+        {
+          "name": "AuditLogsPage paginates through backend pages",
+          "status": "passed"
+        },
+        {
+          "name": "AuditLogsPage hides Audit Logs navigation from unauthorized roles",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Dashboard\\DashboardPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "DashboardPage shows loading state",
+          "status": "passed"
+        },
+        {
+          "name": "DashboardPage renders the command centre, activity panel, and occupancy table",
+          "status": "passed"
+        },
+        {
+          "name": "DashboardPage starts with the activity centre collapsed when the URL says so",
+          "status": "passed"
+        },
+        {
+          "name": "DashboardPage shows dashboard error state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Bookings\\BookingsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "BookingsPage renders bookings with formatted dates and captured currency amount",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage opens booking detail with payment summary and pricing basis",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage creates a booking from an approved application without generating booking number in frontend",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage does not present confirm when payment threshold is insufficient",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage confirms an eligible pending booking without creating an allocation",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows confirmation failure",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows payment attention",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage hides write actions for maintenance role",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage hides invalid transitions for completed bookings",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows API and creation errors",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows no eligible approved applications",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows short-term agreement badge, dates, maintenance, verified paid and balance",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows partial payment authorized arrangement and allows manager policy control",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage shows renew and extend for manager and posts renew with full-payment default context",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage hides single-gender rooms from renewal when the resident gender is not recorded",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage extends agreement with reason and new end date",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage hides renew/extend lifecycle controls for maintenance role",
+          "status": "passed"
+        },
+        {
+          "name": "BookingsPage hides payment policy control for maintenance role",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\InternetAccess\\InternetAccessPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "InternetAccessPage loads accounts, summary, and connector health",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessPage hides provision for roles without internet manage",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessPage submits server-side search and status filters",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessPage opens detail and can start suspend confirm",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessPage provisions resident and shows one-time password",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Login\\LoginPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "LoginPage logs in successfully",
+          "status": "passed"
+        },
+        {
+          "name": "LoginPage shows authentication errors",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Maintenance\\MaintenancePage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "MaintenancePage renders maintenance list with dashboard counts, context, and human-readable dates",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage renders maintenance detail with resident and stored placement context",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage creates requests without frontend-generated maintenance numbers or inventory mutations",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage surfaces create failures",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage assigns a valid request through the assignment endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage surfaces assignment failures",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage shows valid status actions and starts assigned work",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage supports resolve, close, and cancel workflows where valid",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage closes resolved requests and cancels open requests without archive/delete calls",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage surfaces transition failures",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage hides write actions for roles without maintenance permissions",
+          "status": "passed"
+        },
+        {
+          "name": "MaintenancePage shows API error state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Messages\\MessagesPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "MessagesPage renders messages list and keeps contact details private",
+          "status": "passed"
+        },
+        {
+          "name": "MessagesPage previews recipients and creates a draft with explicit SMS only when selected",
+          "status": "passed"
+        },
+        {
+          "name": "MessagesPage shows individual recipient preview counts without exceeding the total",
+          "status": "passed"
+        },
+        {
+          "name": "MessagesPage sends a draft only after confirmation with an idempotency key",
+          "status": "passed"
+        },
+        {
+          "name": "MessagesPage disables external channels for roles without external delivery permission",
+          "status": "passed"
+        },
+        {
+          "name": "MessagesPage shows API error state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Payments\\PaymentsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "PaymentsPage renders payments list with separate part-payments, formatted currency, status, and dates",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage renders payment detail with backend summary, threshold, and private slip handling",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage creates payments without frontend-generated internal references",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage surfaces overpayment rejection from backend",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage verifies payments without auto-confirming bookings",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage surfaces verification failure",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage supports rejection flow and failure messages",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage shows refund behavior and payment attention context",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage handles private slip upload failures through backend messages",
+          "status": "passed"
+        },
+        {
+          "name": "PaymentsPage hides payment actions for roles without payment management permission and shows API errors",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Receipts\\ReceiptsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ReceiptsPage renders receipts list with part-payment receipts, formatted amounts, statuses, and dates",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage renders receipt detail with payment, resident, booking, and printable data",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage applies professional A4 print layout styles",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage does not generate receipt numbers on the frontend when issuing receipts",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage surfaces issue failures from duplicate receipt rules",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage voids receipts without deleting them",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage surfaces void failures",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage keeps voided receipts visible and distinguishable",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage prints using browser print instead of a fabricated PDF endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage hides receipt write actions for roles without receipt write permission",
+          "status": "passed"
+        },
+        {
+          "name": "ReceiptsPage shows API error state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Refunds\\RefundsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "RefundsPage shows refunds, net/paid/open totals and credit notes",
+          "status": "passed"
+        },
+        {
+          "name": "RefundsPage lets a different user approve and record a payout with method + reference",
+          "status": "passed"
+        },
+        {
+          "name": "RefundsPage hides approve for the requester and shows backend maker/checker errors",
+          "status": "passed"
+        },
+        {
+          "name": "RefundsPage surfaces a 403 self-approval message from the API",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Reports\\ReportsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ReportsPage renders overview and occupancy reports using bed and allocation metrics",
+          "status": "passed"
+        },
+        {
+          "name": "ReportsPage renders resident application booking finance and maintenance sections",
+          "status": "passed"
+        },
+        {
+          "name": "ReportsPage applies academic session and date filters to report requests",
+          "status": "passed"
+        },
+        {
+          "name": "ReportsPage exports visible table data as CSV",
+          "status": "passed"
+        },
+        {
+          "name": "ReportsPage hides financial report tabs without finance permission and shows API errors",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Residents\\ResidentsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ResidentsPage loads residents and renders real API fields",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage hides Add Resident for roles without resident write permission",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage opens resident detail without exposing private identity URLs",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage submits server-side resident search",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage creates a resident through the backend and never enters resident code",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage shows API error state",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage uses Institution including Other and does not require a Resident Type choice",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage creates an Other resident with Ghana Card Number and without student ID",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage masks Other Ghana Card identifiers in the list when provided by the API",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction is offered to managers",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction hides the correction form for reception",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction shows conflicts on 409, requires acknowledgement, then applies and refreshes the conflicts panel",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction refuses to submit without a reason or with the already-recorded value",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Rooms\\RoomsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "RoomsPage renders room list with configured capacity separate from actual bed inventory",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage shows room detail using occupancy from active allocations",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage creates a room without creating beds implicitly",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage prevents obvious bed creation beyond configured capacity and surfaces backend capacity errors",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage creates a bed and supports safe bed status changes",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage takes an unoccupied available bed out of service",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage creates room rates with integer minor units and handles duplicate active-rate errors",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage does not mutate historical booking pricing from room-rate operations",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage hides write actions for roles without admin write permission",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage shows capacity, occupancy, usable beds and Change Capacity for authorized roles",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage requires a reason and only offers supported capacity bands",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage submits capacity change with reason and refreshes room state",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage surfaces impossible capacity reduction errors from the backend",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage shows setup-needed state when configured capacity exceeds inventory",
+          "status": "passed"
+        },
+        {
+          "name": "RoomsPage shows API failure state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Settings\\SettingsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "SettingsPage renders editable and informational settings without secrets",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage lets Super Admin update general settings",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage keeps manager settings read-only",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage converts fixed major-unit amounts to integer minor units",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage converts percentage settings to basis points and validates input",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage shows validation and API errors",
+          "status": "passed"
+        },
+        {
+          "name": "SettingsPage hides settings navigation from unauthorized roles",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Setup\\SetupPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "SetupPage renders institution and academic session lists",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage shows Lease Periods and Rate Cards tabs alongside existing Setup tabs",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates an institution with POST body and refreshes the list",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage validates required institution fields locally",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage surfaces backend errors when creating an institution",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage changes institution status through confirmation",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates an academic session with YYYY-MM-DD startsOn and endsOn",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage surfaces backend session create error for valid client dates",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage changes academic session status through confirmation",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage hides mutation controls for roles without admin:write",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage shows API failure state on load",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage shows lease period empty state",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage renders lease periods with human-readable kind labels",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates an Academic Calendar lease period with optional academic session",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates a Calendar Year lease period without academic session",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates a Short-Term lease period without academic session",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage validates lease period dates locally",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage surfaces backend lease period create errors",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage changes lease period status through confirmation",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage shows rate card empty state when no periods exist",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage renders rate cards with occupancy labels and GHS formatting",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates a 1-person rate card converting human amount to minor units",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage creates 2-person and 4-person rate cards",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage surfaces rate card validation and API errors",
+          "status": "passed"
+        },
+        {
+          "name": "SetupPage changes rate card status through confirmation with future-agreement messaging",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Staff\\StaffPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "StaffPage renders joined staff account and role fields",
+          "status": "passed"
+        },
+        {
+          "name": "StaffPage submits server-side staff search",
+          "status": "passed"
+        },
+        {
+          "name": "StaffPage creates staff without sending password hashes and shows the initial password once",
+          "status": "passed"
+        },
+        {
+          "name": "StaffPage allows Super Admin staff management actions through confirmed backend calls",
+          "status": "passed"
+        },
+        {
+          "name": "StaffPage hides staff management actions from managers",
+          "status": "passed"
+        },
+        {
+          "name": "StaffPage shows API error state",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\design-system\\react\\focus-review.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Cycle 2A review: topmost dialog keyboard ownership leaves Escape to an open native child preview",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A review: topmost dialog keyboard ownership excludes closed previews from the parent Tab cycle and restores focus",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\design-system\\react\\foundation.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "StatusBadge renders semantic tones",
+          "status": "passed"
+        },
+        {
+          "name": "DataTable expands and collapses a row from the button and the keyboard",
+          "status": "passed"
+        },
+        {
+          "name": "DataTable moves between expand controls with arrow keys",
+          "status": "passed"
+        },
+        {
+          "name": "Modal and Drawer traps focus and closes modal on Escape",
+          "status": "passed"
+        },
+        {
+          "name": "Modal and Drawer traps focus and closes drawer on Escape",
+          "status": "passed"
+        },
+        {
+          "name": "NavShell collapses a group and the sidebar control",
+          "status": "passed"
+        },
+        {
+          "name": "Pagination disables the edges of the range",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

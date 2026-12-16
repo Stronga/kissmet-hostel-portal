@@ -1,0 +1,74 @@
+{
+  "package": "mikrotik-connector",
+  "mode": "audit",
+  "started_utc": "2026-12-16T08:13:41.530817+00:00",
+  "ended_utc": "2026-12-16T08:13:46.876493+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 8,
+            "dev": 107,
+            "optional": 60,
+            "peer": 0,
+            "peerOptional": 0,
+            "total": 114
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--omit=dev",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 8,
+            "dev": 107,
+            "optional": 60,
+            "peer": 0,
+            "peerOptional": 0,
+            "total": 114
+          }
+        }
+      }
+    }
+  ]
+}

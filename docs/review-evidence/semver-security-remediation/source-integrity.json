@@ -1,0 +1,57 @@
+{
+  "baseline": "2f56968707c05beaa8c234c3d24990bad5e82f60",
+  "unchanged_source_paths": [
+    "cloudflare",
+    "mikrotik-connector",
+    "admin-frontend/src",
+    "resident-frontend/src",
+    ".github",
+    "admin-frontend/package.json",
+    "resident-frontend/package.json"
+  ],
+  "original_failed_probe_blob": "cb5061a7d77fff453ba6d914acf43900bd6eeb75",
+  "lock_changes": {
+    "admin-frontend/package-lock.json": {
+      "only_changed_package": "node_modules/semver",
+      "before": {
+        "version": "6.3.1",
+        "resolved": "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz",
+        "integrity": "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==",
+        "license": "ISC",
+        "bin": {
+          "semver": "bin/semver.js"
+        }
+      },
+      "after": {
+        "version": "6.3.2",
+        "resolved": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz",
+        "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
+        "license": "ISC",
+        "bin": {
+          "semver": "bin/semver.js"
+        }
+      }
+    },
+    "resident-frontend/package-lock.json": {
+      "only_changed_package": "node_modules/semver",
+      "before": {
+        "version": "6.3.1",
+        "resolved": "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz",
+        "integrity": "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==",
+        "license": "ISC",
+        "bin": {
+          "semver": "bin/semver.js"
+        }
+      },
+      "after": {
+        "version": "6.3.2",
+        "resolved": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz",
+        "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
+        "license": "ISC",
+        "bin": {
+          "semver": "bin/semver.js"
+        }
+      }
+    }
+  }
+}

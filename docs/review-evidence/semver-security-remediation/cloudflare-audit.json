@@ -1,0 +1,74 @@
+{
+  "package": "cloudflare",
+  "mode": "audit",
+  "started_utc": "2026-12-16T08:13:43.900097+00:00",
+  "ended_utc": "2026-12-16T08:13:50.115683+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 2,
+            "dev": 210,
+            "optional": 92,
+            "peer": 0,
+            "peerOptional": 0,
+            "total": 211
+          }
+        }
+      }
+    },
+    {
+      "command": [
+        "node",
+        "npm-cli.js",
+        "audit",
+        "--omit=dev",
+        "--json"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "data": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 2,
+            "dev": 210,
+            "optional": 92,
+            "peer": 0,
+            "peerOptional": 0,
+            "total": 211
+          }
+        }
+      }
+    }
+  ]
+}
