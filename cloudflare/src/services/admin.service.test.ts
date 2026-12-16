@@ -109,6 +109,24 @@ class FakeRepo {
   async allocateResidentCode() {
     return `KSM-RES-${String(this.nextResidentCode++).padStart(4, "0")}`;
   }
+  async batch(statements: Array<{ sql: string; binds: unknown[] }>) {
+    const snapshot = structuredClone(this.rows);
+    try {
+      const results = [];
+      let lastId: unknown;
+      for (const { sql, binds } of statements) {
+        const values = sql.includes("last_insert_rowid()") ? [lastId, ...binds] : binds;
+        const result = await this.run(sql, ...values);
+        lastId = result.meta.last_row_id;
+        results.push(result);
+      }
+      return results;
+    } catch (error) {
+      this.rows = snapshot;
+      throw error;
+    }
+  }
+
   async run(sql: string, ...binds: unknown[]) {
     if (sql.startsWith("INSERT INTO academic_sessions")) this.rows.academic_sessions.push({ id: 2, code: binds[0], status: binds[4] });
     if (sql.startsWith("INSERT INTO institutions")) this.rows.institutions.push({ id: 1, code: binds[0], name: binds[1], status: binds[2] });

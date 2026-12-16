@@ -1,0 +1,13 @@
+{
+  "total": 1,
+  "passed": 0,
+  "failed": 1,
+  "success": false,
+  "tests": [
+    {
+      "name": "STR2-011 duplicate Other identity must not leave an orphan user",
+      "status": "failed",
+      "failure_summary": "Expected no additional user after duplicate rejection; observed count 5 vs expected 4"
+    }
+  ]
+}

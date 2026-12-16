@@ -1,0 +1,61 @@
+{
+  "package": "resident-frontend",
+  "started_utc": "2026-12-15T04:01:19.781089+00:00",
+  "ended_utc": "2026-12-15T04:02:15.047206+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 4,
+  "numPassedTestSuites": 4,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 8,
+  "numPassedTests": 8,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "resident-frontend\\src\\pages\\Profile\\ProfilePage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident profile is protected by the resident auth route",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile renders real resident identity and safe fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile handles missing optional phone and email safely",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile updates only backend-supported profile fields",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile validates editable profile fields for usability",
+          "status": "passed"
+        },
+        {
+          "name": "resident profile shows Other institution path without Student ID requirements",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "resident-frontend\\src\\pages\\Register\\RegisterPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident registration Institution/Other boundary enables Other registration with Ghana Card Number and no fake institution row",
+          "status": "passed"
+        },
+        {
+          "name": "resident registration Institution/Other boundary asks for Student ID when a listed institution is selected",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+import {it,expect} from 'vitest';
+import type {Database} from 'sql.js';
+import {AdminRepository} from '../src/repositories/admin.repository';
+import {AdminService} from '../src/services/admin.service';
+import {openMigratedDatabase,createSqlJsD1,run,get} from '../tests/apply-migrations';
+import type {AuthUser} from '../src/auth/context';
+const actor:AuthUser={id:1,userType:'staff',displayName:'Manager',email:null,role:'super_admin',staffId:1,residentId:null,sessionId:1};
+function seed(db: Database) {
+
+  run(
+    db,
+    `INSERT INTO roles(id,code,name) VALUES(1,'super_admin','Super Admin')`,
+  );
+  run(
+    db,
+    `INSERT INTO users(id,display_name,user_type,status) VALUES(1,'Manager','staff','active'),(10,'Resident','resident','active'),(20,'Other','resident','active')`,
+  );
+  run(
+    db,
+    `INSERT INTO staff(id,user_id,role_id,staff_code,status) VALUES(1,1,1,'MANAGER','active')`,
+  );
+  run(
+    db,
+    `INSERT INTO residents(id,user_id,resident_code,first_name,last_name,resident_kind,status) VALUES(1,10,'SYN-ONE','One','Resident','non_student','applicant'),(2,20,'SYN-TWO','Two','Resident','non_student','applicant')`,
+  );
+  run(
+    db,
+    `INSERT INTO academic_sessions(id,code,name,starts_on,ends_on,status) VALUES(1,'SYN-AC','Synthetic session','2026-01-01','2099-12-31','active')`,
+  );
+  run(
+    db,
+    `INSERT INTO lease_periods(id,kind,academic_session_id,code,name,starts_on,ends_on,status) VALUES(1,'academic_calendar',1,'SYN-PERIOD','Synthetic period','2026-01-01','2099-12-31','active')`,
+  );
+  run(
+    db,
+    `INSERT INTO applications(id,resident_id,academic_session_id,application_number,status) VALUES(1,1,1,'SYN-APP-1','approved'),(2,2,1,'SYN-APP-2','under_review')`,
+  );
+  run(
+    db,
+    `INSERT INTO bookings(id,resident_id,academic_session_id,application_id,booking_number,status,total_amount_minor,maintenance_fee_minor,lease_period_id,currency) VALUES(1,1,1,1,'SYN-BKG-1','pending',100000,1000,1,'GHS')`,
+  );
+  run(
+    db,
+    `INSERT INTO documents(id,owner_user_id,resident_id,application_id,document_type,status,r2_bucket,r2_key,original_filename,content_type) VALUES(1,10,1,1,'ghana_card','uploaded','DOCUMENTS','one','one.pdf','application/pdf'),(2,20,2,2,'ghana_card','uploaded','DOCUMENTS','two','two.pdf','application/pdf')`,
+  );
+}
+
+it('STR2-011 duplicate Other identity must not leave an orphan user',async()=>{
+ const raw=await openMigratedDatabase();seed(raw);const svc=new AdminService(new AdminRepository(createSqlJsD1(raw)));
+ const data={displayName:'Synthetic verification',firstName:'Synthetic',lastName:'Verification',institutionId:null,ghanaCardNumber:'GHA-123456789-0'};
+ await svc.createResident(actor,data);const before=get<{n:number}>(raw,'SELECT COUNT(*) n FROM users')!.n;
+ await expect(svc.createResident(actor,data)).rejects.toThrow(/already registered/);
+ const after=get<{n:number}>(raw,'SELECT COUNT(*) n FROM users')!.n;raw.close();expect(after).toBe(before);
+});

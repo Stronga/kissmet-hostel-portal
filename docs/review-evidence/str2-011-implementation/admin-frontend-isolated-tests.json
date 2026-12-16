@@ -1,0 +1,93 @@
+{
+  "package": "admin-frontend",
+  "started_utc": "2026-12-15T04:01:24.828166+00:00",
+  "ended_utc": "2026-12-15T04:02:15.995995+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 5,
+  "numPassedTestSuites": 5,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 16,
+  "numPassedTests": 16,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "admin-frontend\\src\\routes\\AppRoutes.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AppRoutes redirects protected routes to login",
+          "status": "passed"
+        },
+        {
+          "name": "AppRoutes renders authenticated dashboard route",
+          "status": "passed"
+        },
+        {
+          "name": "AppRoutes logs out from authenticated shell",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "admin-frontend\\src\\pages\\Residents\\ResidentsPage.test.tsx",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ResidentsPage loads residents and renders real API fields",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage hides Add Resident for roles without resident write permission",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage opens resident detail without exposing private identity URLs",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage submits server-side resident search",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage creates a resident through the backend and never enters resident code",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage shows API error state",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage uses Institution including Other and does not require a Resident Type choice",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage creates an Other resident with Ghana Card Number and without student ID",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage masks Other Ghana Card identifiers in the list when provided by the API",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction is offered to managers",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction hides the correction form for reception",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction shows conflicts on 409, requires acknowledgement, then applies and refreshes the conflicts panel",
+          "status": "passed"
+        },
+        {
+          "name": "ResidentsPage gender correction refuses to submit without a reason or with the already-recorded value",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

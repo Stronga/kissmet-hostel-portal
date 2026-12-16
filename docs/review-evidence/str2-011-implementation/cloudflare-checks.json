@@ -1,0 +1,29 @@
+{
+  "package": "cloudflare",
+  "utc": "2026-12-14T23:47:21.479092+00:00",
+  "checks": [
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/wrangler/bin/wrangler.js",
+        "deploy",
+        "--dry-run",
+        "--env",
+        "staging",
+        "--outdir",
+        ".wrangler/str2-011-worker-build"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ]
+}

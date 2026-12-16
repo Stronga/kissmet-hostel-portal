@@ -1,0 +1,19 @@
+{
+  "base_commit": "56fcadea7011d77b3154686639381d450c8ef79a",
+  "application_changes_only": "AdminService.createResident dependent inserts",
+  "source_hashes": {
+    "cloudflare/src/services/admin.service.ts": "e69753e46d69f55dbfa7ec3dfb938f1ac3c5268a3bce390a95974028ed55ac38",
+    "cloudflare/src/services/admin.service.test.ts": "bc481a347ce6f6f604e5a90e82c3bc58420f384957740a59fcac4c20651a53d8",
+    "cloudflare/src/services/resident-kind.service.test.ts": "9e405cc5861e2eaec6eb81011540bdb5fb77fe4dba1f1f7ae376ae4659430973",
+    "cloudflare/tests/apply-migrations.ts": "147a710614b7e2100e19d641c101176b44f4cfd3e43f2fd88de540f042b82b7b",
+    "cloudflare/tests/admin-registration-atomicity.test.ts": "d41d60d5740601d0bdfc4940e7ad4b683fe05340f2af6a2c7f917166ea4340c4"
+  },
+  "original_failure_preserved": true,
+  "backend_tests": 687,
+  "new_tests": 17,
+  "admin_frontend_tests": 16,
+  "resident_frontend_tests": 8,
+  "remote_mutations": 0,
+  "deployment": "NOT_AUTHORIZED",
+  "live_V1": "NOT_AUTHORIZED"
+}
