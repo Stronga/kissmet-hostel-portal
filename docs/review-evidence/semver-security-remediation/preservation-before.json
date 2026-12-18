@@ -1,0 +1,59 @@
+{
+  "checked_utc": "2026-12-16T08:12:24.631415+00:00",
+  "workers": {
+    "kissmet-hostel-api-staging": {
+      "id": "d68b12c1-47fb-41bb-a6ae-0fe8ff2c5525",
+      "created_on": "2026-12-06T08:48:54.257941Z",
+      "versions": [
+        {
+          "version_id": "03cd8750-9cc7-4411-b51c-b03c738d4f27",
+          "percentage": 100
+        }
+      ]
+    },
+    "kissmet-hostel-api-production": {
+      "id": "304e1d5c-739b-4bc1-ac0e-8fb79bf4a25e",
+      "created_on": "2026-09-22T20:02:58.526956Z",
+      "versions": [
+        {
+          "version_id": "e5cfd1eb-3eb0-4210-8562-6db966d9f7b6",
+          "percentage": 100
+        }
+      ]
+    }
+  },
+  "pages": {
+    "kissmet-www-staging": "91108f0f-8818-43cd-9323-61a5928f5244",
+    "kissmet-portal-staging": "e7a4e5ce-b84d-4797-a7fc-869c278ac0e3",
+    "kissmet-admin-staging": "4a1f440e-b77b-49e5-bb36-d03541c5b1e6",
+    "kissmet-www": "be507b7a-6007-4fce-8cbd-6c3cbaeca046",
+    "kissmet-admin": "71880063-574a-43eb-af7c-ae3b27972e83"
+  },
+  "record_fingerprints": {
+    "applicant5": {
+      "rows": 1,
+      "sha256": "97781d82e4776fe9dbca3a7c16ca238e27b44200b7170b01855f64dfcb25d8df"
+    },
+    "application6": {
+      "rows": 1,
+      "sha256": "c1ea25ea103fffb03e0c94486dfc29cafada3ad9ad993a83d8f41c25db9ff09d"
+    },
+    "bookings": {
+      "rows": 3,
+      "sha256": "aa9c3081a1826617a6cadddd5216820dc154020679ddd3db55c35e918a342264"
+    },
+    "payments": {
+      "rows": 2,
+      "sha256": "bb56f22b9b515232a526a75b05fc508b3b274ae8e1425b2d7131f93e6508795c"
+    },
+    "receipts": {
+      "rows": 2,
+      "sha256": "a9553d686706f22dd1e71cac2a612330caa4a763a58bea0b842c02eb5532583c"
+    },
+    "allocations": {
+      "rows": 1,
+      "sha256": "db8f79129785a968221058b6a00826429039e091e57794edea034c4605c15a12"
+    }
+  },
+  "sms_provider": "mock"
+}

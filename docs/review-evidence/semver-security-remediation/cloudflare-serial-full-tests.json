@@ -1,0 +1,3113 @@
+{
+  "package": "cloudflare",
+  "started_utc": "2026-12-16T08:13:22.358290+00:00",
+  "ended_utc": "2026-12-16T08:17:09.143423+00:00",
+  "node": "v22.23.5",
+  "exit_code": 0,
+  "success": true,
+  "numTotalTestSuites": 192,
+  "numPassedTestSuites": 192,
+  "numFailedTestSuites": 0,
+  "numTotalTests": 687,
+  "numPassedTests": 687,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "files": [
+    {
+      "name": "cloudflare\\src\\security.phase1.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 1 authorization matrix documents role permission coverage for sensitive capabilities",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 authorization matrix keeps resident role limited to resident:self",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 session boundary blocks resident tokens from staff-only routes",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 session boundary blocks staff tokens from resident-only routes",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 session boundary allows resident tokens on resident-only routes",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 session boundary rejects forged/malformed missing bearer",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 session boundary enforces permission middleware for Super Admin-only style checks",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 upload validation accepts allowlisted pdf/jpeg/png/webp",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 upload validation rejects dangerous extensions and MIME/extension mismatch",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 upload validation rejects oversized uploads",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 upload validation builds safe Content-Disposition attachment headers",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 security headers / redaction / OTP entropy sets API security headers including nosniff and frame denial",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 security headers / redaction / OTP entropy redacts SQL/stack/password-like errors",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 security headers / redaction / OTP entropy generates 6-digit OTPs without modulo bias helper crash",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 1 security headers / redaction / OTP entropy sanitizes non-finite pagination inputs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\security.phase2.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 2 CORS production lockdown allows production portal and admin origins",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 CORS production lockdown rejects arbitrary and evil origins in production",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 CORS production lockdown does not silently keep localhost / http origins in production even if misconfigured",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 CORS production lockdown staging defaults exclude production and local origins",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 CORS production lockdown sanitizeCorsOriginsForEnv drops insecure entries",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 CORS production lockdown never reflects Origin when not allowlisted (no wildcard+credentials pattern)",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 production secrets fail-closed flags missing Arkesel / mock SMS in production",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 production secrets fail-closed passes when production SMS secrets present and CORS locked",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 production secrets fail-closed blocks auth routes with 503 when production critically misconfigured",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 production secrets fail-closed does not block local env missing Arkesel",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 security headers / cache / document disposition sets API headers including object-src none and CORP",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 security headers / cache / document disposition documents private download header contract",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 safe production errors / logging redacts Arkesel, MikroTik, R2, binding, and secret-like errors",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 safe production errors / logging safeLogFields redacts tokens and OTP",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 safe production errors / logging routeError can attach correlation id without leaking internals",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 rate-limit topology (isolate-local, not distributed) declares isolate-local topology explicitly",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 rate-limit topology (isolate-local, not distributed) enforces fixed-window limits and composite keys",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 rate-limit topology (isolate-local, not distributed) reads CF-Connecting-IP for client identity",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\access-handover-plan.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "applied staging Access handover safety preserves the exact four existing root/preview applications and forbids recreation",
+          "status": "passed"
+        },
+        {
+          "name": "applied staging Access handover safety contains no executable Access application creation or deletion in release scripts",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\admin-registration-atomicity.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "STR2-011 duplicate Other identity must not leave an orphan user",
+          "status": "passed"
+        },
+        {
+          "name": "creates a linked active user/applicant with unverified phone, generated code and existing safe audit",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back a duplicate listed student identity without a new user or audit",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back user on failed resident CHECK or foreign key insertion {\"gender\":\"invalid\"}",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back user on failed resident CHECK or foreign key insertion {\"status\":\"invalid\"}",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back user on failed resident CHECK or foreign key insertion {\"institutionId\":99999,\"studentId\":\"SYN-MISSING\",\"ghanaCardNumber\":null}",
+          "status": "passed"
+        },
+        {
+          "name": "rolls back user when a resident insertion trigger aborts",
+          "status": "passed"
+        },
+        {
+          "name": "does not insert a resident if the user email already exists",
+          "status": "passed"
+        },
+        {
+          "name": "does not insert a resident if the user phone already exists",
+          "status": "passed"
+        },
+        {
+          "name": "retries resident-code collision without orphaning the rolled-back user",
+          "status": "passed"
+        },
+        {
+          "name": "exhausted resident-code retries roll back every attempted user",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent duplicate other identity commits one pair and one audit, with no orphan",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent duplicate student identity commits one pair and one audit, with no orphan",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent distinct registrations retain their own user/resident linkage",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent duplicate user email keeps exactly one user/resident pair",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent duplicate user phone keeps exactly one user/resident pair",
+          "status": "passed"
+        },
+        {
+          "name": "identity validation failure does not allocate a code or insert either record",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\agreement-aware-allocations-0019.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "date helpers implements inclusive overlap and day-before",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0019 preservation lists 0019 after 0018 and makes academic_session_id nullable without column loss",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) allocates AC with session context and CY/ST with null session",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) supports mixed lease types in the same room on different beds",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) enforces bed overlap matrix",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) rejects open-ended bed conflict",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) rejects overlapping resident occupancy on a different bed",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) rejects bed outside approved room and archived beds",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) rejects allocation dates outside agreement window",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) transfers CY/ST without session and preserves history; destination overlap rejected",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) availabilityForAgreement is date-based without room_rates for Path B",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-aware allocations (live sql.js) general occupancy includes CY/ST; session-scoped excludes them",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\auth-wildcard-bypass.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Worker wildcard auth middleware \u2014 route inventory enumerates the protected admin, resident and auth routes",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass every protected route returns 401 without a session",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass encoded line terminators, trailing/doubled slashes, dot segments and %-encoding still return 401",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass HEAD and OPTIONS on protected paths never return protected data",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass unknown paths under /admin and /resident/me are 401, including encoded line terminators",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass malformed or wrong bearer headers are 401 on mangled paths",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass unsigned heartbeats are rejected on every path variant",
+          "status": "passed"
+        },
+        {
+          "name": "Worker wildcard auth middleware \u2014 no bypass case-changed prefixes never reach a protected handler",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\booking-rebuild-0018.preservation.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild lists migrations 0001\u20130018 intact with 0019 as a later forward migration",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild preserves every pre-0018 bookings column; only academic_session_id notnull changes",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild carries payment_attention and agreement field values through the real 0018 rebuild",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild booking commercial shapes after 0018 accepts Legacy Path A (session present, lease null)",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild booking commercial shapes after 0018 accepts Academic Calendar Path B with linked session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild booking commercial shapes after 0018 accepts Calendar Year / Short-Term Path B with null session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild booking commercial shapes after 0018 rejects empty commercial identity and CY/ST with attached session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild duplicate uniqueness on rebuilt schema blocks duplicate active legacy resident/session booking",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild duplicate uniqueness on rebuilt schema blocks duplicate active resident/lease-period agreement",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild duplicate uniqueness on rebuilt schema blocks duplicate active agreement from same application",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild duplicate uniqueness on rebuilt schema allows same resident different lease periods and non-active historical re-agreement",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G-R repaired 0018 booking rebuild live payment_attention service/query regression on real 0018 schema payment summary, refund attention write, finance and outstanding queries succeed",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\bootstrap-production.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "bootstrap config validation accepts a complete config and warns about unpriced capacities",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap config validation rejects the shipped template (placeholders) without echoing anything secret",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap config validation rejects development seed fingerprints",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap config validation rejects passwords in the config, bad references, duplicates and invalid values",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) creates the reference data, and a second run creates nothing new (idempotent)",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) never edits existing production rows (DO NOTHING on natural keys)",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) creates the first super admin only when no super admin exists",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) issues a Worker-compatible PBKDF2 hash; the temporary password is never in the SQL",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) fails the whole batch on a schema without migration 0021 (password rotation columns)",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) fails the whole batch on a schema older than 0020 (schema guard)",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap SQL against a locally migrated D1 schema (0001-0021) output contains no development seed data",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) requires --env (no default environment) and --config",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) dry run by default: prints SQL, executes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) refuses the development seed as input",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) --apply requires --confirm with the exact production database_name and --out",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) --apply refuses staging while its D1 id is a placeholder",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) with every guard satisfied, --apply hands the reviewed file to wrangler (stubbed here)",
+          "status": "passed"
+        },
+        {
+          "name": "bootstrap CLI guards (no wrangler, no network) invalid configs exit 1 and execute nothing",
+          "status": "passed"
+        },
+        {
+          "name": "synthetic staging seed refuses the committed synthetic config without --synthetic",
+          "status": "passed"
+        },
+        {
+          "name": "synthetic staging seed accepts the committed synthetic config with allowSynthetic and emits a staging OTP inbox",
+          "status": "passed"
+        },
+        {
+          "name": "synthetic staging seed still refuses example.com, +233000000xxx and dev-staff-salt in synthetic mode",
+          "status": "passed"
+        },
+        {
+          "name": "synthetic staging seed CLI refuses --synthetic with --env production and never spawns wrangler",
+          "status": "passed"
+        },
+        {
+          "name": "synthetic staging seed CLI dry-run for staging synthetic writes inbox SQL and executes nothing",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\connector-heartbeat-0020.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "migration 0020 is the next forward migration after 0019 and is additive",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0020 creates connector_heartbeats with constraints",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0020 applies cleanly on a database migrated through 0019 with data present",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept accepts a valid signed heartbeat and records last-seen",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept upserts one row per connector and counts heartbeats",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects an exact replay and any non-increasing timestamp (409)",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects timestamps outside the skew window (reported as unauthorized)",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects bad signatures, wrong secret, tampered body or headers",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects malformed headers before doing any work",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects a correctly signed heartbeat from a connector that is not allowlisted",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept accepts the previous secret during rotation only when configured",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept fails closed (503) when the secret or allowlist is missing or the secret is too short",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept validates the signed payload strictly",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept rejects oversized bodies (413)",
+          "status": "passed"
+        },
+        {
+          "name": "ConnectorHeartbeatService.accept canonical string and allowlist parsing are stable",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) 200 for a valid heartbeat (real clock), then 409 on replay",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) 401 with a generic body for bad signature; never echoes secrets or headers",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) stale timestamp is indistinguishable from a bad signature to the caller",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) 503 when not configured",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) 413 on a declared oversized body",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) 429 after 60 requests per minute per IP (isolate-local brake)",
+          "status": "passed"
+        },
+        {
+          "name": "POST /connector/heartbeat (Worker app) GET is not routed",
+          "status": "passed"
+        },
+        {
+          "name": "GET /admin/internet-access/connector-status returns last-seen, age and stale flag for internet:read roles, without nonce/IP",
+          "status": "passed"
+        },
+        {
+          "name": "GET /admin/internet-access/connector-status is forbidden for roles without internet:read",
+          "status": "passed"
+        },
+        {
+          "name": "GET /admin/internet-access/connector-status honours CONNECTOR_HEARTBEAT_STALE_SECONDS and falls back on invalid values",
+          "status": "passed"
+        },
+        {
+          "name": "Worker \u2192 connector Cloudflare Access service token sends CF-Access-Client-Id/Secret when both are configured, and never follows redirects",
+          "status": "passed"
+        },
+        {
+          "name": "Worker \u2192 connector Cloudflare Access service token sends no Access headers when unset or half-configured",
+          "status": "passed"
+        },
+        {
+          "name": "Worker \u2192 connector Cloudflare Access service token maps an Access 302 login redirect or 403 to ConnectorUnavailableError",
+          "status": "passed"
+        },
+        {
+          "name": "Worker \u2192 connector Cloudflare Access service token production config flags a half-configured Access token (high) and a missing one (medium)",
+          "status": "passed"
+        },
+        {
+          "name": "HeartbeatError carries only a code",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\cycle2a-safeguards.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards allocates a room-independent rate-card agreement without legacy room rates and preserves its financial snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards does not treat an unpriced legacy booking as a room-independent rate-card agreement",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards creates a priced agreement without selecting or allocating a physical room",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards rejects missing, disabled and blank instructions, including after draft creation",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards deduplicates durable event retries while retaining legitimate recurring decisions",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards STR2-055 blocks self-service verified identity changes while allowing unchanged identity and email",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards emits payment and receipt notifications from actual verification",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards includes maintenance in full confirmation without altering the agreement",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards accepts only one of two concurrent full-balance submissions",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards blocks cancelled bookings without hiding history",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards blocks expired bookings without hiding history",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards blocks archived bookings without hiding history",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards rejects missing agreement, unrelated owner and fully settled obligation",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards blocks submission when a previously pending booking has been cancelled",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards preserves explicit staff settlement of completed historical debt",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards rejects identical concurrent partial evidence while allowing distinct installments",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-027,056\u2013059 agreement-dependent payment safeguards preserves the per-agreement approved installment threshold",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-010,014,036\u2013039,052\u2013053 document review and notifications completes and audits a decision when D1 counts its history and notification trigger writes",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-010,014,036\u2013039,052\u2013053 document review and notifications still rejects a zero-row decision without audit or notification side effects",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-010,014,036\u2013039,052\u2013053 document review and notifications requires a rejection reason, enforces sensitive-document permission, and retains decision history",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-010,014,036\u2013039,052\u2013053 document review and notifications blocks approval in both service and SQL until required documents are verified",
+          "status": "passed"
+        },
+        {
+          "name": "STR2-010,014,036\u2013039,052\u2013053 document review and notifications deduplicates unchanged decisions and scopes read state independently of workflow",
+          "status": "passed"
+        },
+        {
+          "name": "0024 D1 transaction relationship preservation keeps both inbound application references and all existing financial rows",
+          "status": "passed"
+        },
+        {
+          "name": "0024 D1 transaction relationship preservation flags existing approvals for review without silently invalidating them",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\document-access-security.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "upload helpers issues opaque object keys without resident, type, or filename material",
+          "status": "passed"
+        },
+        {
+          "name": "upload helpers accepts matching magic bytes and rejects mismatched content",
+          "status": "passed"
+        },
+        {
+          "name": "admin identity document list and content hides Ghana Card rows from reception, includes a resident id flag, and audits the list without filenames",
+          "status": "passed"
+        },
+        {
+          "name": "admin identity document list and content forbids reception from Ghana Card metadata and content, and allows managers with download safety headers",
+          "status": "passed"
+        },
+        {
+          "name": "admin identity document list and content stores opaque R2 keys and never returns them over the API",
+          "status": "passed"
+        },
+        {
+          "name": "resident replace-rejected-only and own content rejects a second upload while a document is uploaded or verified, and allows replace after rejection",
+          "status": "passed"
+        },
+        {
+          "name": "resident replace-rejected-only and own content lets a resident download only their own document and rejects a cross-resident request",
+          "status": "passed"
+        },
+        {
+          "name": "resident replace-rejected-only and own content rejects a PDF extension whose contents are not a PDF",
+          "status": "passed"
+        },
+        {
+          "name": "payment slip and receipt PDF content streams a payment slip to payment:read roles and audits without the filename or reference in metadata",
+          "status": "passed"
+        },
+        {
+          "name": "payment slip and receipt PDF content returns a clear error when a receipt PDF has not been stored, and streams one when it has",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\gender-restricted-allocation.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "gender eligibility helper (unit) allows every gender (including missing) in mixed rooms",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) allows only matching recorded gender in single-gender rooms",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) blocks missing, not_specified and other from single-gender rooms",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) fails closed on unknown room policies",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) normalises only female/male as restricted-room genders",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) maps errors to a stable API code with a PII-free message",
+          "status": "passed"
+        },
+        {
+          "name": "gender eligibility helper (unit) never surfaces non-domain error codes",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) legacy createBooking: blocks missing/not_specified/other and mismatches from single-gender rooms; mixed unaffected",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) rate-card (Path B) booking applies the same rule",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) booking approval (pending \u2192 confirmed) re-checks eligibility for pre-existing bookings",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) createAllocation blocks ineligible residents and mismatches; mixed rooms unaffected",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) same-room transfer re-validates (legacy ineligible occupant cannot be moved within a restricted room)",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) Path B cross-room transfer blocks ineligible destinations before touching the agreement",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) extension of a restricted-room agreement requires an eligible resident; mixed unaffected",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) renewal into a restricted room requires an eligible resident; mixed unaffected",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) availability listings never offer ineligible beds",
+          "status": "passed"
+        },
+        {
+          "name": "gender-restricted allocation across workflows (real schema, sql.js) rejections write no audit rows and audits never contain gender values",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\integration-e2e-2026-11-22.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) migration chain is exactly 0001\u20130023 and includes the shared rate-limit table",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) AUTH \u2014 bootstrap admin must rotate; change revokes other sessions; then admin routes open",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) AUTH \u2014 admin-created manager must rotate at first login; admin reset forces rotation again",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) BOOKING + GENDER \u2014 unrecorded gender is blocked from the female-only room until an audited correction",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) PAYMENT + ALLOCATION \u2014 verify, confirm, allocate, receipt; archiving the verified payment is refused",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) GENDER CORRECTION \u2014 conflicting correction is held, then applied with acknowledgement and listed until resolved",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) REFUND \u2014 single path: status route refuses, reason required, maker/checker, payout voids receipt + credit note, booking flagged, no double refund",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) ALLOCATION \u2014 transfer to a mixed-room bed and end the stay",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) DOCUMENTS \u2014 resident upload (magic bytes), Ghana Card hidden from reception, proxied download with safe headers, audited",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) CONNECTOR boundary \u2014 Worker connector heartbeat rejects unauthenticated calls; staff tokens are not connector credentials",
+          "status": "passed"
+        },
+        {
+          "name": "integration E2E \u2014 auth, booking, payment, refund, allocation, gender, documents (real schema) audit trail holds no raw passwords, Ghana Card numbers or phone numbers",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\lease-model.foundation.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-B schema foundation applies migrations 0013\u20130015 after immutable 0001\u20130012",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation lease_periods accepts academic_calendar, calendar_year, and short_term",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation lease_periods rejects invalid kind and invalid date range",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation lease_periods allows concurrent different lease-period kinds without fake academic_sessions",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation lease_periods links academic_calendar periods to academic_sessions optionally and rejects CY/ST links",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation rate_cards accepts occupancy 1, 2, and 4 with integer minor units",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation rate_cards rejects unsupported occupancy and non-positive amounts",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation rate_cards enforces one active rate card per period/occupancy and keeps cards independent of booking snapshots",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation rate_cards stores optional short-term package_months on rate cards",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation booking agreement foundation keeps existing booking creation compatible with nullable agreement columns",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation booking agreement foundation snapshots lease period, dates, maintenance fee, partial-pay fields, and renewal lineage",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-B schema foundation booking agreement foundation rejects invalid agreement date ranges while leaving total_amount_minor historically stable",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G session-optional booking agreements includes migration 0018 and makes academic_session_id nullable",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G session-optional booking agreements preserves legacy booking with session and null lease fields after 0018",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G session-optional booking agreements allows Calendar Year / Short-Term bookings with null academic_session_id",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G session-optional booking agreements rejects CY/ST booking that attaches an academic session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G session-optional booking agreements rejects booking with neither session nor lease period",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase2-command-centre.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 2 command centre and staff tasks counts the full authorized set and defaults to all periods",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks filters lists on the server and returns a global total",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks loads room and bed occupancy in one grouped read",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks reconciles existing work, dedupes, and does not copy audit logs",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks completes a task for every staff member without clearing another person's unread flag",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks limits the activity feed by role and keeps maker/checker on the workflow",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks degrades when the subject row has been removed and keeps a stable record link",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 2 command centre and staff tasks projects application guidance from the backend transition, including the agreement blocker",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase3-module-lists.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 3 module lists filters residents on the server and counts the full set, not the page",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3 module lists filters rooms on the server and returns inventory totals",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3 module lists attaches payment receipts and refunds in one read and sums issued receipt value",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase3b-enquiries.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 3b public enquiries and receipt search stores one enquiry, opens one reception task, and keeps contact details out of the audit row",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3b public enquiries and receipt search rejects a second open task when review starts and completes the task when resolved",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3b public enquiries and receipt search drops honeypot submissions and rate-limits an address",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 3b public enquiries and receipt search lists verified payments that do not already have an issued receipt",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase4-application-lifecycle.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 4 application lifecycle requires gender and a preferred type only when the catalog has an active row",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 4 application lifecycle opens one review task, completes it for corrections, and opens it again on resubmit",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 4 application lifecycle lets an applicant withdraw, keeps history, and allows one new application",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 4 application lifecycle rejects cancellation without a reason and does not touch bookings",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase5-stay-and-refund.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 5 stay status, eligibility, and refund fee promotes on a current allocation and returns to past_resident when that stay ends",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 5 stay status, eligibility, and refund fee keeps a future allocation as an applicant and promotes a later current stay",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 5 stay status, eligibility, and refund fee protects the maintenance fee once across the booking's verified payments",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 5 stay status, eligibility, and refund fee shows a stage announcement only to that stage",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase6-lifecycle-integration.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 applies 0001 through 0028 and does not create 0026",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 seeds every lifecycle state and one staff account per role",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 reconciles stay status, keeps an expired allocation active, and splits announcements",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 keeps finance and internet away from roles that must not see them",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 walks registration through a current allocation, then a past stay that keeps the payment",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 protects the maintenance fee, keeps maker/checker, and rejects a concurrent over-refund",
+          "status": "passed"
+        },
+        {
+          "name": "Phase 6 lifecycle integration on local migrations 0001\u20130028 creates one enquiry task, shows it to reception, and hides it from accounts",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase7-allocation-expiry.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "D13 allocation expiry queues internet revocation, keeps the bed, and frees it only after departure is confirmed",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase7-application-availability.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "D11 application availability treats a reached opening date as open and keeps a future date closed to new starts",
+          "status": "passed"
+        },
+        {
+          "name": "D11 application availability refuses a new resident application when closed and still allows corrections on an existing one",
+          "status": "passed"
+        },
+        {
+          "name": "D11 application availability publishes availability without an account",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase7-exceptional-refund.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "D12 exceptional maintenance-fee refund keeps the fee out of an ordinary refund and allows one approved exceptional refund",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase7-recovery.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staging recovery shape restores a pre-0023 export and shows later migrations are additive",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\phase7-staging-room-type-fixture.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staging room-type fixture is insert-only and aborts when the synthetic id or code already exists",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\refund-integrity.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) refund voids the issued receipt, flags the confirmed booking and keeps reports consistent",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) audit metadata carries ids and amounts only \u2014 no reason text or resident PII",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) generic status path refuses `refunded` and changes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) other generic status transitions still work",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) a second (or concurrent) refund of the same payment fails without duplicating side effects",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) requires a refund reason and leaves the payment verified when it is missing",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) only verified payments can be refunded",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) pending bookings are not flagged, but the receipt is still voided",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) refund without a receipt, and a payment detached from its booking, still complete consistently",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) a refunded payment cannot get a new receipt",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) resident receipt view shows the refunded payment's receipt as voided",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) HTTP routes (real auth middleware + RBAC) PATCH /admin/payments/:id/status {status: refunded} is refused with a pointer to the refund endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) HTTP routes (real auth middleware + RBAC) roles without refund permissions cannot refund through either route",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) HTTP routes (real auth middleware + RBAC) POST /admin/payments/:id/refund requires a reason and applies every side effect",
+          "status": "passed"
+        },
+        {
+          "name": "refund integrity \u2014 single authoritative refund path (real schema) HTTP routes (real auth middleware + RBAC) legacy `notes` field is still accepted as the refund reason",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) refuses verified -> archived while the booking is pending, and changes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) refuses verified -> archived while the booking is confirmed, and changes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) allows verified -> archived once the booking is completed",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) allows verified -> archived once the booking is cancelled",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) allows verified -> archived once the booking is expired",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) allows archiving a verified payment with no booking, and refunded payments on active bookings",
+          "status": "passed"
+        },
+        {
+          "name": "archiving verified payments linked to active bookings is blocked (real schema) PATCH /admin/payments/:id/status {status: archived} returns a clear 4xx for an active booking",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\refund-milestone-2.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) partial and full refunds partial payout keeps the payment verified, keeps the receipt, issues a credit note and lowers net paid",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) partial and full refunds a second partial refund that reaches the full amount moves the payment to refunded and voids the receipt",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) partial and full refunds refunds can never exceed the verified amount minus prior and open refunds",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) partial and full refunds only verified payments can be refunded and a reason is required",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) partial and full refunds rejected and cancelled refunds release their reserved amount",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) maker/checker refuses self-approval and self-rejection, and audits the blocked approval",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) maker/checker payout requires an approved refund, a valid method and a reference",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) atomicity concurrent approvals by two approvers: exactly one wins",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) atomicity concurrent payouts of the same refund: money moves once, one credit note",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) atomicity truly simultaneous payout calls are serialised: exactly one succeeds",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) atomicity an approval racing a cancellation cannot resurrect the refund",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) atomicity a reused payout reference rolls back the whole payout (no partial state, no number gap)",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) payment-attention recalculation on net verified payments clears only when net verified payments genuinely meet the requirement again",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) payment-attention recalculation on net verified payments gross verified payments alone never clear the flag (partial refund keeps status verified)",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) payment-attention recalculation on net verified payments archiving recalculates, and a verified payment with an open refund cannot be archived",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) reports finance report and refund report use net verified payments and refund states",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) audit trail every step is audited with ids/amounts only (no reasons, notes, payout references or PII)",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) HTTP + RBAC reception cannot touch any refund route; accounts/manager can; self-approval is 403",
+          "status": "passed"
+        },
+        {
+          "name": "refund milestone 2 (real schema 0001\u20130022) HTTP + RBAC status endpoint still refuses refunded; residents see only their own refunds and credit notes, without staff notes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\refund-records-0022.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "migration 0022 refund records + credit notes is the next migration after 0021",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes preserves all existing rows and backfills only the new payment columns for legacy full refunds",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards refuses refunds above the payment amount (open + paid)",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards refuses self-approval and incomplete paid records",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards allows only forward transitions and keeps terminal records immutable and undeletable",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards payments.refunded_amount_minor cannot exceed the payment or decrease",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards one payout reference settles only one refund per method",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0022 refund records + credit notes database-level guards credit notes cannot be deleted",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\release-maintenance.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Cycle 2A release maintenance enforcement blocks every declared API mutation before auth, validation, audits or rate-limit writes",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A release maintenance enforcement blocks GET side effects, path variants and method overrides while allowing fixed authorized verification",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A release maintenance enforcement enforces database protection independently of request middleware and safely unfreezes",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A release maintenance enforcement does not enqueue scheduled work or dispatch storage, multipart, connector or SMS mutations",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A release maintenance enforcement keeps the compatibility Worker frozen even with mode off or no maintenance schema",
+          "status": "passed"
+        },
+        {
+          "name": "Cycle 2A release maintenance enforcement bootstraps before 0032 and never disables the freeze during migration 0033",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\resident-gender-correction.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident gender correction (real schema) permission: only super_admin and manager hold resident:gender_correct",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) corrects a missing gender with no placements; audit holds codes only (no names, identifiers or free text)",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) validates gender, reason, resident and no-op corrections without changing anything",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) holds a correction that would leave an active allocation / booking in an ineligible single-gender room",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) acknowledged correction applies, flags each conflicting placement, never moves it, and keeps it listed until resolved",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) mixed-room placements never conflict; correcting into eligibility needs no acknowledgement",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) HTTP (real auth middleware + RBAC) manager: 409 with conflicts, then 200 with acknowledgement",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) HTTP (real auth middleware + RBAC) acknowledgeConflicts must be literal true",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) HTTP (real auth middleware + RBAC) reception (resident:write) and accounts cannot correct gender; accounts cannot list conflicts",
+          "status": "passed"
+        },
+        {
+          "name": "resident gender correction (real schema) HTTP (real auth middleware + RBAC) validation errors are 400/404 with safe messages; unauthenticated is 401",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\resident-kind.foundation.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-F resident_kind and application flexibility schema applies 0016 after immutable 0001\u20130015",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F resident_kind and application flexibility schema accepts student and non_student residents with pair rules",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F resident_kind and application flexibility schema allows CY/ST applications without academic_session and enforces uniqueness per lease period",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F resident_kind and application flexibility schema accepts academic calendar applications with session and/or lease period",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F-R Ghana Card number identity schema adds ghana_card_number without editing 0016 and keeps student_id separate",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\staff-password-change.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "password policy (unit) accepts strong passwords and long passphrases",
+          "status": "passed"
+        },
+        {
+          "name": "password policy (unit) rejects short, low-variety, common, repeated and identity-containing passwords",
+          "status": "passed"
+        },
+        {
+          "name": "password policy (unit) never echoes the password in the error",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0021 (staff password rotation) is additive: users gains must_change_password (default 0, 0/1 only) and password_changed_at",
+          "status": "passed"
+        },
+        {
+          "name": "migration 0021 (staff password rotation) creates the shared auth_rate_limits counter table (PK bucket_key, non-negative count)",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) login reports mustChangePassword and every other staff route is blocked until changed",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) validates current password, strength and reuse with stable codes",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) successful change clears the flag, keeps the current session and revokes all other sessions",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) voluntary change works for unflagged staff too (self-service)",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) administrative reset and admin-created accounts require rotation at next login",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) rate-limits repeated change attempts per user",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) rate limit is persistent and shared: a fresh isolate (cleared in-memory state) and a second app env still see the D1 count",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) rate limit is per user and the window expires",
+          "status": "passed"
+        },
+        {
+          "name": "staff password change & mandatory rotation (real schema, full app) requires authentication and a staff session",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\stage-2l-l-completion.audit.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-L migration chain & schema consistency applies exactly 0001\u21920023 (0020/0021/0022/0023 = additive heartbeat, password rotation, refund records, staff tasks) and preserves critical columns",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L migration chain & schema consistency documents Option A: only one simultaneously-active allocation per bed/resident",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) institution/session/lease/rate/capacity config: allows super_admin,manager and denies reception,accounts,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) agreement create / price override / payment policy / renew / extend / cross-room: allows super_admin,manager and denies reception,accounts,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) same-room allocation/transfer: allows super_admin,manager,reception and denies accounts,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) payment verify: allows super_admin,manager,accounts and denies reception,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) finance reports: allows super_admin,manager,accounts and denies reception,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) audit access: allows super_admin,manager and denies reception,accounts,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) staff role change: allows super_admin,manager and denies reception,accounts,maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) super_admin-only staff role change uses requireRole gate",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L live RBAC matrix (mounted permission gates) requireStaff blocks resident role from admin boundary",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L privacy, identity, IDOR, financial integrity (real sql.js) masks Ghana Card on list/get and redacts audit metadata keys",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L privacy, identity, IDOR, financial integrity (real sql.js) enforces Listed vs Other identity invariants and rejects forged combinations",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L privacy, identity, IDOR, financial integrity (real sql.js) blocks resident IDOR across documents/applications/payments via session residentId",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L privacy, identity, IDOR, financial integrity (real sql.js) financialReport includes maintenance in obligation (dashboard/report alignment)",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) A \u2014 Listed Academic Calendar full payment path",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) B \u2014 Other Short-Term partial then payoff",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) C \u2014 Calendar Year + cross-room transfer preserves history",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) D \u2014 ST extension after verified payment preserves verified totals",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) E \u2014 Renewal creates new agreement with prior_booking_id and no carry-forward",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) requested Short-Term may be approved as Calendar Year without mutating application",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L E2E scenarios A\u2013E (real schema through 0019) rejects second simultaneously-active allocation (Option A)",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-L presentResidentRow helper never returns raw ghana_card_number",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\staging-exact-cors.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staging-only exact Pages CORS proposals derives separate Admin and Resident origins from every retained deployment and actual alias",
+          "status": "passed"
+        },
+        {
+          "name": "staging-only exact Pages CORS proposals staging-maintenance.wrangler.toml: allows exact inventoried origins with credentialed preflight and actual responses",
+          "status": "passed"
+        },
+        {
+          "name": "staging-only exact Pages CORS proposals staging-frozen.wrangler.toml: allows exact inventoried origins with credentialed preflight and actual responses",
+          "status": "passed"
+        },
+        {
+          "name": "staging-only exact Pages CORS proposals staging-resume.wrangler.toml: allows exact inventoried origins with credentialed preflight and actual responses",
+          "status": "passed"
+        },
+        {
+          "name": "staging-only exact Pages CORS proposals does not reflect arbitrary, unretained, lookalike, null or insecure origins",
+          "status": "passed"
+        },
+        {
+          "name": "staging-only exact Pages CORS proposals permits institution loading after resume without granting application authentication",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\staging-otp-test-path.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staging OTP test path enablement is enabled only when APP_ENV is staging",
+          "status": "passed"
+        },
+        {
+          "name": "staging OTP test path enablement lookup stays disabled in staging until the secret is set",
+          "status": "passed"
+        },
+        {
+          "name": "staging OTP test path enablement cannot be turned on in production by DEV_OTP_LOG or STAGING_OTP_TEST_KEY",
+          "status": "passed"
+        },
+        {
+          "name": "staging OTP inbox capture writes an inbox row in staging and not in production, even when a DB is present",
+          "status": "passed"
+        },
+        {
+          "name": "staging OTP inbox capture createSmsProvider in production never uses the mock inbox even if SMS_PROVIDER=mock",
+          "status": "passed"
+        },
+        {
+          "name": "staging OTP inbox capture persistStagingOtp is a no-op when APP_ENV is not staging",
+          "status": "passed"
+        },
+        {
+          "name": "POST /staging/otp-test/lookup returns 404 in production even when the secret is set, DEV_OTP_LOG is true, and an inbox row exists",
+          "status": "passed"
+        },
+        {
+          "name": "POST /staging/otp-test/lookup returns 404 in local (the path is staging-only; local uses DEV_OTP_LOG)",
+          "status": "passed"
+        },
+        {
+          "name": "POST /staging/otp-test/lookup returns 404 in staging when the secret is unset",
+          "status": "passed"
+        },
+        {
+          "name": "POST /staging/otp-test/lookup returns 401 in staging when the key is wrong",
+          "status": "passed"
+        },
+        {
+          "name": "POST /staging/otp-test/lookup returns the captured OTP in staging with the correct key",
+          "status": "passed"
+        },
+        {
+          "name": "production config and wrangler staging guards flags STAGING_OTP_TEST_KEY as a critical production issue",
+          "status": "passed"
+        },
+        {
+          "name": "production config and wrangler staging guards does not flag the staging secret when APP_ENV is staging",
+          "status": "passed"
+        },
+        {
+          "name": "production config and wrangler staging guards keeps staging on mock SMS, wired staging D1, private R2, no connector URL, no DEV_OTP_LOG",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\tests\\staging-public-artifact.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "isolated public staging artifact preserves all production files and production indexing byte for byte",
+          "status": "passed"
+        },
+        {
+          "name": "isolated public staging artifact excludes every generated HTML entry from indexing and configures deployable headers",
+          "status": "passed"
+        },
+        {
+          "name": "isolated public staging artifact pins every navigation, form and API target to staging, including no-JavaScript navigation",
+          "status": "passed"
+        },
+        {
+          "name": "isolated public staging artifact submits anonymously to the existing endpoint and creates the existing management task without contact audit leakage",
+          "status": "passed"
+        },
+        {
+          "name": "isolated public staging artifact keeps honeypot suppression and validation in the existing backend",
+          "status": "passed"
+        },
+        {
+          "name": "isolated public staging artifact handles maintenance and rate limiting without exposing response bodies or submitted details",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\auth\\auth.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staff authentication allows valid staff login",
+          "status": "passed"
+        },
+        {
+          "name": "staff authentication rejects invalid password",
+          "status": "passed"
+        },
+        {
+          "name": "staff authentication rejects inactive staff",
+          "status": "passed"
+        },
+        {
+          "name": "staff authentication rate limits staff login attempts",
+          "status": "passed"
+        },
+        {
+          "name": "staff authentication rate limits when durable failure count reaches threshold for the same identifierHash",
+          "status": "passed"
+        },
+        {
+          "name": "staff authentication does not apply durable failure count from a different identifier when count is zero",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication creates resident OTP requests through the SMS provider",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication verifies correct OTP and creates a session",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication rejects incorrect OTP",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication rejects expired OTP",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication enforces OTP attempt limit",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication prevents OTP reuse",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication rate limits OTP requests without exposing account existence",
+          "status": "passed"
+        },
+        {
+          "name": "resident OTP authentication surfaces delivery failure without authenticating",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware accepts a valid session",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware rejects an expired session",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware rejects a revoked session",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware rejects unauthorized route access",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware enforces role-restricted routes",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware rejects inactive staff sessions even if user is active",
+          "status": "passed"
+        },
+        {
+          "name": "authorization middleware does not attach residentId on staff sessions",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\auth\\crypto.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) hashPassword creates pbkdf2-sha256$100000$... format",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) verifies a correct password against a newly generated 100000 hash",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) rejects an incorrect password",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) uses a random salt so the same password hashes differently twice",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) parses stored iteration count and verifies a 100000 hash with matching salt",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) rejects hashes that request iterations above the Worker-supported maximum without treating them as valid",
+          "status": "passed"
+        },
+        {
+          "name": "password hashing (Workers-compatible PBKDF2) rejects null/malformed hashes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\auth\\resident-identity.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident identity parsing (2L-I) parses listed institution + student ID",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) parses Other + Ghana Card with shared normalization",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) treats null/empty institution as Other",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) rejects listed + Ghana Card login method",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) rejects Other + Student ID login method",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) ignores untrusted resident_kind from the client",
+          "status": "passed"
+        },
+        {
+          "name": "resident identity parsing (2L-I) normalizes student IDs with trim only",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\auth\\universal-resident-auth.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-I universal resident authentication listed institution + Student ID resolves an OTP challenge",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication invalid Student ID fails generically without disclosing existence",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication does not require Academic Session or Ghana Card for listed login",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication Other + valid Ghana Card resolves a challenge using shared normalization",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication invalid Ghana Card fails generically",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication rejects listed + Ghana Card method and Other + Student ID method",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication does not let the caller substitute an arbitrary phone",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication verifies OTP via challengeId for Other without needing Ghana Card on verify",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication rejects incorrect, expired, and reused OTPs",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication fails closed on ambiguous Ghana Card matches",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication keeps raw Ghana Card and OTP out of audit metadata and API success bodies",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-I universal resident authentication legacy listed student login path remains green",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\http\\safe-error.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "safe public errors keeps intentional service messages",
+          "status": "passed"
+        },
+        {
+          "name": "safe public errors redacts SQL/UNIQUE/stack-like messages",
+          "status": "passed"
+        },
+        {
+          "name": "safe public errors maps conflict status for UNIQUE failures",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\middleware\\cors.middleware.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "CORS origins defaults include local admin and resident Vite ports",
+          "status": "passed"
+        },
+        {
+          "name": "CORS origins defaults include production admin and resident portals",
+          "status": "passed"
+        },
+        {
+          "name": "CORS origins honors configured ADMIN_ALLOWED_ORIGINS without wildcards",
+          "status": "passed"
+        },
+        {
+          "name": "CORS origins strips localhost from production misconfiguration",
+          "status": "passed"
+        },
+        {
+          "name": "CORS credentials sets Allow-Credentials for an allowlisted origin, never a wildcard",
+          "status": "passed"
+        },
+        {
+          "name": "CORS credentials sets Allow-Credentials on OPTIONS preflight for an allowlisted origin",
+          "status": "passed"
+        },
+        {
+          "name": "CORS credentials omits Allow-Credentials and ACAO when the origin is not allowlisted",
+          "status": "passed"
+        },
+        {
+          "name": "staging payment-instruction PUT preflight permits the authenticated browser PUT method for an exact trusted staging origin",
+          "status": "passed"
+        },
+        {
+          "name": "staging payment-instruction PUT preflight does not grant an untrusted origin a PUT preflight or credentialed response",
+          "status": "passed"
+        },
+        {
+          "name": "staging payment-instruction PUT preflight preserves the existing method contract for 'production'",
+          "status": "passed"
+        },
+        {
+          "name": "staging payment-instruction PUT preflight preserves the existing method contract for 'local'",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\repositories\\auth.repository.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "AuthRepository.countRecentStaffLoginFailures counts via json_extract on identifierHash, not LIKE/GLOB",
+          "status": "passed"
+        },
+        {
+          "name": "AuthRepository.countRecentStaffLoginFailures binds the raw identifierHash (no LIKE wildcards or JSON fragments)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\admin.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "admin service creates academic sessions",
+          "status": "passed"
+        },
+        {
+          "name": "admin service activates a session through status updates",
+          "status": "passed"
+        },
+        {
+          "name": "admin service creates institutions and rooms",
+          "status": "passed"
+        },
+        {
+          "name": "admin service creates multiple beds and rejects creation beyond capacity",
+          "status": "passed"
+        },
+        {
+          "name": "admin service allows an unoccupied available bed to move to maintenance and return to service",
+          "status": "passed"
+        },
+        {
+          "name": "admin service rejects occupied bed transitions to unavailable statuses without changing allocations",
+          "status": "passed"
+        },
+        {
+          "name": "admin service rejects taking a room with active allocations out of service without changing allocations",
+          "status": "passed"
+        },
+        {
+          "name": "admin service creates room rates and rejects duplicate active room/session rate",
+          "status": "passed"
+        },
+        {
+          "name": "admin service creates residents with generated resident code and rejects duplicate institution/student",
+          "status": "passed"
+        },
+        {
+          "name": "admin service generates formatted unique resident codes independent of primary keys",
+          "status": "passed"
+        },
+        {
+          "name": "admin service retries resident-code collisions instead of silently duplicating codes",
+          "status": "passed"
+        },
+        {
+          "name": "admin service creates staff member and assigns role",
+          "status": "passed"
+        },
+        {
+          "name": "admin service lists joined staff records without exposing password hashes",
+          "status": "passed"
+        },
+        {
+          "name": "admin service rejects invalid staff roles and duplicate staff identity fields",
+          "status": "passed"
+        },
+        {
+          "name": "admin service prevents non-super-admin staff management and super-admin role changes",
+          "status": "passed"
+        },
+        {
+          "name": "admin service protects the last active super admin and self-deactivation",
+          "status": "passed"
+        },
+        {
+          "name": "admin service revokes active sessions on staff role status account and password changes",
+          "status": "passed"
+        },
+        {
+          "name": "admin service returns dashboard summary counts",
+          "status": "passed"
+        },
+        {
+          "name": "admin service reads settings without exposing communication or system secrets",
+          "status": "passed"
+        },
+        {
+          "name": "admin service updates general settings and records an audit event",
+          "status": "passed"
+        },
+        {
+          "name": "admin service updates payment confirmation settings without mutating bookings",
+          "status": "passed"
+        },
+        {
+          "name": "admin service rejects invalid payment confirmation settings",
+          "status": "passed"
+        },
+        {
+          "name": "admin authorization rejects insufficient role",
+          "status": "passed"
+        },
+        {
+          "name": "admin authorization allows authorized role",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\agreement-financial.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "agreement-financial helpers computes obligation as accommodation + maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-financial helpers counts verified only in balance and allows negative historical overpayment display",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-financial helpers derives arrangement minimum for fixed and percentage partial policies",
+          "status": "passed"
+        },
+        {
+          "name": "agreement-financial helpers detects partial authorization flag",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\agreement-lifecycle.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-K renewal creates renewal with prior_booking_id; old unchanged; no app share; full payment default",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal supports same and different room renewal",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal rejects overlapping renewal dates and cancelled prior; blocks self-prior cycle",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal allows authorized price override on renewal; does not copy old price as authority",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal gates renew behind admin:write",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal lease-type transitions AC\u2192CY without fake academic session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal lease-type transitions CY\u2192ST without overlap or fake session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K renewal lease-type transitions ST\u2192CY without overlap",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K extension extends end date with reason; preserves verified payments; increases balance when amount rises",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K extension rejects unsafe obligation reduction below verified payments",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K extension extends active allocation when free; rolls back agreement on bed conflict",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K extension gates extend behind admin:write",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K transfer Path B preserves same-room transfer and rejects flexible cross-room on legacy endpoint",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K transfer Path B cross-room Path B updates agreement room, preserves payments, rejects unsafe reduction",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-K transfer Path B gates cross-room transfer behind admin:write",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\arkesel-sms.provider.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "ArkeselSmsProvider sends a successful mocked Arkesel request with configured sender",
+          "status": "passed"
+        },
+        {
+          "name": "ArkeselSmsProvider fails safely when config is missing",
+          "status": "passed"
+        },
+        {
+          "name": "ArkeselSmsProvider maps provider 4xx / 5xx / timeout-network failures safely",
+          "status": "passed"
+        },
+        {
+          "name": "ArkeselSmsProvider keeps API key and OTP out of errors/results",
+          "status": "passed"
+        },
+        {
+          "name": "ArkeselSmsProvider uses configurable sender and never invents KISSMET",
+          "status": "passed"
+        },
+        {
+          "name": "ArkeselSmsProvider builds GSM-friendly OTP content with configured expiry",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\arkesel-staging-safety.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "staging live OTP safety normalizes and sends only the approved destination inside its time window",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_ALLOWED_RECIPIENTS\":\"\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_ALLOWED_RECIPIENTS\":\"233201234567\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_ALLOWED_RECIPIENTS\":\"not-a-phone\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_LIVE_UNTIL\":\"\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_LIVE_UNTIL\":\"invalid\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_LIVE_UNTIL\":\"1970-01-01T00:00:00Z\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety fails closed without sending for missing, disallowed or expired policy {\"STAGING_SMS_LIVE_UNTIL\":\"2099-01-01T00:00:00Z\"}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety checks maintenance before dispatch even for an allowed phone",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety does not impose a staging-only policy on production configuration",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted null",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":42}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":[null]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":[{\"id\":\"fixture-id\",\"recipient\":42}]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":[]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":[{\"invalid numbers\":[\"fixture\"]}]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"status\":\"success\",\"data\":[{\"id\":\"fixture-id\",\"recipient\":\"233201234567\"}]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety never treats an incomplete/invalid 2xx payload as accepted {\"data\":[{\"id\":\"fixture-id\"}]}",
+          "status": "passed"
+        },
+        {
+          "name": "staging live OTP safety accepts an explicit successful single-message object acknowledgement",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\internet-access.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "internet username + password helpers maps resident_code stably",
+          "status": "passed"
+        },
+        {
+          "name": "internet username + password helpers generates strong one-time passwords",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService requires active allocation for provision",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService provisions idempotently and returns password once",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService marks sync_failed when connector unavailable",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService suspend disables and disconnects; idempotent when already suspended",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService enable is idempotent when already active/synced",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService reset-password is explicit and returns password once",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService disconnect treats empty sessions as success",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService retry-sync recovers failed state",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService RBAC grants manager internet permissions and not resident",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService redacts unsafe connector errors",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient config fails safely when URL/secret missing",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient config sends bearer auth to connector",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops lists with status and sync_status filters",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops returns summary counts from D1",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops searches eligible residents with active allocation",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops reports connector health without blocking",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops ensure-profile audits staff action",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 1 ops ensure-profile fails safely when connector down",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only returns no-access view when resident has no internet account",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only returns resident-safe active account fields from D1 only",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only exposes suspended and pending/failed sync without connector error text",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only returns active counts 0/1/2/3 without RouterOS session internals",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only returns unavailable live count when connector fails without changing D1",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only never returns another resident's account or sessions",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only requires resident session for resident endpoints",
+          "status": "passed"
+        },
+        {
+          "name": "InternetAccessService Phase 2 resident read-only resident endpoints are read-only against RouterOS",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient Phase 3 hardening requires HTTPS connector URL in production",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient Phase 3 hardening rejects embedded credentials in connector URL",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient Phase 3 hardening maps fetch abort/timeout to ConnectorUnavailableError",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient Phase 3 hardening uses authenticated /v1/health and does not put secret in URL",
+          "status": "passed"
+        },
+        {
+          "name": "MikroTikConnectorClient Phase 3 hardening production config does not leak secrets via error messages on bad URL",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\lease-commercial.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-C lease periods API/service allows Super Admin and Manager to create lease periods",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C lease periods API/service rejects invalid kind and invalid date ranges",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C lease periods API/service allows CY/ST without academic session and rejects inappropriate session links",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C lease periods API/service enforces unique codes and status lifecycle with audit",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C lease periods API/service blocks reception write via permission middleware",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C rate cards API/service creates 1/2/4 person cards and rejects invalid occupancy/amount",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C rate cards API/service does not resolve inactive/archived cards and rejects duplicate active",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C rate cards API/service resolves the correct period/capacity card",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C booking agreement snapshot + overrides prices from rate card, snapshots agreement fields, and keeps maintenance separate",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C booking agreement snapshot + overrides allows management override before lock with reason and audit",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C booking agreement snapshot + overrides blocks override after verified payment and after confirmed status",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-C booking agreement snapshot + overrides blocks reception from agreement override via admin:write",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements creates Academic Calendar agreement with linked session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements creates Calendar Year and Short-Term agreements without academic session",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements preserves requested Short-Term when management approves Calendar Year",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements resolves rate by room capacity 1/2/4 and errors when no active rate",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements supports creation-time amount override with reason and financial aggregation",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements prevents duplicate active agreements from the same application",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-G management-controlled agreements gates Path B agreement create behind admin:write (reception denied)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\operations.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "operations and reporting assigns and progresses maintenance through valid lifecycle",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting rejects invalid maintenance transitions and unauthorized assignment permission",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting creates updates and publishes announcements with audit events",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting previews individual residents and sends portal and explicit SMS with snapshots",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting derives room message recipients from active allocations and deduplicates selected residents",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting rejects selected-target message previews without explicit target ids",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting resolves all message target modes with bounded and deduplicated recipients",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting uses the same selected-resident rules at send time and records the sender",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting rejects stale message target configs without ids at send time",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting does not automatically add SMS for group messages",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting requires confirmation for high alerts and logs explicit external delivery attempts",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting returns occupancy financial application booking and maintenance reports",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting returns consolidated report data without sensitive fields",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting keeps report finance totals aligned to verified payments and outstanding balances",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting reports maintenance breakdowns by status category and priority",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting enforces report and finance report permissions",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting allows authorized audit-log access and rejects unauthorized role",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting returns paginated newest-first joined audit logs with filters",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting retrieves audit details and redacts sensitive metadata",
+          "status": "passed"
+        },
+        {
+          "name": "operations and reporting does not expose audit mutation routes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\payment-policy.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-J payment policy defaults new AC/CY/ST agreements to full payment",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy lets Super Admin and Manager authorize partial payment on one agreement only",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy rejects Accounts, Reception, and Maintenance from payment-policy routes",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy does not change price snapshot when policy changes or rate card mutates",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy keeps payment_attention distinct from partial authorization",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy counts verified payments only and supports multi-payment balances with maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy rejects overpayment against obligation",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy allows policy enable/revoke after verified payments without changing price",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy enforces full vs partial amount rules for resident submissions",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-J payment policy includes null-session CY/ST in general outstanding and scopes session reports to AC",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\phone.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "normalizeGhanaPhoneForSms accepts local 0XXXXXXXXX form",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeGhanaPhoneForSms accepts 233XXXXXXXXX form",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeGhanaPhoneForSms accepts +233XXXXXXXXX form",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeGhanaPhoneForSms tolerates spaces and dashes",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeGhanaPhoneForSms rejects malformed numbers",
+          "status": "passed"
+        },
+        {
+          "name": "normalizeGhanaPhoneForSms masks phones for safe logs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\resident-kind.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-F-R resident identity domain helpers derives kind from institution and validates listed vs Other identity",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F-R resident identity domain helpers requires Ghana Card for all and Student Card only for listed-institution residents",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F-R Admin createResident Institution/Other identity creates listed and Other residents; never stores Ghana Card number in student_id",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F-R Admin createResident Institution/Other identity creates Academic Calendar, Calendar Year, and Short-Term applications",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F resident application submit docs by kind requires Student Card for students and not for non-students",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-F resident application submit docs by kind allows applications across different lease periods and preserves history",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\resident.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "resident onboarding lists only active public institutions",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding requests registration OTP and rejects invalid OTP",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding does not treat delivery failure as successful registration OTP send",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding verifies phone, creates applicant resident, generates resident code, and issues session",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding detects duplicate institution/student registration",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding retrieves own profile and prevents cross-resident document/application access",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding uploads private Student Card and Ghana Card documents",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding allows a resident to replace only a rejected identity document",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding creates, updates, and submits own draft application after required uploads",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding rejects incomplete application submission and exposes own booking/allocation only",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding returns resident-owned allocation history with safe labels only",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding keeps Ghana Card staff access restricted by permission",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding lets residents create and view only their own maintenance requests",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding rejects a maintenance request without a current allocation and preserves original room labels",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding shows resident and all announcements but excludes staff draft and expired announcements",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding lists resident-owned portal messages from send-time snapshots without exposing recipients",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding retrieves and marks only the resident's own portal message delivery as read",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding creates resident-owned payments with backend references and matching currency",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding summarizes verified submitted pending and refunded resident payments",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding submits payments without verifying them and uploads private slips",
+          "status": "passed"
+        },
+        {
+          "name": "resident onboarding lists and retrieves only resident-owned receipts",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\room-capacity.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "Stage 2L-E room capacity capacity validation accepts capacity 1",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation accepts capacity 2",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation accepts capacity 4",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation rejects capacity 0",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation rejects capacity 3",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation rejects capacity 5",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation rejects capacity -1",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation rejects non-integer capacity",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity validation requires a non-empty reason",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity reduction rejects 4\u21922 when 3 active allocations exist",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity reduction rejects 4\u21921 when 2 active allocations exist",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity reduction succeeds 4\u21922 with 2 active allocations and retires only unallocated excess",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity reduction never retires an allocated bed when excess unallocated beds exist",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity reduction may retire unallocated maintenance beds as excess (maintenance occupies a capacity slot while non-archived)",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity increase succeeds 1\u21922 and 2\u21924 without fabricating allocations or auto-creating beds",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity increase allows createBed up to new capacity and rejects beyond",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity capacity increase allows safe reactivation of archived beds after increase, blocked while at capacity",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity rate/agreement safety does not mutate rate_cards or historical booking totals",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity audit audits successful change with old/new capacity and reason",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity audit does not write success audit on failed change",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity RBAC allows Super Admin and Manager via admin:write; rejects Reception/Accounts/Maintenance",
+          "status": "passed"
+        },
+        {
+          "name": "Stage 2L-E room capacity createRoom capacity band rejects unsupported createRoom capacities",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\sms.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "MockSmsProvider / local OTP capture is disabled in production",
+          "status": "passed"
+        },
+        {
+          "name": "MockSmsProvider / local OTP capture captures OTP across provider instances in local env",
+          "status": "passed"
+        },
+        {
+          "name": "MockSmsProvider / local OTP capture respects DEV_OTP_LOG=false even in local",
+          "status": "passed"
+        },
+        {
+          "name": "SMS provider selection selects mock locally and in tests by default",
+          "status": "passed"
+        },
+        {
+          "name": "SMS provider selection selects Arkesel only when SMS_PROVIDER=arkesel",
+          "status": "passed"
+        },
+        {
+          "name": "SMS provider selection production without explicit Arkesel fails closed (misconfigured)",
+          "status": "passed"
+        },
+        {
+          "name": "SMS provider selection production Arkesel without sender/api key fails closed",
+          "status": "passed"
+        },
+        {
+          "name": "SMS provider selection never makes live network calls for mock / CI selection",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "cloudflare\\src\\services\\workflow.service.test.ts",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "phase 5 workflows creates, submits, reviews, approves, rejects, and blocks invalid application transitions",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows prevents duplicate active applications for the same resident and session",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows generates Kissmet application numbers internally",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows creates bookings from approved applications with generated unique numbers and historical prices",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows requires an active room rate for booking price capture",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows lists availability and enforces allocation constraints",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects inactive beds and gender-policy mismatches",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows transfers residents while preserving allocation history",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows allows allocation to the room used for booking price capture",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects allocation outside the approved booking room",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects same-priced cross-room create; bed must match approved booking room",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects cross-room transfer when the destination room rate differs",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows allows same-priced cross-room transfer as interchangeable financial basis",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows allows normal allocation only for confirmed bookings",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects new active allocations for cancelled, expired, and completed bookings",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows enforces route permissions",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows blocks reception from financial verification authority",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows handles part payments, summaries, and payment reference generation",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows submits and rejects payments while blocking invalid status transitions",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows supports full, percentage, and fixed confirmation thresholds",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows rejects overpayment and payment resident mismatches",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows guards verification update against concurrent overpayment",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows uploads private payment-slip metadata and issues unique receipts only for verified payments",
+          "status": "passed"
+        },
+        {
+          "name": "phase 5 workflows removes refunded payments from verified totals and flags confirmed booking deficiency",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

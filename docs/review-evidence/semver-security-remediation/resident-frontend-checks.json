@@ -1,0 +1,36 @@
+{
+  "package": "resident-frontend",
+  "mode": "checks",
+  "started_utc": "2026-12-16T08:14:35.533433+00:00",
+  "ended_utc": "2026-12-16T08:15:36.609382+00:00",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "-b"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ]
+}
